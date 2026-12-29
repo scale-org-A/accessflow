@@ -1,0 +1,80 @@
+import { useMemo } from 'react';
+import { SafetyOutlined } from '@ant-design/icons';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { EmptyState } from '@/components/common/EmptyState';
+import { WidgetError } from '@/components/dashboard/WidgetError';
+import { RingCenter, RingChart, type RingData } from '@/components/charts';
+import { trendsFiltersForRange } from '@/utils/trendSeries';
+import { dashboardKeys, fetchMyQueryTrends } from '@/api/dashboard';
+import { usePreferencesStore } from '@/store/preferencesStore';
+import { riskLevelLabel } from '@/utils/enumLabels';
+import { riskColor } from '@/utils/riskColors';
+import type { RiskLevel } from '@/types/api';
+
+const RING_ORDER: RiskLevel[] = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
+
+/**
+ * Risk mix of the user's own queries over the trends window (AF-498 redesign): one Bklit ring
+ * per risk level, colored by the risk tokens, sharing the trends range preference and cache.
+ */
+export function RiskRingWidget() {
+  const { t } = useTranslation();
+  const range = usePreferencesStore((s) => s.dashboardTrendsRange);
+  const filters = useMemo(() => trendsFiltersForRange(range, new Date()), [range]);
+
+  const trendsQuery = useQuery({
+    queryKey: dashboardKeys.trends(filters),
+    queryFn: () => fetchMyQueryTrends(filters),
+  });
+
+  const rings = useMemo(() => {
+    const sums = new Map<RiskLevel, number>();
+    for (const b of trendsQuery.data?.risk_by_day ?? []) {
+      sums.set(b.risk_level, (sums.get(b.risk_level) ?? 0) + b.count);
+    }
+    const sum = [...sums.values()].reduce((s, v) => s + v, 0);
+    const data: RingData[] = RING_ORDER.filter((level) => (sums.get(level) ?? 0) > 0).map(
+      (level) => ({
+        label: riskLevelLabel(t, level),
+        value: sums.get(level) ?? 0,
+        maxValue: sum,
+        color: riskColor(level).fg,
+      }),
+    );
+    return data;
+  }, [trendsQuery.data, t]);
+
+  if (trendsQuery.isError) {
+    return <WidgetError error={trendsQuery.error} onRetry={() => void trendsQuery.refetch()} />;
+  }
+  if (!trendsQuery.isLoading && rings.length === 0) {
+    return (
+      <EmptyState
+        size="sm"
+        icon={<SafetyOutlined className="u-text-lg" />}
+        title={t('dashboard.risk_mix.empty')}
+      />
+    );
+  }
+  return (
+    <div className="af-ring-widget">
+      <div className="af-ring-chart">
+        {/* geometryScrubbing: the vendored RingChart draws arcs only in this mode or from
+            explicit <Ring> children, which the barrel does not export. */}
+        <RingChart data={rings} strokeWidth={10} ringGap={5} baseInnerRadius={40} geometryScrubbing>
+          <RingCenter defaultLabel={t('dashboard.risk_mix.total')} />
+        </RingChart>
+      </div>
+      <div className="af-ring-legend">
+        {rings.map((ring) => (
+          <span key={ring.label} className="af-ring-legend-item">
+            <span aria-hidden className="af-chart-dot" style={{ background: ring.color }} />
+            <span className="u-flex-1">{ring.label}</span>
+            <span className="mono muted u-text-xs">{ring.value}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Notification channels &amp; SMTP — AccessFlow docs</title>
+  <meta name="description" content="Route AccessFlow review and audit events to email, Slack, Discord, Telegram, Teams, PagerDuty, ServiceNow, Jira and signed webhooks, and configure system SMTP." />
+
+  <link rel="canonical" href="https://accessflow.io/docs/configuration/notifications/" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="bablsoft" />
+  <meta name="theme-color" content="#080A11" />
+  <meta name="color-scheme" content="dark light" />
+
+  <script>
+    // Prevent FOUC: apply persisted theme before first paint.
+    (function () {
+      try {
+        var t = localStorage.getItem('accessflow.theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) { /* private mode — ignore */ }
+    })();
+  </script>
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="AccessFlow" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="Notification channels &amp; SMTP — AccessFlow docs" />
+  <meta property="og:description" content="Route AccessFlow review and audit events to email, Slack, Discord, Telegram, Teams, PagerDuty, ServiceNow, Jira and signed webhooks, and configure system SMTP." />
+  <meta property="og:url" content="https://accessflow.io/docs/configuration/notifications/" />
+  <meta property="og:image" content="https://accessflow.io/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AccessFlow — governed database, API &amp; deployment access, built for engineers." />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Notification channels &amp; SMTP — AccessFlow docs" />
+  <meta name="twitter:description" content="Route AccessFlow review and audit events to email, Slack, Discord, Telegram, Teams, PagerDuty, ServiceNow, Jira and signed webhooks, and configure system SMTP." />
+  <meta name="twitter:image" content="https://accessflow.io/og-image.png" />
+  <meta name="twitter:image:alt" content="AccessFlow — governed database, API &amp; deployment access, built for engineers." />
+
+  <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/app.js" defer></script>
+  <script src="/vendor/motion-15.0.2.min.js" defer></script>
+  <script src="/motion.js" defer></script>
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://accessflow.io/docs/configuration/notifications/#article",
+      "breadcrumb": { "@id": "https://accessflow.io/docs/configuration/notifications/#breadcrumb" },
+      "headline": "Notifications",
+      "name": "Notification channels & SMTP \u2014 AccessFlow docs",
+      "description": "Route AccessFlow review and audit events to email, Slack, Discord, Telegram, Teams, PagerDuty, ServiceNow, Jira and signed webhooks, and configure system SMTP.",
+      "inLanguage": "en",
+      "articleSection": "Configuration",
+      "datePublished": "2026-08-03",
+      "dateModified": "2026-12-18",
+      "url": "https://accessflow.io/docs/configuration/notifications/",
+      "mainEntityOfPage": "https://accessflow.io/docs/configuration/notifications/",
+      "image": "https://accessflow.io/og-image.png",
+      "isPartOf": {
+        "@id": "https://accessflow.io/#website"
+      },
+      "about": {
+        "@id": "https://accessflow.io/#software"
+      },
+      "author": {
+        "@id": "https://accessflow.io/#org"
+      },
+      "publisher": {
+        "@id": "https://accessflow.io/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://accessflow.io/docs/configuration/notifications/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AccessFlow",
+          "item": "https://accessflow.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Documentation",
+          "item": "https://accessflow.io/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Notifications",
+          "item": "https://accessflow.io/docs/configuration/notifications/"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://accessflow.io/#org",
+      "name": "bablsoft",
+      "alternateName": "bablsoft (maker of AccessFlow)",
+      "url": "https://accessflow.io/",
+      "logo": "https://accessflow.io/logo.png",
+      "description": "bablsoft builds AccessFlow, an open-source access proxy that puts AI review, human approval workflows and a tamper-evident audit log in front of databases, cloud data warehouses and outbound APIs.",
+      "sameAs": [
+        "https://github.com/bablsoft",
+        "https://github.com/bablsoft/accessflow",
+        "https://x.com/AccessFlowIO"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://accessflow.io/#software",
+      "name": "AccessFlow",
+      "alternateName": ["AccessFlow by bablsoft", "bablsoft AccessFlow"],
+      "sameAs": ["https://github.com/bablsoft/accessflow"],
+      "url": "https://accessflow.io/",
+      "applicationCategory": "DeveloperApplication",
+      "publisher": { "@id": "https://accessflow.io/#org" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://accessflow.io/#website",
+      "url": "https://accessflow.io/",
+      "name": "AccessFlow",
+      "publisher": { "@id": "https://accessflow.io/#org" },
+      "inLanguage": "en"
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+
+<header class="nav">
+    <div class="wrap nav-inner">
+      <a href="/#top" class="logo">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="3" width="20" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+            <rect x="2" y="15" width="20" height="6" rx="1" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 9v2M12 9v2M16 9v2" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 13v2M12 13v2M16 13v2" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </span>
+        accessflow
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/features/">Features</a>
+        <a href="/connectors/">Connectors</a>
+        <a href="/use-cases/">Use cases</a>
+        <a href="/security/">Security</a>
+        <a href="/roadmap/">Roadmap</a>
+        <a href="/docs/" aria-current="page" class="nav-link-active">Docs</a>
+      </nav>
+      <details class="nav-mobile">
+        <summary aria-label="Open navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </summary>
+        <nav class="nav-mobile-panel" aria-label="Mobile primary">
+          <a href="/features/">Features</a>
+          <a href="/connectors/">Connectors</a>
+          <a href="/use-cases/">Use cases</a>
+          <a href="/security/">Security</a>
+          <a href="/roadmap/">Roadmap</a>
+          <a href="/docs/" aria-current="page" class="nav-link-active">Docs</a>
+          <div class="nav-mobile-divider" aria-hidden="true"></div>
+          <a href="/#install">Quick start</a>
+          <button class="theme-toggle nav-mobile-theme" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false">
+            <svg class="theme-toggle-icon theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <svg class="theme-toggle-icon theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span class="nav-mobile-theme-label">Switch theme</span>
+          </button>
+        </nav>
+      </details>
+      <div class="nav-right">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false" title="Toggle theme">
+          <svg class="theme-toggle-icon theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="theme-toggle-icon theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <a class="gh-stars" href="https://github.com/bablsoft/accessflow" aria-label="View on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true">
+            <path d="M12 2C6.5 2 2 6.6 2 12.3c0 4.5 2.9 8.4 7 9.7.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.7-1.4-2.3-.3-4.6-1.2-4.6-5.1 0-1.1.4-2 1-2.8-.1-.3-.5-1.3.1-2.7 0 0 .8-.3 2.8 1.1.8-.2 1.7-.3 2.5-.3.9 0 1.7.1 2.5.3 1.9-1.4 2.8-1.1 2.8-1.1.5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.8 0 3.9-2.3 4.8-4.6 5 .4.3.7 1 .7 1.9v2.8c0 .3.2.6.7.5 4.1-1.4 7-5.2 7-9.7C22 6.6 17.5 2 12 2z"/>
+          </svg>
+          bablsoft/accessflow
+        </a>
+        <a href="/#install" class="btn btn-ghost">Quick start</a>
+        <a href="/#install" class="btn btn-primary">
+          Get AccessFlow
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="docs-main">
+    <div class="wrap docs-layout">
+
+      <aside class="docs-sidebar" aria-label="Documentation table of contents">
+        <details class="docs-sidebar-mobile" open>
+          <summary>On this page</summary>
+          <nav class="docs-toc">
+            <p class="docs-toc-label">Notifications</p>
+            <a href="#cfg-notification-channels">Notification channels</a>
+            <a href="#cfg-smtp">System SMTP</a>
+            <p class="docs-toc-label">Documentation</p>
+            <a href="/docs/">Overview</a>
+            <a href="/docs/install/">Install & first run</a>
+            <p class="docs-toc-label">Guides</p>
+            <a href="/docs/guides/">All guides</a>
+            <a href="/docs/guides/first-query/">Run your first query</a>
+            <a href="/docs/guides/datasource/">Add a datasource</a>
+            <a href="/docs/guides/notifications/">Send notifications</a>
+            <a href="/docs/guides/team/">Invite your team</a>
+            <a href="/docs/guides/sso/">Connect SSO</a>
+            <a href="/docs/guides/ai-analysis/">Turn on AI analysis</a>
+            <a href="/docs/guides/api-governance/">Govern an API call</a>
+            <a href="/docs/guides/deployment-approval/">Gate a CI/CD pipeline</a>
+            <a href="/docs/guides/terraform/">Automate with Terraform</a>
+            <a href="/docs/guides/help-assistant/">Ask the help assistant</a>
+            <p class="docs-toc-label">Reference</p>
+            <a href="/docs/configuration/users-roles/">Users & roles</a>
+            <a href="/docs/configuration/datasources/">Datasources</a>
+            <a href="/docs/configuration/connectors/">Connectors</a>
+            <a href="/docs/configuration/review-workflows/">Review workflows</a>
+            <a href="/docs/configuration/ai/">AI</a>
+            <a href="/docs/configuration/auth/">Auth & SSO</a>
+            <a href="/docs/configuration/notifications/" class="docs-toc-current" aria-current="page">Notifications</a>
+            <a href="/docs/configuration/audit-compliance/">Audit & compliance</a>
+            <a href="/docs/workflows/">End-user workflows</a>
+            <a href="/docs/iac/">Infrastructure as Code</a>
+            <a href="/docs/integrations/">Integrations &amp; boundaries</a>
+          </nav>
+        </details>
+      </aside>
+
+      <article class="docs-content">
+
+        <header class="docs-hero">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="/">AccessFlow</a></li>
+              <li><a href="/docs/">Documentation</a></li>
+              <li><span aria-current="page">Notifications</span></li>
+            </ol>
+          </nav>
+          <span class="eyebrow">Documentation</span>
+          <h1>Notifications.</h1>
+          <p class="docs-updated">Last updated <time datetime="2026-12-18">18 December 2026</time></p>
+        </header>
+
+<section class="docs-section">
+<h2 id="cfg-notification-channels">Notification channels</h2>
+          <div class="docs-callout info">
+            <strong>There is a guide for this.</strong> <a href="/docs/guides/notifications/">Set up email and chat notifications</a>
+            starts with system SMTP — the piece that makes email invitations work at all. This chapter is the reference behind it.
+          </div>
+          <p>
+            <strong>What it is.</strong> Where AccessFlow sends review notifications — when a query is
+            submitted, approved, rejected, times out, or scores <code>CRITICAL</code> on AI risk. Wire
+            up the channels your team already lives in so reviewers act fast. Configure as many as you
+            like per organization (e.g. one Slack channel per team).
+          </p>
+          <h3>Where can AccessFlow send review notifications?</h3>
+          <p>
+            Email, Slack, Discord, Telegram, Microsoft Teams, PagerDuty, ServiceNow, Jira, and signed HTTP webhooks. Configure as many channels as you need per organization. Organization-wide events — high AI risk, anomalies, break-glass, deployments, schema changes, schema drift and API connector alerts — reach every active channel; the ordinary query lifecycle follows the channels bound to the datasource's review plan. PagerDuty, ServiceNow and Jira additionally carry their own trigger list. The weekly digest is personal: it goes only to the person who opted in, by email and in-app, never to a shared channel or webhook. There is no general per-channel event picker.
+          </p>
+          <p>
+            <strong>Configure it.</strong> Manage channels at <code>/admin/notifications</code>:
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/notification-channels-create-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/notification-channels-create-dark.webp"
+                   alt="Add notification channel modal with name, channel type selected as EMAIL, active toggle on, and conditional SMTP fields revealed — host, port, user, password, TLS toggle, from address, and from name."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption><code>/admin/notifications</code> → <em>Add channel</em>. The form swaps its lower half between Email, Slack, Webhook, Discord, Telegram, Microsoft Teams, PagerDuty, ServiceNow, and Jira fields when you change <em>Type</em>.</figcaption>
+          </figure>
+          <ol>
+            <li><strong>Open <code>/admin/notifications</code></strong> and click <em>Add channel</em>.</li>
+            <li><strong>Pick a type:</strong>
+              <ul>
+                <li><strong>Email</strong> — supply SMTP host, port, password, TLS, the <em>From</em> address and an optional user / display name. The user is optional; the password is not. An email channel is a full, independent SMTP configuration — it does not inherit <a href="#cfg-smtp">system SMTP</a>, and leaving its fields blank does not fall back to it. The system-SMTP fallback is decided per event, over the channels resolved for that event — not over the organization's channel list — so adding an email channel here does not on its own switch it off.</li>
+                <li><strong>Slack</strong> — paste an incoming-webhook URL for one-way Block Kit messages (header, SQL preview, and a <em>View in AccessFlow</em> link). For interactive <strong>Approve / Reject</strong> buttons, configure a Slack <strong>app</strong> instead (see below).</li>
+                <li><strong>Webhook</strong> — supply a target URL and a signing secret. Every POST carries <code>X-AccessFlow-Signature: sha256=...</code> computed from the body and the secret. The URL may be on your private network, but not on the AccessFlow server itself (<code>localhost</code>) and not the cloud metadata address; redirects are not followed, so give the final URL. The same goes for the ServiceNow instance URL and the Jira site URL below.</li>
+                <li><strong>Discord</strong> — paste a channel webhook URL (Server Settings → Integrations → Webhooks). Optional <em>username</em> and <em>avatar URL</em> override the bot identity per-message. Messages render as a rich embed with the SQL preview in a fenced code block.</li>
+                <li><strong>Telegram</strong> — create a bot via <a href="https://core.telegram.org/bots/tutorial">@BotFather</a>, add it to the target group/channel, and configure the <em>bot token</em> plus numeric <em>chat ID</em>. Messages use MarkdownV2 formatting.</li>
+                <li><strong>Microsoft Teams</strong> — paste the channel's Incoming Webhook (or Power Automate webhook) URL. Messages render as an Adaptive Card with a <em>View in AccessFlow</em> action button.</li>
+                <li><strong>PagerDuty</strong> — paste an Events API v2 <em>integration routing key</em>, pick a default <em>severity</em> (critical / error / warning / info), and choose which <em>triggers</em> page the channel: <em>AI critical-risk query</em>, <em>review timeout</em>, <em>routing-policy escalation</em>, <em>behavioural anomaly</em>, <em>break-glass query executed</em>, <em>review stalled</em> (nobody decided within the plan&rsquo;s escalation window), and/or <em>connector down</em> (an API connector stopped answering its health checks). Other events never fire it &mdash; a nudge reminder, a changed API connector schema or an API connector reaching its monthly budget in particular never pages. AccessFlow sends a <code>trigger</code> event with a stable dedup key (the query, or the connector for <em>connector down</em>) so repeat events fold into one incident.</li>
+                <li><strong>ServiceNow</strong> — supply the <em>instance URL</em> plus a <em>username / password</em> allowed to create incidents via the Table API, optionally an <em>assignment group</em> and <em>urgency</em> (1–3), and choose which <em>triggers</em> open an incident: <em>query rejected</em>, <em>review timeout</em>, <em>routing-policy escalation</em>, and/or <em>deployment submitted</em>. Incidents for queries link back onto the query detail page. The <em>deployment submitted</em> trigger opens an incident for each deployment to an environment that requires a change ticket. That incident is the deployment&rsquo;s change ticket, and it shows on the deployment&rsquo;s page.</li>
+                <li><strong>Jira</strong> — supply the <em>site URL</em>, an <em>account email + API token</em>, the target <em>project key</em>, and optionally an <em>issue type</em> (default <em>Task</em>); pick the same trigger set. Issues are created via REST v2 with an <code>accessflow</code> label and link back onto the query detail page. With the <em>deployment submitted</em> trigger, the issue is the deployment&rsquo;s change ticket: it also gets a <code>deployment</code> label and shows on the deployment&rsquo;s page.</li>
+              </ul>
+            </li>
+            <li><strong>Bi-directional status sync (ServiceNow / Jira).</strong> Toggle <em>Bi-directional status sync</em> on the channel and set a <em>webhook secret</em>; then point a ServiceNow Business Rule / Jira Automation rule at <code>POST /api/v1/integrations/servicenow/webhook/&#123;channelId&#125;</code> (or <code>…/jira/webhook/&#123;channelId&#125;</code>) sending <code>{"external_id", "status", "resolution", "actor"}</code> signed with <code>X-AccessFlow-Timestamp</code> + <code>X-AccessFlow-Signature: sha256=HMAC-SHA256(secret, "v1:&#123;timestamp&#125;:&#123;body&#125;")</code>. Ticket status updates flow onto the query detail page, and a resolution matching the channel's <em>approve</em> / <em>reject</em> status lists decides a query still awaiting review — attributed to the ticketing system in the audit log. Deployment change tickets are matched too: AccessFlow always keeps the approve / reject verdict on its own link to the ticket, and with sync on it also decides the deployment awaiting review. The ticket's <em>actor</em> cannot be matched to an AccessFlow user, so self-approval of a change ticket is not blocked — keep sync off if you need that guarantee.
+            </li>
+            <li><strong>Send a test event.</strong> After saving, each channel card has a <em>Test</em> button — the dispatcher fires a synthetic event and reports delivery success.</li>
+            <li><strong>Edit or remove.</strong> Each card also has <em>Edit</em> and <em>Delete</em> buttons. Deleting a channel is immediate (hard delete) — there is no soft-delete, but webhook retries already scheduled before the delete still complete.</li>
+          </ol>
+          <p>
+            Sensitive config fields (<em>SMTP password</em>, <em>webhook secret</em>,
+            <em>Telegram bot token</em>, <em>PagerDuty routing key</em>, <em>ServiceNow password</em>,
+            <em>Jira API token</em>, <em>ticketing webhook secret</em>) are AES-256-GCM encrypted at
+            rest and are never shown in plaintext after the channel is saved.
+          </p>
+          <div class="docs-callout info">
+            <strong>Webhook retry policy.</strong> One immediate attempt plus three scheduled
+            retries at <code>+30s</code>, <code>+2 min</code>, <code>+10 min</code>. Tune the
+            delays via <code>ACCESSFLOW_NOTIFICATIONS_RETRY_FIRST</code> /
+            <code>_SECOND</code> / <code>_THIRD</code>. Failed deliveries log <code>ERROR</code>
+            but never affect query workflow state.
+          </div>
+          <p>
+            <strong>Tune it.</strong> <code>ACCESSFLOW_PUBLIC_BASE_URL</code> sets the link embedded in
+            messages (default <code>http://localhost:5173</code>); retry delays are
+            <code>ACCESSFLOW_NOTIFICATIONS_RETRY_FIRST</code> / <code>_SECOND</code> / <code>_THIRD</code>
+            (<code>PT30S</code> / <code>PT2M</code> / <code>PT10M</code>). For air-gapped installs that
+            route through an internal proxy, override
+            <code>ACCESSFLOW_NOTIFICATIONS_TELEGRAM_API_BASE_URL</code>
+            (<code>https://api.telegram.org/</code>) and
+            <code>ACCESSFLOW_NOTIFICATIONS_PAGERDUTY_API_BASE_URL</code>
+            (<code>https://events.pagerduty.com/</code>). The inbound ticketing-webhook signature
+            window is <code>ACCESSFLOW_NOTIFICATIONS_TICKETING_SIGNATURE_TOLERANCE</code>
+            (<code>PT5M</code>).
+          </p>
+
+          <h3 id="cfg-slack">Slack app — Approve / Reject from Slack</h3>
+          <p>
+            Beyond the one-way Slack webhook channel, an admin can connect a Slack <strong>app</strong>
+            at <code>/admin/slack</code> so reviewers act on requests without leaving Slack. Create the app
+            in Slack's console, then paste its <em>App ID</em>, <em>Bot token</em>, <em>Signing secret</em>,
+            and a <em>default channel ID</em>. When an app is active, review-request messages are posted via
+            the bot token and carry <strong>Approve</strong> and <strong>Reject</strong> buttons.
+          </p>
+          <ol>
+            <li><strong>Each reviewer links their Slack identity once.</strong> On <code>/profile</code> →
+              <em>Slack account</em>, click <em>Generate link code</em>, then run
+              <code>/accessflow link &lt;code&gt;</code> in Slack. The code is single-use and short-lived
+              (<code>ACCESSFLOW_NOTIFICATIONS_SLACK_LINK_CODE_TTL</code>, default 10 min).</li>
+            <li><strong>Clicking Approve / Reject</strong> runs through the same review service as the UI —
+              a reviewer can never approve their own query, and role / stage checks apply identically.
+              The original Slack message updates in place with the decision.</li>
+          </ol>
+          <p>
+            Inbound clicks are verified by the Slack <em>signing secret</em> (HMAC over the raw body, with a
+            timestamp/replay window set by <code>ACCESSFLOW_NOTIFICATIONS_SLACK_SIGNATURE_TOLERANCE</code>,
+            default 5 min). The bot token and signing secret are AES-256-GCM encrypted at rest and never
+            returned by the API. Point your Slack app's <em>Interactivity</em> request URL at
+            <code>/api/v1/integrations/slack/actions</code> and its <em>slash command</em> at
+            <code>/api/v1/integrations/slack/commands</code>.
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/slack-config-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/slack-config-dark.webp"
+                   alt="Slack app configuration at /admin/slack with fields for App ID, default channel ID, masked bot token and signing secret, an Active toggle, and Save / Send test message buttons."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption><code>/admin/slack</code> — connect the interactive Slack app (bot token + signing secret).</figcaption>
+          </figure>
+
+          <!-- SMTP -->
+        </section>
+
+<section class="docs-section">
+<h2 id="cfg-smtp">System SMTP</h2>
+          <p>
+            <strong>What it is.</strong> The fallback mail server for transactional email — password
+            resets, user invitations, and any email notification channel that doesn't carry its own
+            SMTP settings. Set it once per org so those emails can go out.
+          </p>
+          <p>
+            <strong>Configure it.</strong> On <code>/admin/notifications</code>, the first card is
+            <em>System SMTP</em>:
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/system-smtp-edit-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/system-smtp-edit-dark.webp"
+                   alt="System SMTP configuration modal with host, port (587), optional username, password, STARTTLS toggle, from-address, and optional display-name fields."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption><code>/admin/notifications</code> → <em>System SMTP</em> card → <em>Configure</em>.</figcaption>
+          </figure>
+          <ol>
+            <li><strong>Open <code>/admin/notifications</code></strong>. The first card is <em>System SMTP</em> — click <em>Configure</em> (or <em>Edit</em> if it's already set).</li>
+            <li><strong>Fill the form.</strong> Host, port (587 for STARTTLS, 465 for implicit TLS), optional username and password, STARTTLS toggle, and the <em>From</em> address — required and validated as an email. The password field shows <em>"Leave blank to keep the existing password"</em> when editing, so secrets aren't echoed back.</li>
+            <li><strong>Send a test email.</strong> After saving, the card exposes a sink-address input + <em>Send test</em> button so you can verify deliverability without firing a real workflow event.</li>
+          </ol>
+          <p>
+            The password is AES-256-GCM encrypted at rest. Delete the row from the same card if
+            you'd rather rely solely on per-channel email overrides.
+          </p>
+
+          <!-- OAuth -->
+        </section>
+
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="/#top" class="logo">
+            <span class="logo-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="2" y="3" width="20" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+                <rect x="2" y="15" width="20" height="6" rx="1" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+                <path d="M8 9v2M12 9v2M16 9v2" stroke="currentColor" stroke-width="1.6" />
+                <path d="M8 13v2M12 13v2M16 13v2" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </span>
+            accessflow
+          </a>
+          <p class="footer-tag">Open-source database &amp; API access governance. Self-hosted, AI-assisted, audit-ready.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="/features/">Features</a></li>
+            <li><a href="/features/database-access-governance/">Database governance</a></li>
+            <li><a href="/features/api-access-governance/">API governance</a></li>
+            <li><a href="/features/deployment-governance/">Deployment governance</a></li>
+            <li><a href="/connectors/">Connectors</a></li>
+            <li><a href="/use-cases/">Use cases</a></li>
+            <li><a href="/security/">Security</a></li>
+            <li><a href="/#how">How it works</a></li>
+            <li><a href="/roadmap/">Roadmap</a></li>
+            <li><a href="/changelog/">Changelog</a></li>
+            <li><a href="/ai-agents/">AI agents</a></li>
+            <li><a href="/#install">Quick start</a></li>
+            <li><a href="/#questions">Questions</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Compare</h3>
+          <ul>
+            <li><a href="/compare/">All comparisons</a></li>
+            <li><a href="/compare/accessflow-vs-bytebase/">vs Bytebase</a></li>
+            <li><a href="/compare/accessflow-vs-hoop-dev/">vs hoop.dev</a></li>
+            <li><a href="/compare/open-source-strongdm-alternative/">StrongDM alternative</a></li>
+            <li><a href="/compare/open-source-teleport-database-access-alternative/">Teleport alternative</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Docs</h3>
+          <ul>
+            <li><a href="/docs/">User documentation</a></li>
+            <li><a href="/docs/install/">Install &amp; first run</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/docs/configuration/auth/">Auth &amp; SSO</a></li>
+            <li><a href="/docs/workflows/">End-user workflows</a></li>
+            <li><a href="/docs/iac/">Infrastructure as Code</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/04-api-spec.md">REST API (GitHub)</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Community</h3>
+          <ul>
+            <li><a href="https://github.com/bablsoft/accessflow">GitHub</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/discussions">Discussions</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/issues">Issues</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/CLAUDE.md">Agent rulebook</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/LICENSE.md">Apache 2.0 license</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/security">Security policy</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/issues/new">Report an issue</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bar">
+        <span>© 2026 AccessFlow contributors · Apache 2.0</span>
+        <span class="footer-social">
+          <a href="https://x.com/AccessFlowIO" aria-label="AccessFlow on X" title="AccessFlow on X">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+          </a>
+        </span>
+        <span class="status"><span class="status-dot" aria-hidden="true"></span> v2.10 generally available</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

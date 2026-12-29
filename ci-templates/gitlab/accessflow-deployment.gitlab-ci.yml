@@ -1,0 +1,281 @@
+# Reusable AccessFlow deployment-gate GitLab CI job templates (AF-694).
+#
+# Usage in a downstream .gitlab-ci.yml:
+#
+#   include:
+#     - remote: "https://raw.githubusercontent.com/bablsoft/accessflow/main/ci-templates/gitlab/accessflow-deployment.gitlab-ci.yml"
+#
+#   stages: [gate, deploy, report]
+#
+#   gate_production:
+#     stage: gate
+#     extends: .accessflow_deployment_gate
+#     variables:
+#       ACCESSFLOW_ENDPOINT: "https://accessflow.example.com"
+#       AF_PIPELINE_ID: "3fa85f64-5717-4562-b3fc-2c963f66afa6"   # pipeline UUID (admin page / Terraform output)
+#       AF_VERSION: "$CI_COMMIT_TAG"
+#       AF_ENVIRONMENT: "production"
+#       # Optional (#1034): ship governed queries (e.g. migrations) with the deployment.
+#       # AF_QUERY_REQUEST_IDS: "$MIGRATION_1_ID,$MIGRATION_2_ID"  # in execution order — the dotenv ids
+#       #                                     # of .accessflow_run_query jobs (AF_QUERY_ID_NAME) in needs:
+#       # AF_EXECUTE_LINKED_QUERIES: "true"              # AccessFlow runs them at confirmation
+#
+#   deploy_production:
+#     stage: deploy
+#     needs: [gate_production]        # the dotenv artifact hands AF_REQUEST_ID over
+#     script: ./deploy.sh
+#
+#   report_success:
+#     stage: report
+#     extends: .accessflow_deployment_outcome
+#     needs: [gate_production, deploy_production]
+#     variables:
+#       AF_OUTCOME: "SUCCEEDED"
+#       AF_WAIT_FOR_VERIFICATION: "true"   # optional: fail the job if post-deployment verification fails
+#   report_failure:
+#     stage: report
+#     extends: .accessflow_deployment_outcome
+#     needs: [gate_production, deploy_production]
+#     when: on_failure                # GitLab has no job-status input — wire one job per outcome
+#     variables: { AF_OUTCOME: "FAILED" }
+#
+# The gate is fail-closed: a 404, any non-retryable error, a terminal status
+# (REJECTED / TIMED_OUT / CANCELLED / FAILED) or the AF_WAIT_TIMEOUT elapsing fails the job.
+# Transient 5xx / network errors and rate-limited calls (HTTP 429, honouring Retry-After) are
+# retried until the deadline. Note the scripts run under `bash -c '…'`, so a single quote can
+# never appear inside them.
+# AF_WAIT_FOR_VERIFICATION (default "false") keeps a SUCCEEDED outcome job running until the
+# environment's post-deployment verification ends: PASSED or SKIPPED (no checks configured)
+# succeeds; FAILED, a gate 404, a non-retryable error or AF_VERIFICATION_TIMEOUT elapsing fails the
+# job. Nothing rolls back automatically — report ROLLED_BACK yourself if you do. AF_POLL_INTERVAL
+# paces that wait; set AF_VERIFICATION_TIMEOUT longer than the environment's verification window.
+# AF_QUERY_REQUEST_IDS (comma-separated UUIDs, whitespace tolerated) links governed query requests
+# to the deployment: the gate holds until every one is APPROVED or EXECUTED, and the wait is logged
+# with the ids still pending. AF_EXECUTE_LINKED_QUERIES="true" asks AccessFlow to run the
+# still-APPROVED ones, in order, at confirmation; a 409 DEPLOYMENT_LINKED_QUERY_FAILED (the request
+# is now FAILED, nothing rolled back) fails the job. The .accessflow_run_query job with
+# AF_EXECUTE="false" submits a query and stops at APPROVED, publishing AF_QUERY_ID.
+# .accessflow_deployment_verification_sample (#1331) pushes one verification sample of the
+# pipeline itself — a canary step, a smoke test — while the verification window is open, i.e. in a
+# job that runs after the SUCCEEDED outcome job:
+#
+#   canary_step_2:
+#     stage: verify
+#     extends: .accessflow_deployment_verification_sample
+#     needs: [gate_production, report_success]
+#     variables:
+#       AF_STEP_KEY: "canary-2"          # idempotency key, unique per deployment request
+#       AF_PASSED: "true"                # or "false"
+#       AF_OBSERVED_VALUE: "step 2 of 4 healthy"
+#
+# AF_STEP_KEY makes a retried job a no-op. Failed samples count toward the pipeline failure
+# threshold of the environment and fail the verification as soon as they reach it (nothing rolls
+# back); a passing sample never ends the window early. A request whose environment configures no
+# verification (SKIPPED) is skipped without failing the job; a window that is not open yet or is
+# already closed fails it. Do not combine it with AF_WAIT_FOR_VERIFICATION on the outcome job the
+# sample job needs — that job would hold the pipeline until the window has closed.
+# Set ACCESSFLOW_API_KEY as a masked, protected CI/CD variable.
+
+.accessflow_deploy_base:
+  image: alpine:3.21
+  variables:
+    ACCESSFLOW_ENDPOINT: ""
+    ACCESSFLOW_API_KEY: ""
+  before_script:
+    - apk add --no-cache curl jq bash >/dev/null
+
+.accessflow_deployment_gate:
+  extends: .accessflow_deploy_base
+  variables:
+    AF_WAIT_TIMEOUT: "30m"
+    AF_POLL_INTERVAL: "15s"
+    AF_QUERY_REQUEST_IDS: ""
+    AF_EXECUTE_LINKED_QUERIES: "false"
+  artifacts:
+    reports:
+      dotenv: accessflow-deployment.env
+  script:
+    - |
+      bash -euo pipefail -c '
+        base="${ACCESSFLOW_ENDPOINT%/}/api/v1"
+        : "${ACCESSFLOW_API_KEY:?}"; : "${AF_PIPELINE_ID:?}"; : "${AF_VERSION:?}"; : "${AF_ENVIRONMENT:?}"
+        secs() { case "$1" in *h) n="${1%h}"; m=3600;; *m) n="${1%m}"; m=60;; *s) n="${1%s}"; m=1;; *) n="$1"; m=1;; esac
+                 case "$n" in ""|*[!0-9]*) echo "invalid duration ${1} (use 90, 45s, 30m or 2h)" >&2; exit 1;; esac; echo $(( n * m )); }
+        hdr=(-H "Authorization: ApiKey $ACCESSFLOW_API_KEY" -H "X-AccessFlow-CI: true")
+        body=$(jq -n --arg p "$AF_PIPELINE_ID" --arg e "$AF_ENVIRONMENT" --arg v "$AF_VERSION" --arg r "$CI_PIPELINE_ID" \
+          "{pipeline_id:\$p, environment:\$e, version:\$v, external_run_id:\$r}")
+        add() { [ -n "${2:-}" ] && body=$(jq --arg v "$2" ". + {\"$1\": \$v}" <<<"$body") || true; }
+        add run_url "${CI_PIPELINE_URL:-}"; add commit_sha "${CI_COMMIT_SHA:-}"; add artifact_ref "${AF_ARTIFACT_REF:-}"
+        add justification "${AF_JUSTIFICATION:-}"; add scheduled_for "${AF_SCHEDULED_FOR:-}"
+        [ "${AF_BREAK_GLASS:-false}" = "true" ] && body=$(jq ". + {break_glass:true}" <<<"$body") || true
+        [ -n "${AF_METADATA_FILE:-}" ] && body=$(jq --slurpfile m "$AF_METADATA_FILE" ". + {metadata:\$m[0]}" <<<"$body") || true
+        # Linked query requests: UUIDs hold no whitespace, so strip it all and drop empty entries.
+        qids=$(printf "%s" "${AF_QUERY_REQUEST_IDS:-}" | tr -d "[:space:]")
+        [ -n "$qids" ] && body=$(jq --arg s "$qids" "(\$s | split(\",\") | map(select(length > 0))) as \$ids | if (\$ids | length) > 0 then . + {query_request_ids: \$ids} else . end" <<<"$body") || true
+        cargs=(); case "${AF_EXECUTE_LINKED_QUERIES:-false}" in true|True|TRUE) cargs=(-H "Content-Type: application/json" -d "{\"execute_linked_queries\":true}");; esac
+        int=$(secs "$AF_POLL_INTERVAL"); end=$(( $(date +%s) + $(secs "$AF_WAIT_TIMEOUT") ))
+        # With AF_EXECUTE_LINKED_QUERIES, EXECUTED is success only when every linked query ran too: a
+        # confirmation without the flag leaves them APPROVED. Fail closed.
+        unran() { [ "${#cargs[@]}" -gt 0 ] || return 0; jq -r "[.linked_queries[]? | select(.status != \"EXECUTED\") | .query_request_id + \"=\" + (.status // \"deleted\")] | join(\",\")" <<<"$1"; }
+        # Response headers land in $hf; ra prints an integer Retry-After (empty when absent) and
+        # delay turns it into the next sleep, capped at the deadline, falling back to the interval.
+        hf=$(mktemp); trap "rm -f $hf" EXIT
+        ra() { sed -n "s/^[Rr]etry-[Aa]fter:[[:space:]]*\([0-9][0-9]*\)[[:space:]]*$/\1/p" "$hf" | tail -n1; }
+        delay() { d=$(ra); [ -n "$d" ] || d="$int"; rem=$(( end - $(date +%s) )); [ "$d" -gt "$rem" ] && d=$(( rem > 0 ? rem : 0 )); echo "$d"; }
+        while :; do
+          resp=$(curl -sS -X POST -D "$hf" -w "\n%{http_code}" "${hdr[@]}" -H "Content-Type: application/json" -d "$body" "$base/deployment-requests") || { echo "submission unreachable"; exit 1; }
+          code=$(tail -n1 <<<"$resp"); sub=$(sed "\$d" <<<"$resp")
+          if [ "$code" = "429" ] && [ "$(date +%s)" -lt "$end" ]; then d=$(delay); echo "  rate limited (HTTP 429), retrying submission in ${d}s…"; sleep "$d"; continue; fi
+          break
+        done
+        [ "$code" -lt 400 ] || { echo "submission failed HTTP $code: $sub"; exit 1; }
+        rid=$(jq -r ".id" <<<"$sub")
+        [ -n "$rid" ] && [ "$rid" != "null" ] || { echo "submission failed: $sub"; exit 1; }
+        echo "AF_REQUEST_ID=$rid" >accessflow-deployment.env
+        echo "Deployment request $rid submitted; awaiting releasable gate"
+        while [ "$(date +%s)" -lt "$end" ]; do
+          resp=$(curl -sS -D "$hf" -w "\n%{http_code}" "${hdr[@]}" "$base/deployment-gate?request_id=$rid") || { echo "  gate unreachable, retrying…"; sleep "$int"; continue; }
+          code=$(tail -n1 <<<"$resp"); gate=$(sed "\$d" <<<"$resp")
+          # Fail closed: 404 (unknown/invisible request) and non-retryable 4xx fail the job.
+          [ "$code" = "404" ] && { echo "gate answered 404 for $rid — fail closed, not releasable"; exit 1; }
+          [ "$code" -ge 500 ] && { echo "  gate HTTP $code, retrying…"; sleep "$int"; continue; }
+          [ "$code" = "429" ] && { d=$(delay); echo "  rate limited (HTTP 429), retrying in ${d}s…"; sleep "$d"; continue; }
+          [ "$code" -ge 400 ] && { echo "gate HTTP $code: $gate"; exit 1; }
+          st=$(jq -r ".status" <<<"$gate"); rel=$(jq -r ".releasable" <<<"$gate")
+          case "$st" in
+            REJECTED|TIMED_OUT|CANCELLED|FAILED) echo "Deployment request $rid ended: $st"; exit 1 ;;
+            EXECUTED) u=$(unran "$gate"); [ -z "$u" ] || { echo "Deployment request $rid is EXECUTED but its linked queries did not run ($u) — confirmed without execute_linked_queries; fail closed"; exit 1; }
+                      echo "Deployment request $rid already confirmed"; exit 0 ;;
+          esac
+          if [ "$rel" = "true" ]; then
+            cr=$(curl -sS -X POST -D "$hf" -w "\n%{http_code}" "${hdr[@]}" ${cargs[@]+"${cargs[@]}"} "$base/deployment-requests/$rid/confirm-execution") || { echo "  confirm unreachable, retrying…"; sleep "$int"; continue; }
+            cc=$(tail -n1 <<<"$cr"); cb=$(sed "\$d" <<<"$cr")
+            if [ "$cc" = "200" ]; then
+              u=$(unran "$cb"); [ -z "$u" ] || { echo "Deployment request $rid is EXECUTED but its linked queries did not run ($u) — confirmed without execute_linked_queries; fail closed"; exit 1; }
+              echo "Deployment request $rid confirmed — gate open"; exit 0
+            fi
+            if [ "$cc" = "409" ]; then
+              # currentStatus is a ProblemDetail map property — camelCase on the wire.
+              err=$(jq -r ".error // empty" <<<"$cb")
+              [ "$err" = "DEPLOYMENT_NOT_RELEASABLE" ] && { echo "  releasability changed, re-polling…"; sleep "$int"; continue; }
+              [ "$err" = "DEPLOYMENT_CONFIRMATION_IN_PROGRESS" ] && { echo "  another confirmation is running the linked queries, re-polling…"; sleep "$int"; continue; }
+              [ "$err" = "DEPLOYMENT_LINKED_QUERY_FAILED" ] && { echo "a linked query did not execute — deployment request $rid is now FAILED: $(jq -r ".detail // empty" <<<"$cb")"; exit 1; }
+              if [ "$(jq -r ".currentStatus // empty" <<<"$cb")" = "EXECUTED" ]; then
+                [ "${#cargs[@]}" -gt 0 ] && { echo "  confirmed concurrently, re-polling to check the linked queries…"; sleep "$int"; continue; }
+                echo "Deployment request $rid confirmed concurrently"; exit 0
+              fi
+            fi
+            [ "$cc" -ge 500 ] && { echo "  confirm HTTP $cc, retrying…"; sleep "$int"; continue; }
+            [ "$cc" = "429" ] && { d=$(delay); echo "  confirm rate limited (HTTP 429), retrying in ${d}s…"; sleep "$d"; continue; }
+            echo "confirm-execution failed HTTP $cc: $cb"; exit 1
+          fi
+          tk=$(jq -r "if .change_ticket_required == true then (if .change_ticket then .change_ticket.external_key + (if .change_ticket.decision then \" \" + .change_ticket.decision else \"\" end) else \"none linked yet\" end) else empty end" <<<"$gate")
+          lq=$(jq -r "if .linked_queries_ready == false then ([.linked_queries[]? | select(.status != \"APPROVED\" and .status != \"EXECUTED\") | .query_request_id + \"=\" + (.status // \"deleted\")] | join(\",\")) else empty end" <<<"$gate")
+          echo "  status=$st releasable=false${tk:+ change_ticket=$tk}${lq:+ linked_queries_pending=$lq}, waiting ${int}s…"; sleep "$int"
+        done
+        echo "Timed out after $AF_WAIT_TIMEOUT waiting for deployment request $rid"; exit 1
+      '
+
+.accessflow_deployment_outcome:
+  extends: .accessflow_deploy_base
+  variables:
+    AF_OUTCOME: "SUCCEEDED"
+    AF_RETRY_TIMEOUT: "2m"
+    AF_WAIT_FOR_VERIFICATION: "false"
+    AF_VERIFICATION_TIMEOUT: "30m"
+    AF_POLL_INTERVAL: "15s"
+  script:
+    - |
+      bash -euo pipefail -c '
+        base="${ACCESSFLOW_ENDPOINT%/}/api/v1"
+        : "${ACCESSFLOW_API_KEY:?}"; : "${AF_OUTCOME:?}"
+        secs() { case "$1" in *h) n="${1%h}"; m=3600;; *m) n="${1%m}"; m=60;; *s) n="${1%s}"; m=1;; *) n="$1"; m=1;; esac
+                 case "$n" in ""|*[!0-9]*) echo "invalid duration ${1} (use 90, 45s, 30m or 2h)" >&2; exit 1;; esac; echo $(( n * m )); }
+        [ -n "${AF_REQUEST_ID:-}" ] || { echo "no AF_REQUEST_ID — the gate never created a request; nothing to report"; exit 0; }
+        body=$(jq -n --arg o "$AF_OUTCOME" --arg d "${AF_DETAIL:-}" "{outcome:\$o} + (if \$d == \"\" then {} else {detail:\$d} end)")
+        # A rate-limited report (HTTP 429) is retried honouring Retry-After for up to AF_RETRY_TIMEOUT.
+        hf=$(mktemp); trap "rm -f $hf" EXIT; end=$(( $(date +%s) + $(secs "${AF_RETRY_TIMEOUT:-2m}") ))
+        while :; do
+          resp=$(curl -sS -X POST -D "$hf" -w "\n%{http_code}" -H "Authorization: ApiKey $ACCESSFLOW_API_KEY" -H "X-AccessFlow-CI: true" -H "Content-Type: application/json" -d "$body" "$base/deployment-requests/$AF_REQUEST_ID/outcome")
+          code=$(tail -n1 <<<"$resp"); payload=$(sed "\$d" <<<"$resp")
+          if [ "$code" = "429" ] && [ "$(date +%s)" -lt "$end" ]; then
+            d=$(sed -n "s/^[Rr]etry-[Aa]fter:[[:space:]]*\([0-9][0-9]*\)[[:space:]]*$/\1/p" "$hf" | tail -n1); d="${d:-5}"
+            rem=$(( end - $(date +%s) )); [ "$d" -gt "$rem" ] && d=$(( rem > 0 ? rem : 0 ))
+            echo "  rate limited (HTTP 429), retrying in ${d}s…"; sleep "$d"; continue
+          fi
+          break
+        done
+        if [ "$code" = "200" ]; then
+          echo "Outcome $AF_OUTCOME reported for $AF_REQUEST_ID"
+          case "${AF_WAIT_FOR_VERIFICATION:-false}" in true|True|TRUE) ;; *) exit 0 ;; esac; [ "$AF_OUTCOME" = "SUCCEEDED" ] || exit 0
+          # Opt-in: poll the fail-closed gate until the post-deployment verification has a verdict.
+          int=$(secs "${AF_POLL_INTERVAL:-15s}"); end=$(( $(date +%s) + $(secs "${AF_VERIFICATION_TIMEOUT:-30m}") )); vs=PENDING
+          echo "Waiting up to ${AF_VERIFICATION_TIMEOUT:-30m} for post-deployment verification of $AF_REQUEST_ID"
+          while [ "$(date +%s)" -lt "$end" ]; do
+            resp=$(curl -sS -D "$hf" -w "\n%{http_code}" -H "Authorization: ApiKey $ACCESSFLOW_API_KEY" -H "X-AccessFlow-CI: true" "$base/deployment-gate?request_id=$AF_REQUEST_ID") || { echo "  gate unreachable, retrying…"; sleep "$int"; continue; }
+            code=$(tail -n1 <<<"$resp"); gate=$(sed "\$d" <<<"$resp")
+            [ "$code" = "404" ] && { echo "gate answered 404 for $AF_REQUEST_ID — fail closed, verification unknown"; exit 1; }
+            [ "$code" -ge 500 ] && { echo "  gate HTTP $code, retrying…"; sleep "$int"; continue; }
+            if [ "$code" = "429" ]; then
+              d=$(sed -n "s/^[Rr]etry-[Aa]fter:[[:space:]]*\([0-9][0-9]*\)[[:space:]]*$/\1/p" "$hf" | tail -n1); d="${d:-$int}"
+              rem=$(( end - $(date +%s) )); [ "$d" -gt "$rem" ] && d=$(( rem > 0 ? rem : 0 ))
+              echo "  rate limited (HTTP 429), retrying in ${d}s…"; sleep "$d"; continue
+            fi
+            [ "$code" -ge 400 ] && { echo "gate HTTP $code: $gate"; exit 1; }
+            vs=$(jq -r ".verification_status // \"PENDING\"" <<<"$gate"); vd=$(jq -r ".verification_detail // empty" <<<"$gate")
+            case "$vs" in
+              PASSED|SKIPPED) echo "Post-deployment verification $vs for $AF_REQUEST_ID${vd:+ ($vd)}"; exit 0 ;;
+              FAILED) echo "Post-deployment verification FAILED for $AF_REQUEST_ID${vd:+: $vd}"; exit 1 ;;
+            esac
+            echo "  verification_status=$vs, waiting ${int}s…"; sleep "$int"
+          done
+          echo "Timed out after ${AF_VERIFICATION_TIMEOUT:-30m} waiting for post-deployment verification of $AF_REQUEST_ID (last status: $vs)"; exit 1
+        fi
+        # A request the gate never released has no outcome to record — benign under when: on_failure.
+        [ "$code" = "409" ] && [ "$(jq -r ".error // empty" <<<"$payload")" = "DEPLOYMENT_REQUEST_INVALID_STATE" ] && { echo "request $AF_REQUEST_ID was never executed; nothing to report"; exit 0; }
+        echo "outcome report failed HTTP $code: $payload"; exit 1
+      '
+
+.accessflow_deployment_verification_sample:
+  extends: .accessflow_deploy_base
+  variables:
+    AF_PASSED: "true"
+    AF_RETRY_TIMEOUT: "2m"
+  script:
+    - |
+      bash -euo pipefail -c '
+        base="${ACCESSFLOW_ENDPOINT%/}/api/v1"
+        : "${ACCESSFLOW_API_KEY:?}"
+        secs() { case "$1" in *h) n="${1%h}"; m=3600;; *m) n="${1%m}"; m=60;; *s) n="${1%s}"; m=1;; *) n="$1"; m=1;; esac
+                 case "$n" in ""|*[!0-9]*) echo "invalid duration ${1} (use 90, 45s, 30m or 2h)" >&2; exit 1;; esac; echo $(( n * m )); }
+        [ -n "${AF_REQUEST_ID:-}" ] || { echo "no AF_REQUEST_ID — the gate never created a request; no sample to push"; exit 0; }
+        : "${AF_STEP_KEY:?AF_STEP_KEY is required — one idempotency key per canary step}"
+        case "${AF_PASSED:-}" in true|True|TRUE) passed=true ;; false|False|FALSE) passed=false ;; *) echo "invalid AF_PASSED ${AF_PASSED:-} (use true or false)"; exit 1 ;; esac
+        body=$(jq -n --arg k "$AF_STEP_KEY" --argjson p "$passed" --arg c "${AF_CHECK_NAME:-}" --arg o "${AF_OBSERVED_VALUE:-}" --arg d "${AF_DETAIL:-}" "{step_key:\$k, passed:\$p} + (if \$c == \"\" then {} else {check_name:\$c} end) + (if \$o == \"\" then {} else {observed_value:\$o} end) + (if \$d == \"\" then {} else {detail:\$d} end)")
+        # A rate-limited push (HTTP 429) is retried honouring Retry-After for up to AF_RETRY_TIMEOUT.
+        hf=$(mktemp); trap "rm -f $hf" EXIT; end=$(( $(date +%s) + $(secs "${AF_RETRY_TIMEOUT:-2m}") ))
+        while :; do
+          resp=$(curl -sS -X POST -D "$hf" -w "\n%{http_code}" -H "Authorization: ApiKey $ACCESSFLOW_API_KEY" -H "X-AccessFlow-CI: true" -H "Content-Type: application/json" -d "$body" "$base/deployment-requests/$AF_REQUEST_ID/verification-samples")
+          code=$(tail -n1 <<<"$resp"); payload=$(sed "\$d" <<<"$resp")
+          if [ "$code" = "429" ] && [ "$(date +%s)" -lt "$end" ]; then
+            d=$(sed -n "s/^[Rr]etry-[Aa]fter:[[:space:]]*\([0-9][0-9]*\)[[:space:]]*$/\1/p" "$hf" | tail -n1); d="${d:-5}"
+            rem=$(( end - $(date +%s) )); [ "$d" -gt "$rem" ] && d=$(( rem > 0 ? rem : 0 ))
+            echo "  rate limited (HTTP 429), retrying in ${d}s…"; sleep "$d"; continue
+          fi
+          break
+        done
+        if [ "$code" = "201" ] || [ "$code" = "200" ]; then
+          vs=$(jq -r ".verification_status // \"RUNNING\"" <<<"$payload")
+          if [ "$code" = "200" ]; then echo "Verification sample $AF_STEP_KEY was already recorded for $AF_REQUEST_ID (verification: $vs)"
+          else echo "Verification sample $AF_STEP_KEY (passed: $passed) recorded for $AF_REQUEST_ID (verification: $vs)"; fi
+          [ "$vs" = "FAILED" ] && echo "WARNING: post-deployment verification of $AF_REQUEST_ID is FAILED — nothing was rolled back; report ROLLED_BACK once you have rolled back"
+          exit 0
+        fi
+        if [ "$code" = "409" ] && [ "$(jq -r ".error // empty" <<<"$payload")" = "DEPLOYMENT_VERIFICATION_NOT_RUNNING" ]; then
+          vs=$(jq -r ".verificationStatus // empty" <<<"$payload")
+          # No verification configured on the environment — there is no window to add a sample to.
+          [ "$vs" = "SKIPPED" ] && { echo "request $AF_REQUEST_ID has no post-deployment verification (SKIPPED); sample not recorded"; exit 0; }
+          echo "no verification window is open for $AF_REQUEST_ID (verification: ${vs:-unknown}) — push samples after the SUCCEEDED outcome and before the verdict"; exit 1
+        fi
+        echo "verification sample push failed HTTP $code: $payload"; exit 1
+      '

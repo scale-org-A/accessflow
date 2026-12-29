@@ -1,0 +1,61 @@
+# Example consumer pipeline: gate a production deployment on AccessFlow approval (AF-694).
+# Set ACCESSFLOW_API_KEY as a masked, protected CI/CD variable.
+
+include:
+  - remote: "https://raw.githubusercontent.com/bablsoft/accessflow/main/ci-templates/gitlab/accessflow-deployment.gitlab-ci.yml"
+
+stages: [gate, deploy, report]
+
+variables:
+  ACCESSFLOW_ENDPOINT: "https://accessflow.example.com"
+  AF_PIPELINE_ID: "3fa85f64-5717-4562-b3fc-2c963f66afa6" # pipeline UUID (admin page / Terraform output)
+
+gate_production:
+  stage: gate
+  extends: .accessflow_deployment_gate
+  variables:
+    AF_VERSION: "$CI_COMMIT_SHORT_SHA"
+    AF_ENVIRONMENT: "production"
+    AF_WAIT_TIMEOUT: "30m"
+    # Optional (#1034): ship governed queries (e.g. migrations) with the deployment — the ids come
+    # from .accessflow_run_query jobs (AF_EXECUTE: "false", one AF_QUERY_ID_NAME each) in needs:.
+    # AF_QUERY_REQUEST_IDS: "$MIGRATION_1_ID,$MIGRATION_2_ID"
+    # AF_EXECUTE_LINKED_QUERIES: "true"
+    AF_POLL_INTERVAL: "15s"
+
+deploy_production:
+  stage: deploy
+  needs: [gate_production] # dotenv artifact hands AF_REQUEST_ID over
+  script:
+    - echo "deploying $CI_COMMIT_SHORT_SHA (request $AF_REQUEST_ID)…"
+
+# GitLab has no job-status input — wire one report job per outcome.
+report_success:
+  stage: report
+  extends: .accessflow_deployment_outcome
+  needs: [gate_production, deploy_production]
+  variables:
+    AF_OUTCOME: "SUCCEEDED"
+    # Optional: wait for the post-deployment verification verdict and fail on FAILED / timeout.
+    # AF_WAIT_FOR_VERIFICATION: "true"
+    # AF_VERIFICATION_TIMEOUT: "30m"
+
+report_failure:
+  stage: report
+  extends: .accessflow_deployment_outcome
+  needs: [gate_production, deploy_production]
+  when: on_failure
+  variables:
+    AF_OUTCOME: "FAILED"
+
+# Optional (#1331): push verification samples of your own — one job per canary step — while the
+# environment's post-deployment verification is running. It needs the SUCCEEDED outcome job
+# (which opens the window); leave AF_WAIT_FOR_VERIFICATION off on that job.
+# canary_step_2:
+#   stage: verify
+#   extends: .accessflow_deployment_verification_sample
+#   needs: [gate_production, report_success]
+#   variables:
+#     AF_STEP_KEY: "canary-2"
+#     AF_PASSED: "true"
+#     AF_OBSERVED_VALUE: "step 2 of 4 healthy"

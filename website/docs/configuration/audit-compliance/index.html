@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Audit log &amp; compliance reports — AccessFlow docs</title>
+  <meta name="description" content="Read the AccessFlow tamper-evident audit log, generate signed compliance exports, and run data-retention and right-to-erasure policies." />
+
+  <link rel="canonical" href="https://accessflow.io/docs/configuration/audit-compliance/" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="bablsoft" />
+  <meta name="theme-color" content="#080A11" />
+  <meta name="color-scheme" content="dark light" />
+
+  <script>
+    // Prevent FOUC: apply persisted theme before first paint.
+    (function () {
+      try {
+        var t = localStorage.getItem('accessflow.theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) { /* private mode — ignore */ }
+    })();
+  </script>
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="AccessFlow" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="Audit log &amp; compliance reports — AccessFlow docs" />
+  <meta property="og:description" content="Read the AccessFlow tamper-evident audit log, generate signed compliance exports, and run data-retention and right-to-erasure policies." />
+  <meta property="og:url" content="https://accessflow.io/docs/configuration/audit-compliance/" />
+  <meta property="og:image" content="https://accessflow.io/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AccessFlow — governed database, API &amp; deployment access, built for engineers." />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Audit log &amp; compliance reports — AccessFlow docs" />
+  <meta name="twitter:description" content="Read the AccessFlow tamper-evident audit log, generate signed compliance exports, and run data-retention and right-to-erasure policies." />
+  <meta name="twitter:image" content="https://accessflow.io/og-image.png" />
+  <meta name="twitter:image:alt" content="AccessFlow — governed database, API &amp; deployment access, built for engineers." />
+
+  <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/app.js" defer></script>
+  <script src="/vendor/motion-15.0.2.min.js" defer></script>
+  <script src="/motion.js" defer></script>
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://accessflow.io/docs/configuration/audit-compliance/#article",
+      "breadcrumb": { "@id": "https://accessflow.io/docs/configuration/audit-compliance/#breadcrumb" },
+      "headline": "Audit & compliance",
+      "name": "Audit log & compliance reports \u2014 AccessFlow docs",
+      "description": "Read the AccessFlow tamper-evident audit log, generate signed compliance exports, and run data-retention and right-to-erasure policies.",
+      "inLanguage": "en",
+      "articleSection": "Configuration",
+      "datePublished": "2026-08-03",
+      "dateModified": "2026-12-30",
+      "url": "https://accessflow.io/docs/configuration/audit-compliance/",
+      "mainEntityOfPage": "https://accessflow.io/docs/configuration/audit-compliance/",
+      "image": "https://accessflow.io/og-image.png",
+      "isPartOf": {
+        "@id": "https://accessflow.io/#website"
+      },
+      "about": {
+        "@id": "https://accessflow.io/#software"
+      },
+      "author": {
+        "@id": "https://accessflow.io/#org"
+      },
+      "publisher": {
+        "@id": "https://accessflow.io/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://accessflow.io/docs/configuration/audit-compliance/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AccessFlow",
+          "item": "https://accessflow.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Documentation",
+          "item": "https://accessflow.io/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Audit & compliance",
+          "item": "https://accessflow.io/docs/configuration/audit-compliance/"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://accessflow.io/#org",
+      "name": "bablsoft",
+      "alternateName": "bablsoft (maker of AccessFlow)",
+      "url": "https://accessflow.io/",
+      "logo": "https://accessflow.io/logo.png",
+      "description": "bablsoft builds AccessFlow, an open-source access proxy that puts AI review, human approval workflows and a tamper-evident audit log in front of databases, cloud data warehouses and outbound APIs.",
+      "sameAs": [
+        "https://github.com/bablsoft",
+        "https://github.com/bablsoft/accessflow",
+        "https://x.com/AccessFlowIO"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://accessflow.io/#software",
+      "name": "AccessFlow",
+      "alternateName": ["AccessFlow by bablsoft", "bablsoft AccessFlow"],
+      "sameAs": ["https://github.com/bablsoft/accessflow"],
+      "url": "https://accessflow.io/",
+      "applicationCategory": "DeveloperApplication",
+      "publisher": { "@id": "https://accessflow.io/#org" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://accessflow.io/#website",
+      "url": "https://accessflow.io/",
+      "name": "AccessFlow",
+      "publisher": { "@id": "https://accessflow.io/#org" },
+      "inLanguage": "en"
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+
+<header class="nav">
+    <div class="wrap nav-inner">
+      <a href="/#top" class="logo">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="3" width="20" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+            <rect x="2" y="15" width="20" height="6" rx="1" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 9v2M12 9v2M16 9v2" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 13v2M12 13v2M16 13v2" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </span>
+        accessflow
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/features/">Features</a>
+        <a href="/connectors/">Connectors</a>
+        <a href="/use-cases/">Use cases</a>
+        <a href="/security/">Security</a>
+        <a href="/roadmap/">Roadmap</a>
+        <a href="/docs/" aria-current="page" class="nav-link-active">Docs</a>
+      </nav>
+      <details class="nav-mobile">
+        <summary aria-label="Open navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </summary>
+        <nav class="nav-mobile-panel" aria-label="Mobile primary">
+          <a href="/features/">Features</a>
+          <a href="/connectors/">Connectors</a>
+          <a href="/use-cases/">Use cases</a>
+          <a href="/security/">Security</a>
+          <a href="/roadmap/">Roadmap</a>
+          <a href="/docs/" aria-current="page" class="nav-link-active">Docs</a>
+          <div class="nav-mobile-divider" aria-hidden="true"></div>
+          <a href="/#install">Quick start</a>
+          <button class="theme-toggle nav-mobile-theme" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false">
+            <svg class="theme-toggle-icon theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <svg class="theme-toggle-icon theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span class="nav-mobile-theme-label">Switch theme</span>
+          </button>
+        </nav>
+      </details>
+      <div class="nav-right">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false" title="Toggle theme">
+          <svg class="theme-toggle-icon theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="theme-toggle-icon theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <a class="gh-stars" href="https://github.com/bablsoft/accessflow" aria-label="View on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true">
+            <path d="M12 2C6.5 2 2 6.6 2 12.3c0 4.5 2.9 8.4 7 9.7.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.7-1.4-2.3-.3-4.6-1.2-4.6-5.1 0-1.1.4-2 1-2.8-.1-.3-.5-1.3.1-2.7 0 0 .8-.3 2.8 1.1.8-.2 1.7-.3 2.5-.3.9 0 1.7.1 2.5.3 1.9-1.4 2.8-1.1 2.8-1.1.5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.8 0 3.9-2.3 4.8-4.6 5 .4.3.7 1 .7 1.9v2.8c0 .3.2.6.7.5 4.1-1.4 7-5.2 7-9.7C22 6.6 17.5 2 12 2z"/>
+          </svg>
+          bablsoft/accessflow
+        </a>
+        <a href="/#install" class="btn btn-ghost">Quick start</a>
+        <a href="/#install" class="btn btn-primary">
+          Get AccessFlow
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="docs-main">
+    <div class="wrap docs-layout">
+
+      <aside class="docs-sidebar" aria-label="Documentation table of contents">
+        <details class="docs-sidebar-mobile" open>
+          <summary>On this page</summary>
+          <nav class="docs-toc">
+            <p class="docs-toc-label">Audit & compliance</p>
+            <a href="#cfg-audit-log">Audit log</a>
+            <a href="#cfg-audit-sinks">Audit sinks (SIEM &amp; WORM)</a>
+            <a href="#compliance-reports">Compliance reports & signed exports</a>
+            <a href="#cfg-lifecycle">Data lifecycle & right-to-erasure</a>
+            <a href="#cfg-dashboard">Personalized dashboard & weekly digest</a>
+            <p class="docs-toc-label">Documentation</p>
+            <a href="/docs/">Overview</a>
+            <a href="/docs/install/">Install & first run</a>
+            <p class="docs-toc-label">Guides</p>
+            <a href="/docs/guides/">All guides</a>
+            <a href="/docs/guides/first-query/">Run your first query</a>
+            <a href="/docs/guides/datasource/">Add a datasource</a>
+            <a href="/docs/guides/notifications/">Send notifications</a>
+            <a href="/docs/guides/team/">Invite your team</a>
+            <a href="/docs/guides/sso/">Connect SSO</a>
+            <a href="/docs/guides/ai-analysis/">Turn on AI analysis</a>
+            <a href="/docs/guides/api-governance/">Govern an API call</a>
+            <a href="/docs/guides/deployment-approval/">Gate a CI/CD pipeline</a>
+            <a href="/docs/guides/terraform/">Automate with Terraform</a>
+            <a href="/docs/guides/help-assistant/">Ask the help assistant</a>
+            <p class="docs-toc-label">Reference</p>
+            <a href="/docs/configuration/users-roles/">Users & roles</a>
+            <a href="/docs/configuration/datasources/">Datasources</a>
+            <a href="/docs/configuration/connectors/">Connectors</a>
+            <a href="/docs/configuration/review-workflows/">Review workflows</a>
+            <a href="/docs/configuration/ai/">AI</a>
+            <a href="/docs/configuration/auth/">Auth & SSO</a>
+            <a href="/docs/configuration/notifications/">Notifications</a>
+            <a href="/docs/configuration/audit-compliance/" class="docs-toc-current" aria-current="page">Audit & compliance</a>
+            <a href="/docs/workflows/">End-user workflows</a>
+            <a href="/docs/iac/">Infrastructure as Code</a>
+            <a href="/docs/integrations/">Integrations &amp; boundaries</a>
+          </nav>
+        </details>
+      </aside>
+
+      <article class="docs-content">
+
+        <header class="docs-hero">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="/">AccessFlow</a></li>
+              <li><a href="/docs/">Documentation</a></li>
+              <li><span aria-current="page">Audit &amp; compliance</span></li>
+            </ol>
+          </nav>
+          <span class="eyebrow">Documentation</span>
+          <h1>Audit & compliance.</h1>
+          <p class="docs-updated">Last updated <time datetime="2026-12-30">30 December 2026</time></p>
+        </header>
+
+<section class="docs-section">
+<h2 id="cfg-audit-log">Audit log</h2>
+          <p>
+            <strong>What it is.</strong> A complete, tamper-evident record of everything that happens —
+            logins, query submissions and decisions, datasource changes, channel edits. It's your
+            answer to "who did what, when" for security reviews and compliance. Records are
+            append-only and cryptographically chained, so a deleted or altered entry is detectable
+            after the fact (query result data is never stored).
+          </p>
+          <h3>What makes the AccessFlow audit log tamper-evident?</h3>
+          <p>
+            Every row is append-only and carries an HMAC-SHA256 hash chained to the row before it, so altering or deleting any entry breaks the chain and is detectable. The database role the application uses has no <code>UPDATE</code> or <code>DELETE</code> privilege on the table — a separate writer role only inserts.
+          </p>
+          <p>
+            <strong>Configure it.</strong> Nothing to switch on — it captures automatically. Review it
+            at <code>/admin/audit-log</code>:
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/audit-log-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/audit-log-dark.webp"
+                   alt="Audit log admin page with action and resource filters, an actor / resource ID search, an Export CSV button, a Verify chain button, and a chronological list of recent USER_LOGIN events with actor avatars and IP addresses."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption><code>/admin/audit-log</code> — filter, paginate, verify the HMAC chain, and export to CSV.</figcaption>
+          </figure>
+          <ol>
+            <li><strong>Filter and search.</strong> Narrow by action, resource type, actor user id, application, or resource id; an optional start/end date pair scopes the window.</li>
+            <li><strong>Verify chain.</strong> The <em>Verify chain</em> button re-walks every row's HMAC link in order and surfaces the first mismatch — useful as a recurring auditor check.</li>
+            <li><strong>Export CSV.</strong> Streams the current filter as RFC 4180 CSV with the same columns shown in the UI. Long-running exports respect the same query budget as the table view (use date filters to keep them bounded).</li>
+          </ol>
+          <p>
+            <strong>Tune it.</strong> The chain-signing key defaults to a per-deployment value derived
+            from <code>ENCRYPTION_KEY</code>; set <code>AUDIT_HMAC_KEY</code> (hex, ≥ 32 bytes)
+            explicitly when you want to manage or rotate it yourself. Inserts run through a dedicated
+            <code>AUDIT_DB_USER</code> / <code>AUDIT_DB_PASSWORD</code> role that has no UPDATE / DELETE
+            rights on the log.
+          </p>
+          <h3 id="cfg-csv-spreadsheets">Opening a CSV export in a spreadsheet</h3>
+          <p>
+            A spreadsheet treats a cell that starts with <code>=</code>, <code>+</code>,
+            <code>-</code> or <code>@</code> as a formula, and an export holds text that other
+            people wrote: names, comments, SQL, the user agent of a failed sign-in, the rows of a
+            query result. So in every CSV file AccessFlow produces, a text cell that starts that way
+            is written with a single quote in front. <code>=SUM(A1)</code> arrives as
+            <code>'=SUM(A1)</code> and opens as plain text.
+          </p>
+          <ul>
+            <li><strong>Inside a cell too.</strong> Some spreadsheets separate cells on semicolons
+              or tabs instead of commas. So the same quote goes in front of whatever follows a
+              semicolon, a tab or a line break inside a cell when it starts that way: a SQL comment
+              line <code>-- cleanup</code> arrives as <code>'-- cleanup</code>.</li>
+            <li><strong>Numbers are left alone.</strong> A negative amount such as
+              <code>-12.50</code> still opens as a number, and timestamps and ids never change.</li>
+            <li><strong>A result export is not always an exact copy.</strong> A value such as
+              <code>-</code>, <code>@handle</code> or <code>+1 555 0100</code> carries the extra
+              quote, and a script that reads the file sees it too. The results grid and the PDF
+              export are unchanged.</li>
+            <li><strong>Signatures still verify.</strong> A signed export is signed after the quotes
+              are added, so the signature matches the file you downloaded.</li>
+            <li><strong>If your spreadsheet separates on semicolons,</strong> the file opens in a
+              single column. Import it and choose the comma as the separator instead.</li>
+          </ul>
+          <h3 id="cfg-audit-application">Which application made a request?</h3>
+          <p>
+            Every audit log entry, and every query, can record the <strong>application</strong> that
+            made the request, so you can tell "the reporting service" apart from "the billing job" even
+            when both use the same service account. There are two ways it gets there:
+          </p>
+          <ul>
+            <li><strong>From the API key (trusted).</strong> Give a key an <em>Application name</em>
+              when you create it — on your profile, or on a service account's <em>API keys</em> tab.
+              Every request made with that key is recorded under that name. Nobody can fake it
+              without holding the key.</li>
+            <li><strong>From a request header (untrusted).</strong> A caller without a named key can
+              send an <code>X-AccessFlow-Application</code> header. Because the caller chooses the
+              value, AccessFlow records it but marks it <em>Untrusted</em> wherever it is shown.</li>
+          </ul>
+          <p>
+            The application appears under the actor in the audit log, in the entry's detail panel,
+            and on the query's detail page. Both the audit log and the query list can be filtered by
+            it. It is for identification only: it never grants or blocks access.
+          </p>
+        </section>
+
+<section class="docs-section">
+<h2 id="cfg-audit-sinks">Audit sinks (SIEM &amp; WORM streaming)</h2>
+          <p>
+            <strong>What it is.</strong> External audit sinks stream the tamper-evident audit log to
+            the systems your SOC already watches — a SIEM, a syslog collector, your own HTTPS
+            endpoint — and archive it to write-once (WORM) object storage. Delivery is
+            <strong>at-least-once</strong> off a durable per-sink cursor: a slow or dead destination
+            never blocks audit writes, and each sink retries forever with backoff, so nothing is
+            lost while a receiver is down (receivers de-duplicate on the immutable event id). Every
+            streamed event carries its hash-chain links, so an exported window can be verified
+            independently of the database. When a request named its calling application, the event
+            also carries it as separate <code>application_name</code> /
+            <code>application_name_source</code> fields (<code>cs5</code> / <code>cs6</code> in CEF).
+          </p>
+          <p>
+            <strong>Configure it.</strong> Manage sinks at <code>/admin/audit-sinks</code> (requires
+            the <code>AUDIT_SINK_MANAGE</code> permission; admins hold it). Pick one of four types —
+            secret fields are write-only: encrypted at rest and shown masked as
+            <code>********</code> afterwards:
+          </p>
+          <ul>
+            <li><strong>Splunk HEC</strong> — <code>url</code> (the full HTTP Event Collector endpoint) and <code>token</code> (masked); optional <code>index</code> and <code>source</code>.</li>
+            <li><strong>Syslog / CEF</strong> — <code>host</code>, <code>port</code>, and <code>protocol</code> (<code>TCP</code> or <code>TLS</code>; TLS validates against the system truststore — there is deliberately no skip-verify option). Events arrive as RFC 5424 syslog frames carrying CEF.</li>
+            <li><strong>Signed HTTPS batches</strong> — <code>url</code> and <code>secret</code> (masked). Batches are JSON arrays signed with the same <code>X-AccessFlow-Signature</code> HMAC-SHA256 contract as webhook notifications.</li>
+            <li><strong>S3 Object Lock (WORM)</strong> — <code>bucket</code>, <code>region</code>, <code>access_key_id</code>, <code>secret_access_key</code> (masked), and <code>retention_days</code>; optional <code>prefix</code>, custom S3-compatible <code>endpoint</code>, <code>retention_mode</code> (<code>COMPLIANCE</code>, the immutable default, or <code>GOVERNANCE</code>), and <code>segment_max_age</code>. Audit rows are written as periodic JSONL segments under an Object Lock retention, each with a sibling <code>.sig</code> digital signature you can verify offline against the published signing certificate.</li>
+          </ul>
+          <p>
+            The list shows per-sink delivery health — cursor position, last success, last error,
+            consecutive failures, next retry, and how many events the sink is behind — and a
+            <em>Test</em> button that synchronously pushes one synthetic event through the sink (for
+            S3 it uploads a small unlocked test object, so trying a sink never creates immutable
+            data).
+          </p>
+          <p>
+            <strong>Tune it.</strong> <code>ACCESSFLOW_AUDIT_SINKS_DRAIN_INTERVAL</code> (streaming
+            cadence, default <code>PT30S</code>), <code>ACCESSFLOW_AUDIT_SINKS_BATCH_SIZE</code>
+            (rows per delivery, default <code>500</code>), and
+            <code>ACCESSFLOW_AUDIT_SINKS_MAX_BATCHES_PER_TICK</code> (per-sink catch-up cap per
+            tick, default <code>5</code>).
+          </p>
+          <div class="docs-callout info">
+            <strong>S3 bucket prerequisite.</strong> The bucket must be created with versioning and
+            Object Lock enabled (<code>aws s3api create-bucket
+            --object-lock-enabled-for-bucket</code>) — Object Lock cannot be enabled on an existing
+            plain bucket — and the IAM principal needs <code>s3:PutObject</code> and
+            <code>s3:PutObjectRetention</code>. <code>COMPLIANCE</code> mode is immutable for
+            everyone until the retention expires; <code>GOVERNANCE</code> allows privileged
+            override.
+          </div>
+        </section>
+
+<section class="docs-section">
+<h2 id="compliance-reports">Compliance reports &amp; signed exports</h2>
+          <p>
+            <strong>What it is.</strong> Ready-made compliance reporting with audit-grade exports.
+            Pre-built reports answer common auditor questions over a chosen period:
+            <strong>classified-data access</strong> (which executed queries touched PII / PCI / PHI /
+            GDPR / FINANCIAL / SENSITIVE data, joined to your data-classification tags) and a
+            <strong>regulatory audit trail</strong> of DDL / DELETE operations with the approvers'
+            names and, where a row-security filter or a soft-delete rule rewrote the statement, the
+            <em>effective SQL</em> that actually ran (filter values shown as <code>?</code>, never
+            stored). The trail also lists a query that deletes rows beside something else — a
+            transaction that inserts and then deletes, or a <code>MERGE</code> that removes matched
+            rows — for queries run after this was introduced; earlier ones are listed only when
+            the query as a whole was a delete or a schema change. A third report covers software delivery: <strong>deployment metrics
+            (DORA, after the DevOps Research and Assessment delivery measures)</strong> lists every
+            deployment pipeline and environment with its deployment count, lead time, change failure
+            rate, time to restore, approval latency and break-glass count for the period. Use them
+            to hand a regulator or internal auditor evidence they can verify themselves.
+          </p>
+          <p>
+            <strong>Configure it.</strong> Build and export reports from the compliance dashboard at
+            <code>/admin/auditor</code> — open to the read-only <code>AUDITOR</code> role and to
+            admins. Each report exports as a <strong>digitally signed</strong> PDF or CSV that an
+            auditor can verify offline against the public key at
+            <code>/api/v1/admin/compliance/signing-certificate</code>; every export is itself recorded
+            in the <a href="#cfg-audit-log">audit log</a> with its content hash, so it's tamper-evident
+            end to end.
+          </p>
+          <p>
+            <strong>Tune it.</strong> <code>ACCESSFLOW_COMPLIANCE_MAX_REPORT_PERIOD</code> (largest
+            window, default <code>P366D</code>) and <code>ACCESSFLOW_COMPLIANCE_MAX_ROWS</code> (row
+            cap before a report is marked truncated, default <code>50000</code>; for deployment
+            metrics it caps pipeline-and-environment rows). Deployment metrics never span more than
+            366 days, whatever the period setting. Signing reuses
+            <code>JWT_PRIVATE_KEY</code> — no extra secret required.
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/auditor-dashboard-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/auditor-dashboard-dark.webp"
+                   alt="The read-only AccessFlow Auditor dashboard with the compliance report builder for classified-data-access and regulatory audit-trail reports over a chosen period."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption><code>/admin/auditor</code> — the read-only Auditor role builds and signs compliance reports over a chosen period.</figcaption>
+          </figure>
+        </section>
+
+<section class="docs-section">
+<h2 id="cfg-lifecycle">Data lifecycle &amp; right-to-erasure</h2>
+          <p>
+            <strong>Admin.</strong> Define <strong>retention/erasure rules</strong> at
+            <code>/admin/lifecycle/policies</code> — per datasource, target a table / column set /
+            classification tag with a retention window (ISO-8601, e.g. <code>P30D</code> or
+            <code>P7Y</code>) plus <strong>arbitrary conditions</strong> (a structured, parameter-bound
+            predicate builder and a parser-validated raw-<code>WHERE</code> escape hatch — SQL
+            datasources only) and an action: <strong>hard-delete</strong>, <strong>soft-delete</strong>,
+            or <strong>pseudonymize</strong> (salted SHA-256 / format-preserving / tokenization), with an
+            optional <strong>cron schedule</strong>. <strong>Soft-delete is for relational
+            datasources</strong> (PostgreSQL, MySQL, MariaDB, Oracle, SQL Server, custom JDBC): on any
+            other kind the rule is not accepted, because a <code>DELETE</code> there cannot be turned
+            into a marker update. A <strong>dry-run preview</strong> reports impact
+            without executing. The scan job stages eligible work (honouring the cron); tune it with
+            <code>ACCESSFLOW_LIFECYCLE_POLICY_SCAN_INTERVAL</code> (default <code>PT1H</code>). Staged
+            runs now <strong>execute automatically</strong> through the proxy —
+            <code>ACCESSFLOW_LIFECYCLE_POLICY_EXECUTION_INTERVAL</code> (default <code>PT5M</code>).
+          </p>
+          <p>
+            Any user can file a <strong>right-to-erasure</strong> request at
+            <code>/lifecycle/erasure</code> using the <em>same</em> rich configuration (subject
+            identifier and/or target table + conditions). It flows through AI-assisted scope detection
+            and <strong>review-plan-based peer review</strong>: any eligible <strong>REVIEWER</strong> or
+            admin reviews it at <code>/lifecycle/erasure-reviews</code> (per the datasource review plan,
+            multi-stage; the submitter can never approve their own), and stale reviews auto-reject via
+            <code>ACCESSFLOW_LIFECYCLE_REVIEW_TIMEOUT</code> (default <code>PT168H</code>). Approved
+            requests are executed through the proxy — soft-deleted rows vanish from reads,
+            <code>DELETE</code>s become marker updates, aged PII resolves to an irreversible salted hash
+            at read time — with tamper-evident <strong>proof-of-deletion</strong> audit records and a
+            retention-adherence compliance export. Tune the executor with
+            <code>ACCESSFLOW_LIFECYCLE_ERASURE_EXECUTION_INTERVAL</code> (default <code>PT1M</code>).
+          </p>
+        </section>
+
+<section class="docs-section">
+<h2 id="cfg-dashboard">Personalized dashboard &amp; weekly digest</h2>
+          <p>
+            The default post-login home (<code>/dashboard</code>) is self-scoped — every user sees
+            only their own data, no admin role required. The <strong>Needs your attention</strong>
+            widget lists their recent requests that need a next step: those from the last
+            week that were declined or failed, those approved and ready to run, and those waiting for
+            review for more than a day. The other widgets show pending approvals as a reviewer, their
+            recent queries with status/risk trend sparklines, an AI optimization-suggestion backlog they can
+            dismiss or open in the editor, and their own behavioural-anomaly alerts. Widgets are
+            customizable (show/hide, collapse, resize, drag-and-drop reorder), and the layout follows the
+            user to any browser they sign in from. Users can
+            export the week's summary as a <strong>digitally signed</strong> PDF/CSV on demand, and opt
+            in to a <strong>weekly digest</strong> delivered only to them — by email and in their in-app
+            notifications, never to a shared chat channel or webhook. The digest job is clustered-safe; tune it with
+            <code>ACCESSFLOW_DASHBOARD_WEEKLY_DIGEST_POLL_INTERVAL</code> (how often the job wakes,
+            default <code>P1D</code>) and <code>ACCESSFLOW_DASHBOARD_WEEKLY_DIGEST_PERIOD</code> (minimum
+            gap between digests per user, default <code>P7D</code>).
+          </p>
+        </section>
+
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="/#top" class="logo">
+            <span class="logo-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="2" y="3" width="20" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+                <rect x="2" y="15" width="20" height="6" rx="1" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+                <path d="M8 9v2M12 9v2M16 9v2" stroke="currentColor" stroke-width="1.6" />
+                <path d="M8 13v2M12 13v2M16 13v2" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </span>
+            accessflow
+          </a>
+          <p class="footer-tag">Open-source database &amp; API access governance. Self-hosted, AI-assisted, audit-ready.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="/features/">Features</a></li>
+            <li><a href="/features/database-access-governance/">Database governance</a></li>
+            <li><a href="/features/api-access-governance/">API governance</a></li>
+            <li><a href="/features/deployment-governance/">Deployment governance</a></li>
+            <li><a href="/connectors/">Connectors</a></li>
+            <li><a href="/use-cases/">Use cases</a></li>
+            <li><a href="/security/">Security</a></li>
+            <li><a href="/#how">How it works</a></li>
+            <li><a href="/roadmap/">Roadmap</a></li>
+            <li><a href="/changelog/">Changelog</a></li>
+            <li><a href="/ai-agents/">AI agents</a></li>
+            <li><a href="/#install">Quick start</a></li>
+            <li><a href="/#questions">Questions</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Compare</h3>
+          <ul>
+            <li><a href="/compare/">All comparisons</a></li>
+            <li><a href="/compare/accessflow-vs-bytebase/">vs Bytebase</a></li>
+            <li><a href="/compare/accessflow-vs-hoop-dev/">vs hoop.dev</a></li>
+            <li><a href="/compare/open-source-strongdm-alternative/">StrongDM alternative</a></li>
+            <li><a href="/compare/open-source-teleport-database-access-alternative/">Teleport alternative</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Docs</h3>
+          <ul>
+            <li><a href="/docs/">User documentation</a></li>
+            <li><a href="/docs/install/">Install &amp; first run</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/docs/configuration/auth/">Auth &amp; SSO</a></li>
+            <li><a href="/docs/workflows/">End-user workflows</a></li>
+            <li><a href="/docs/iac/">Infrastructure as Code</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/04-api-spec.md">REST API (GitHub)</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Community</h3>
+          <ul>
+            <li><a href="https://github.com/bablsoft/accessflow">GitHub</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/discussions">Discussions</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/issues">Issues</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/CLAUDE.md">Agent rulebook</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/LICENSE.md">Apache 2.0 license</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/security">Security policy</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/issues/new">Report an issue</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bar">
+        <span>© 2026 AccessFlow contributors · Apache 2.0</span>
+        <span class="footer-social">
+          <a href="https://x.com/AccessFlowIO" aria-label="AccessFlow on X" title="AccessFlow on X">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+          </a>
+        </span>
+        <span class="status"><span class="status-dot" aria-hidden="true"></span> v2.10 generally available</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

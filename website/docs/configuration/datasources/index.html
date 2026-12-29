@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Datasources, masking &amp; row security — AccessFlow docs</title>
+  <meta name="description" content="Add governed datasources to AccessFlow, tag sensitive columns, apply masking and row-level security policies, upload JDBC drivers, and watch pool health." />
+
+  <link rel="canonical" href="https://accessflow.io/docs/configuration/datasources/" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="bablsoft" />
+  <meta name="theme-color" content="#080A11" />
+  <meta name="color-scheme" content="dark light" />
+
+  <script>
+    // Prevent FOUC: apply persisted theme before first paint.
+    (function () {
+      try {
+        var t = localStorage.getItem('accessflow.theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) { /* private mode — ignore */ }
+    })();
+  </script>
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="AccessFlow" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="Datasources, masking &amp; row security — AccessFlow docs" />
+  <meta property="og:description" content="Add governed datasources to AccessFlow, tag sensitive columns, apply masking and row-level security policies, upload JDBC drivers, and watch pool health." />
+  <meta property="og:url" content="https://accessflow.io/docs/configuration/datasources/" />
+  <meta property="og:image" content="https://accessflow.io/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AccessFlow — governed database, API &amp; deployment access, built for engineers." />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Datasources, masking &amp; row security — AccessFlow docs" />
+  <meta name="twitter:description" content="Add governed datasources to AccessFlow, tag sensitive columns, apply masking and row-level security policies, upload JDBC drivers, and watch pool health." />
+  <meta name="twitter:image" content="https://accessflow.io/og-image.png" />
+  <meta name="twitter:image:alt" content="AccessFlow — governed database, API &amp; deployment access, built for engineers." />
+
+  <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/app.js" defer></script>
+  <script src="/vendor/motion-15.0.2.min.js" defer></script>
+  <script src="/motion.js" defer></script>
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://accessflow.io/docs/configuration/datasources/#article",
+      "breadcrumb": { "@id": "https://accessflow.io/docs/configuration/datasources/#breadcrumb" },
+      "headline": "Datasources",
+      "name": "Datasources, masking & row security \u2014 AccessFlow docs",
+      "description": "Add governed datasources to AccessFlow, tag sensitive columns, apply masking and row-level security policies, upload JDBC drivers, and watch pool health.",
+      "inLanguage": "en",
+      "articleSection": "Configuration",
+      "datePublished": "2026-08-03",
+      "dateModified": "2026-12-28",
+      "url": "https://accessflow.io/docs/configuration/datasources/",
+      "mainEntityOfPage": "https://accessflow.io/docs/configuration/datasources/",
+      "image": "https://accessflow.io/og-image.png",
+      "isPartOf": {
+        "@id": "https://accessflow.io/#website"
+      },
+      "about": {
+        "@id": "https://accessflow.io/#software"
+      },
+      "author": {
+        "@id": "https://accessflow.io/#org"
+      },
+      "publisher": {
+        "@id": "https://accessflow.io/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://accessflow.io/docs/configuration/datasources/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AccessFlow",
+          "item": "https://accessflow.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Documentation",
+          "item": "https://accessflow.io/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Datasources",
+          "item": "https://accessflow.io/docs/configuration/datasources/"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://accessflow.io/#org",
+      "name": "bablsoft",
+      "alternateName": "bablsoft (maker of AccessFlow)",
+      "url": "https://accessflow.io/",
+      "logo": "https://accessflow.io/logo.png",
+      "description": "bablsoft builds AccessFlow, an open-source access proxy that puts AI review, human approval workflows and a tamper-evident audit log in front of databases, cloud data warehouses and outbound APIs.",
+      "sameAs": [
+        "https://github.com/bablsoft",
+        "https://github.com/bablsoft/accessflow",
+        "https://x.com/AccessFlowIO"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://accessflow.io/#software",
+      "name": "AccessFlow",
+      "alternateName": ["AccessFlow by bablsoft", "bablsoft AccessFlow"],
+      "sameAs": ["https://github.com/bablsoft/accessflow"],
+      "url": "https://accessflow.io/",
+      "applicationCategory": "DeveloperApplication",
+      "publisher": { "@id": "https://accessflow.io/#org" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://accessflow.io/#website",
+      "url": "https://accessflow.io/",
+      "name": "AccessFlow",
+      "publisher": { "@id": "https://accessflow.io/#org" },
+      "inLanguage": "en"
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+
+<header class="nav">
+    <div class="wrap nav-inner">
+      <a href="/#top" class="logo">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="3" width="20" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+            <rect x="2" y="15" width="20" height="6" rx="1" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 9v2M12 9v2M16 9v2" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 13v2M12 13v2M16 13v2" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </span>
+        accessflow
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/features/">Features</a>
+        <a href="/connectors/">Connectors</a>
+        <a href="/use-cases/">Use cases</a>
+        <a href="/security/">Security</a>
+        <a href="/roadmap/">Roadmap</a>
+        <a href="/docs/" aria-current="page" class="nav-link-active">Docs</a>
+      </nav>
+      <details class="nav-mobile">
+        <summary aria-label="Open navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </summary>
+        <nav class="nav-mobile-panel" aria-label="Mobile primary">
+          <a href="/features/">Features</a>
+          <a href="/connectors/">Connectors</a>
+          <a href="/use-cases/">Use cases</a>
+          <a href="/security/">Security</a>
+          <a href="/roadmap/">Roadmap</a>
+          <a href="/docs/" aria-current="page" class="nav-link-active">Docs</a>
+          <div class="nav-mobile-divider" aria-hidden="true"></div>
+          <a href="/#install">Quick start</a>
+          <button class="theme-toggle nav-mobile-theme" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false">
+            <svg class="theme-toggle-icon theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <svg class="theme-toggle-icon theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span class="nav-mobile-theme-label">Switch theme</span>
+          </button>
+        </nav>
+      </details>
+      <div class="nav-right">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false" title="Toggle theme">
+          <svg class="theme-toggle-icon theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="theme-toggle-icon theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <a class="gh-stars" href="https://github.com/bablsoft/accessflow" aria-label="View on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true">
+            <path d="M12 2C6.5 2 2 6.6 2 12.3c0 4.5 2.9 8.4 7 9.7.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.7-1.4-2.3-.3-4.6-1.2-4.6-5.1 0-1.1.4-2 1-2.8-.1-.3-.5-1.3.1-2.7 0 0 .8-.3 2.8 1.1.8-.2 1.7-.3 2.5-.3.9 0 1.7.1 2.5.3 1.9-1.4 2.8-1.1 2.8-1.1.5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.8 0 3.9-2.3 4.8-4.6 5 .4.3.7 1 .7 1.9v2.8c0 .3.2.6.7.5 4.1-1.4 7-5.2 7-9.7C22 6.6 17.5 2 12 2z"/>
+          </svg>
+          bablsoft/accessflow
+        </a>
+        <a href="/#install" class="btn btn-ghost">Quick start</a>
+        <a href="/#install" class="btn btn-primary">
+          Get AccessFlow
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="docs-main">
+    <div class="wrap docs-layout">
+
+      <aside class="docs-sidebar" aria-label="Documentation table of contents">
+        <details class="docs-sidebar-mobile" open>
+          <summary>On this page</summary>
+          <nav class="docs-toc">
+            <p class="docs-toc-label">Datasources</p>
+            <a href="#cfg-datasources">Datasources</a>
+            <a href="#cfg-drivers">Custom JDBC drivers</a>
+            <a href="#cfg-datasource-health">Datasource health</a>
+            <p class="docs-toc-label">Documentation</p>
+            <a href="/docs/">Overview</a>
+            <a href="/docs/install/">Install & first run</a>
+            <p class="docs-toc-label">Guides</p>
+            <a href="/docs/guides/">All guides</a>
+            <a href="/docs/guides/first-query/">Run your first query</a>
+            <a href="/docs/guides/datasource/">Add a datasource</a>
+            <a href="/docs/guides/notifications/">Send notifications</a>
+            <a href="/docs/guides/team/">Invite your team</a>
+            <a href="/docs/guides/sso/">Connect SSO</a>
+            <a href="/docs/guides/ai-analysis/">Turn on AI analysis</a>
+            <a href="/docs/guides/api-governance/">Govern an API call</a>
+            <a href="/docs/guides/deployment-approval/">Gate a CI/CD pipeline</a>
+            <a href="/docs/guides/terraform/">Automate with Terraform</a>
+            <a href="/docs/guides/help-assistant/">Ask the help assistant</a>
+            <p class="docs-toc-label">Reference</p>
+            <a href="/docs/configuration/users-roles/">Users & roles</a>
+            <a href="/docs/configuration/datasources/" class="docs-toc-current" aria-current="page">Datasources</a>
+            <a href="/docs/configuration/connectors/">Connectors</a>
+            <a href="/docs/configuration/review-workflows/">Review workflows</a>
+            <a href="/docs/configuration/ai/">AI</a>
+            <a href="/docs/configuration/auth/">Auth & SSO</a>
+            <a href="/docs/configuration/notifications/">Notifications</a>
+            <a href="/docs/configuration/audit-compliance/">Audit & compliance</a>
+            <a href="/docs/workflows/">End-user workflows</a>
+            <a href="/docs/iac/">Infrastructure as Code</a>
+            <a href="/docs/integrations/">Integrations &amp; boundaries</a>
+          </nav>
+        </details>
+      </aside>
+
+      <article class="docs-content">
+
+        <header class="docs-hero">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="/">AccessFlow</a></li>
+              <li><a href="/docs/">Documentation</a></li>
+              <li><span aria-current="page">Datasources</span></li>
+            </ol>
+          </nav>
+          <span class="eyebrow">Documentation</span>
+          <h1>Datasources.</h1>
+          <p class="docs-updated">Last updated <time datetime="2026-12-28">28 December 2026</time></p>
+        </header>
+
+<section class="docs-section">
+<h2 id="cfg-datasources">Datasources</h2>
+          <div class="docs-callout info">
+            <strong>There is a guide for this.</strong> <a href="/docs/guides/datasource/">Add your first datasource</a>
+            walks the wizard end to end and then narrows the datasource down with an allow-list, masking and row security. This chapter is the reference behind it.
+          </div>
+          <p>
+            <strong>What it is.</strong> A governed connection to one of your databases. Every query a
+            user runs against it passes through AccessFlow's review, masking, and row-security guards
+            instead of hitting the database directly — so a datasource is where you decide <em>who</em>
+            may run <em>what</em> against <em>which</em> data. PostgreSQL, MySQL, MariaDB, Oracle, and
+            MS SQL Server are built in; MongoDB, Couchbase, Redis, Cassandra / ScyllaDB,
+            Elasticsearch / OpenSearch, DynamoDB, Neo4j, Snowflake, BigQuery, and Databricks install
+            from the <a href="/docs/configuration/connectors/#cfg-connectors">connector catalog</a>; any other JDBC engine works by uploading
+            its <a href="#cfg-drivers">driver</a> and choosing <em>Custom</em>.
+          </p>
+          <h3>What is a datasource in AccessFlow?</h3>
+          <p>
+            A datasource is a governed connection to one of your databases. Users never receive its credentials — they submit queries to AccessFlow, which reviews them and then executes them over the pooled connection on their behalf. Masking, row-level security, schema allow-lists, and row caps are all configured per datasource.
+          </p>
+          <p>
+            <strong>Configure it.</strong> Create one with the five-step wizard at
+            <code>/datasources/new</code>:
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/datasources-create-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/datasources-create-dark.webp"
+                   alt="Add datasource wizard, step one (Database type), showing a grid of bundled drivers — PostgreSQL marked Bundled and MySQL, MariaDB, Oracle, MS SQL Server marked Unavailable until their driver is downloaded."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption><code>/datasources/new</code> — five-step wizard: <em>Database type → Connection details → Connection test → Configuration → Access</em>.</figcaption>
+          </figure>
+          <ol>
+            <li><strong>Database type.</strong> Pick a bundled driver tile (PostgreSQL ships built-in; other drivers download on first use and are verified against a pinned SHA-256 checksum). Pick <em>Custom</em> to use a JDBC driver you uploaded under <em>Admin → Custom JDBC drivers</em>.</li>
+            <li><strong>Connection details.</strong> Name the datasource, then enter host, port, database name, service-account username, and password. <em>SSL mode</em> is pre-filled from the engine's own default rather than one global value — PostgreSQL starts at <code>VERIFY_FULL</code>, several NoSQL engines start at <code>DISABLE</code>, and the rest at <code>REQUIRE</code>. Check it rather than assuming it, and prefer <code>VERIFY_FULL</code> in production. For <strong>Cassandra</strong> and <strong>ScyllaDB</strong> the wizard also requires a <em>local datacenter</em> (the driver's load-balancing datacenter); this field is unused for every other engine. For <strong>Elasticsearch</strong> and <strong>OpenSearch</strong> the wizard offers an <em>Authentication</em> toggle — basic (username + password) or an <em>API key</em> — and the database-name field is optional. For <strong>Amazon DynamoDB</strong> the connection is cloud credentials, not host/port: the wizard hides host/port and instead asks for the <em>AWS region</em> (the database-name field), the <em>access key ID</em> and <em>secret access key</em> (the username/password fields), and an optional <em>custom endpoint</em> (DynamoDB Local / VPC; blank for AWS). For <strong>Neo4j</strong> the wizard takes the standard host/port/database/username/password (the SSL mode is encoded in the Bolt scheme) plus an optional <em>Bolt connection URI</em> (advanced) — a full <code>bolt://</code> / <code>neo4j+s://</code> URI for Neo4j Aura or clustered routing that, when set, overrides host/port. For <strong>Snowflake</strong> the wizard asks for the <em>account host</em> (<code>&lt;account&gt;.snowflakecomputing.com</code>; the port field is hidden — always 443), the database, the user, a credential that is either a <em>password or a PKCS#8 private key (PEM)</em> for key-pair authentication, an optional <em>private key passphrase</em> (only for a passphrase-protected key, which is what Snowflake's own <code>openssl</code> instructions produce), and an optional <em>JDBC URL override</em> — a full <code>jdbc:snowflake://</code> URL carrying warehouse / role / schema parameters. For <strong>Google BigQuery</strong> the connection is cloud credentials: the wizard hides host/port/username and asks for the <em>GCP project</em> (optionally <code>project.dataset</code> to pin a default dataset) and the <em>service-account key JSON</em>, plus an optional <em>custom endpoint</em> (BigQuery emulator). For <strong>Databricks SQL</strong> the wizard asks for the <em>workspace host</em>, the required <em>warehouse HTTP path</em> (<code>/sql/1.0/warehouses/&lt;id&gt;</code> from the warehouse's connection details), an optional <em>Unity Catalog catalog</em>, and a <em>personal access token</em>. The password (and API key / secret access key) are AES-256-GCM encrypted on write, decrypted once into the connection pool, and never returned in any GET response. Keep secrets out of URL fields — the JDBC URL of a custom-driver datasource, the Snowflake URL override, the Neo4j connection URI, the Databricks warehouse path, a custom endpoint or a replica URL: AccessFlow refuses a URL that carries a password, token or key and asks for the password in the password field instead. A URL saved with a password before this check shows the password as <code>&lt;redacted&gt;</code>, and connection URLs are shown only to users who can manage datasources. When an external secrets manager is enabled (see <a href="/docs/install/#run-docker-compose">Run &amp; deploy</a>), any credential field also accepts a <em>secret reference</em> — <code>vault:&lt;mount&gt;/&lt;path&gt;#&lt;field&gt;</code>, <code>aws:&lt;name-or-arn&gt;[#jsonField]</code>, or <code>azure:&lt;secret-name&gt;</code> — stored as-is and resolved through the store at connection time; the form shows the syntax hints for whichever providers are enabled.</li>
+            <li><strong>Connection test.</strong> AccessFlow opens a real JDBC connection, runs a heartbeat query, and surfaces any SSL / authentication errors before you save.</li>
+            <li><strong>Configuration.</strong> Set the limits and, optionally, enable AI analysis and/or <em>text-to-query</em> + pick an <em>AI configuration</em>. The AI configuration is shared by both features, so it is required whenever either toggle is on. With text-to-query on, users can draft a query from a natural-language prompt in the editor — in the engine's native query language (SQL or a NoSQL query) — and the draft still flows through the normal review pipeline. Pool size and max rows default sensibly but can be tightened per datasource. An optional <em>Environment</em> (<em>Development</em>, <em>Test</em>, <em>Staging</em> or <em>Production</em>) picks which <a href="/docs/configuration/review-workflows/#cfg-sql-review">SQL review ruleset</a> applies to queries on this datasource — leave it unset to use the organization default. The same environment decides which client networks can reach the datasource when <a href="/docs/configuration/users-roles/#cfg-network-zones">network zones</a> are on.</li>
+            <li><strong>Access.</strong> Pick the <a href="/docs/configuration/review-workflows/#cfg-review-plans"><em>Review plan</em></a> that decides which queries on this datasource wait for approval, reads included, and who approves them, then grant users and groups access to it. Each grant is saved as soon as you make it. Both are optional here and can be changed later in the datasource's settings, but the step warns you when one is missing. Without a review plan, queries wait for someone who can override review decisions (an administrator by default) and are rejected if nobody decides in time, after 24 hours by default. Without a grant, only query administrators can use the datasource. If your role cannot manage datasource permissions, the step shows a note instead of the grants.</li>
+          </ol>
+          <p id="cfg-datasource-duplicate">
+            <strong>Duplicate a datasource.</strong> To add a similar datasource, such as a staging
+            twin, open an existing one and click <em>Duplicate</em>, or choose it under
+            <em>Copy an existing datasource</em> on the wizard's first step. The wizard opens with
+            the original's connection details, username, pool size, max rows, environment, AI
+            settings and review plan filled in. Change what is different, usually the host and
+            the <em>Environment</em>. You always enter the password or key yourself, because
+            AccessFlow never copies it. Result caching settings are copied too; the wizard does not
+            show them, but you can change them later in the settings.
+          </p>
+          <p>
+            Some things are not copied: read replicas, access grants, reviewers, masking, row
+            security, classification tags, discovery settings, export policies, the policies on the
+            <em>Row limits</em> tab and data budgets. The same goes for routing policies, decision
+            hooks and retention policies that apply only to the original. If the copy needs these
+            protections, finish the wizard without granting access, set them up, and then grant
+            access on the settings page's <em>Permissions</em> tab.
+          </p>
+          <p>
+            <strong>Read replicas &amp; load balancing (optional).</strong> On the datasource
+            settings page, the <em>Read replicas</em> card takes any number of replica endpoints
+            (JDBC URL plus optional username and password per endpoint — blank credentials reuse
+            the primary's). AccessFlow opens one connection pool per endpoint and load-balances
+            every query classified as <code>SELECT</code> round-robin across the healthy replicas;
+            INSERT / UPDATE / DELETE / DDL and transactional <code>BEGIN … COMMIT</code> batches
+            always hit the primary. Replicas must use the same database engine as the primary
+            (they reuse the primary's JDBC driver), and credentials are AES-256-GCM encrypted with
+            the same <code>ENCRYPTION_KEY</code>. Per-node health checks (a background prober plus
+            a circuit breaker) take a failed endpoint out of rotation for a cooldown
+            (<code>ACCESSFLOW_PROXY_REPLICA_COOLDOWN</code>, default 30s) and its health shows on
+            the <em>Datasource health</em> dashboard; only when every replica is down does the
+            read fall back to the primary, with one <code>DATASOURCE_REPLICA_FALLBACK</code> audit
+            row visible at <code>/admin/audit-log</code>. Click <em>Test replica</em> on any row
+            to validate its URL + credentials live without persisting; leaving the password blank
+            reuses that endpoint's saved password. Put the password in the password field, not in
+            the URL — a URL that carries one is refused. Remove every endpoint to disable replica
+            routing. Replica pools reuse the same <code>ACCESSFLOW_PROXY_*</code> connection-pool
+            tuning as the primary; the health checks are tuned by the
+            <code>ACCESSFLOW_PROXY_REPLICA_*</code> variables.
+          </p>
+          <p>
+            <strong>SELECT result caching (optional).</strong> The settings page's
+            <em>Performance</em> card opts a datasource into a Redis-backed result cache for
+            repeated identical <code>SELECT</code>s, with a per-datasource TTL (1–86,400 seconds;
+            blank uses <code>ACCESSFLOW_PROXY_CACHE_DEFAULT_TTL</code>, default 60s). Caching is
+            security-safe by construction — entries are keyed over the row-security-rewritten
+            query and the caller's masking scope, so masking and row-level security always apply —
+            and any write executed through AccessFlow to a referenced table (including GDPR
+            erasure and retention deletes) immediately invalidates the affected entries. Note that
+            writes made <em>outside</em> AccessFlow are invisible to the cache and are served
+            stale until the TTL expires, so pick a TTL that matches how the datasource is written.
+            <code>ACCESSFLOW_PROXY_CACHE_ENABLED=false</code> switches the feature off
+            deployment-wide.
+          </p>
+          <p>
+            <strong>Grant a user access.</strong> Open the datasource → <em>Permissions</em> tab and add a row per user — <em>can read / can write / can DDL</em>, allowed schemas, allowed tables, restricted columns (masked as <code>***</code> in <code>SELECT</code> results), denied schemas and tables, denied columns, and denied query shapes. Without a permission row, a user can't see or query the datasource at all. The <em>allowed schemas</em> / <em>allowed tables</em> lists are enforced when a query is submitted: every table it references — across joins, subqueries, CTEs, and <code>BEGIN; …; COMMIT;</code> batches — must appear in <em>allowed tables</em> or live in an <em>allowed schema</em>, or the query is rejected before it runs. Matching is case-insensitive, and an unqualified table name (<code>FROM users</code>) only matches an unqualified entry in <em>allowed tables</em>. Leave both fields empty to allow every table.
+          </p>
+          <p>
+            <strong>Denied schemas and tables — everything except.</strong> Sometimes it is easier to say what a user may <em>not</em> touch. Allow the schema <code>crm</code> and deny the table <code>crm.salary</code>, and the user can query every table in <code>crm</code> — including tables created later — except <code>crm.salary</code>. A query that touches a denied table is refused before it runs:
+          </p>
+          <ul>
+            <li><strong>A denial always wins.</strong> It is checked after the allowed schemas and tables, and it works on its own too, with no allowed list at all.</li>
+            <li><strong>Name tables with their schema.</strong> An entry written as just <code>salary</code> denies a table called <code>salary</code> in every schema. <code>crm.salary</code> denies that table, and also a query that writes plain <code>salary</code>, because AccessFlow cannot tell which schema the database would pick.</li>
+            <li><strong>Denying a schema.</strong> Every table in a denied schema is refused. While any schema is denied, the user must write table names with their schema (<code>crm.customer</code>, not <code>customer</code>); an unqualified name is refused for the same reason as above.</li>
+            <li><strong>Hidden, not just refused.</strong> Denied tables and schemas disappear from the schema tree, autocomplete, the table preview, AI query drafting and the AI agent tools.</li>
+            <li><strong>Several grants add up.</strong> If a user holds their own grant and group grants, a table denied by any one of them stays denied — a wider group grant cannot undo it, and a group's denial applies to every member. Denied columns work the same way (below).</li>
+            <li><strong>Who it does not bind.</strong> Administrators with query-admin rights skip per-datasource permission checks.</li>
+            <li><strong>Just-in-time access keeps denials.</strong> A just-in-time access request cannot add a denied schema or table, and approving one never removes a denial: denials from every grant add up, and when the approval replaces the user's own expiring grant, that grant's denials carry over to the new one.</li>
+            <li><strong>How to write entries.</strong> A denied schema is a single name, such as <code>hr</code> — not <code>analytics.hr</code>. A denied table is <code>table</code>, <code>schema.table</code>, or <code>schema.*</code> for a whole schema. Other wildcards and empty parts are refused when you save the grant.</li>
+            <li><strong>Tricky names are refused, not guessed.</strong> SQL Server's <code>db..salary</code> (default schema) is treated as matching any schema, an Oracle database link (<code>hr.salary@remote</code>) does not get around a denial, and a name pattern such as the Elasticsearch index pattern <code>sal*</code> is refused whenever the grant denies anything.</li>
+            <li><strong>Works on every datasource type.</strong> Denied schemas and tables apply to relational, NoSQL and warehouse datasources alike. On datasources whose objects have no schema — MongoDB collections, DynamoDB tables, Redis keys — a denied schema refuses every query, so use denied tables there. A denial can only catch the tables AccessFlow sees in the query. A MongoDB aggregation is checked for every collection it joins with <code>$lookup</code>, <code>$unionWith</code> or <code>$graphLookup</code>. A query that can reach something it does not name — a MongoDB join whose collection is not written as a plain name, a Neo4j <code>MATCH (n)</code> with no label, a Redis <code>KEYS *</code> — is refused for a user who has any denied or allowed tables. A limit that remains: a Neo4j query is checked by the labels it names, not by other labels the same nodes carry. The allowed lists work the same way.</li>
+            <li><strong>Removing a grant can widen access.</strong> A denial belongs to the grant that carries it. Revoke that grant, let it expire, or revoke it in an access review, and its denial goes with it — another grant the user still holds may then let them reach the table. Check the user's other grants first.</li>
+          </ul>
+          <p>
+            <strong>Denied columns — block instead of mask.</strong> A restricted column can still be queried; only its value is hidden. For a column that must never be read at all, list it under <em>Denied columns</em> as <code>table.column</code> or <code>schema.table.column</code>. A query that uses it is refused before it runs:
+          </p>
+          <ul>
+            <li><strong>What counts as using it.</strong> Selecting it, filtering, joining, grouping or sorting on it, or reading its whole table through <code>SELECT *</code>, <code>TABLE t</code> or a whole-row value such as <code>row_to_json(t)</code>. Spell out the columns you need instead of <code>*</code>. The table preview on the <em>Schema</em> tab reads every column, so it is refused on a table with a denied column.</li>
+            <li><strong>Joins.</strong> A column written without its table in a query that joins several tables is refused if any of those tables denies a column of that name. Prefix it with the table to avoid this.</li>
+            <li><strong>Deny beats mask.</strong> A query that uses a column that is both restricted and denied is refused.</li>
+            <li><strong>Who it does not bind.</strong> Administrators (any role with query-admin rights) skip per-datasource permission checks, so a denied column does not stop them. If a user holds several grants on the datasource — their own and their groups' — a column denied by any one of them stays denied. A wider grant that denies nothing cannot undo it, and a group's denied columns apply to every member. A temporary just-in-time grant that replaces a user's own expiring grant keeps that grant's denied columns.</li>
+            <li><strong>Supported datasources.</strong> PostgreSQL, MySQL, MariaDB, Oracle, SQL Server and custom JDBC. The field is not offered for NoSQL or cloud data-warehouse datasources.</li>
+          </ul>
+          <p>
+            <strong>Denied query shapes — limit how a query is written.</strong> Some grants should allow a table but not every way of querying it — for example, simple lookups but no joins or totals. Pick the query shapes to refuse under <em>Denied query shapes</em>: joins, set operations (<code>UNION</code>, <code>INTERSECT</code>, <code>EXCEPT</code>), subqueries, <code>WITH</code> clauses, <code>GROUP BY</code>, <code>HAVING</code>, aggregate functions and window functions. Denying all of them leaves plain single-table queries such as <code>SELECT … FROM … WHERE … ORDER BY</code>; shapes don't change whether the grant can write, so keep <em>can write</em> off for a read-only grant. A query that uses a denied shape is refused before it runs:
+          </p>
+          <ul>
+            <li><strong>Anywhere in the query.</strong> A join inside a subquery or a <code>WITH</code> clause counts, and in a <code>BEGIN; …; COMMIT;</code> batch every statement is checked.</li>
+            <li><strong>Aggregate functions.</strong> The built-in ones — <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>, <code>JSON_ARRAYAGG</code>, the statistics functions and similar. A custom aggregate function defined in your database, or a rarely used built-in, may not be recognised, so pair this setting with database permissions where it must hold.</li>
+            <li><strong>When in doubt, refuse.</strong> If AccessFlow cannot work out a query's shape, it treats the query as using every shape the grant denies.</li>
+            <li><strong>Who it does not bind.</strong> Administrators with query-admin rights skip per-datasource permission checks when they submit a query. Emergency (break-glass) queries are still checked, for everyone.</li>
+            <li><strong>Several grants add up.</strong> A shape denied by any of a user's grants stays denied, and a just-in-time grant that replaces a user's own expiring grant keeps its denied shapes.</li>
+            <li><strong>Supported datasources.</strong> PostgreSQL, MySQL, MariaDB, Oracle, SQL Server and custom JDBC. The field is not offered for NoSQL or cloud data-warehouse datasources.</li>
+            <li><strong>Rather review than refuse?</strong> Use the <em>Query shape</em> condition in a <a href="/docs/configuration/review-workflows/#cfg-routing-policies">routing policy</a> instead, for example to send every joined query to a second reviewer.</li>
+          </ul>
+          <p>
+            <strong>Users only see the tables they are granted.</strong> The same lists decide what a user can browse. The schema tree in the query editor, autocomplete, AI query drafting and the AI agent tools show a user only the tables their allowed schemas and tables cover, leave out their denied schemas and tables, and leave out their denied columns. Administrators still see every table. If the same table name exists in more than one schema, write the entry as <code>schema.table</code>; an entry with just the name then shows neither table. Two places still list every table name on purpose: the just-in-time access request form, because asking for access to a table you cannot see yet is its whole purpose, and the automatic AI review of a submitted query, which reads the whole schema, so its comments may mention other tables.
+          </p>
+          <p>
+            <strong>Schema explorer &amp; ER diagram.</strong> Each datasource also carries
+            <em>Schema</em> and <em>ER diagram</em> tabs alongside <em>Configuration</em> /
+            <em>Permissions</em>. The schema view introspects the live database (cached and
+            refreshable from the UI) and renders a <strong>searchable object tree</strong> — one
+            filter matches across schema, table, and column names. Click any table to open a
+            <strong>sample-data preview</strong>: a small, read-only set of rows fetched through the
+            same governance path as a real query, so row-level security filters the rows and column
+            masking redacts sensitive values (masked columns show <code>***</code>, never the raw
+            value). The same searchable tree and preview are available in the query editor sidebar.
+            The ER tab lays those tables out as a node-and-edge graph with PK/FK badges and column
+            types so reviewers and operators can sanity-check what a query is touching without
+            leaving AccessFlow.
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/datasources-er-diagram-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/datasources-er-diagram-dark.webp"
+                   alt="Datasource settings page with the ER diagram tab active, showing entity boxes for users, datasources, query_requests, audit_log and related tables connected by relationship edges."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption><code>/datasources/&lt;id&gt;/settings</code> → <em>ER diagram</em>. Auto-laid-out via dagre; node positions persist after manual edits.</figcaption>
+          </figure>
+          <p>
+            <strong>Masking policies.</strong> The datasource <em>Masking</em> tab adds per-column
+            <em>dynamic data masking</em> on top of the static restricted-columns masking above. Each
+            policy targets a <code>schema.table.column</code> and picks a strategy —
+            <em>full</em> (<code>***</code>), <em>partial</em> (keep the last N characters),
+            <em>hash</em> (stable SHA-256), <em>email</em> (<code>j***@domain</code>),
+            <em>format-preserving</em>, <em>keep first N</em> (<code>0912******</code>),
+            <em>constant</em> (a fixed value such as <code>REDACTED</code>), <em>nullify</em>
+            (<code>NULL</code>), <em>regex replace</em>, <em>numeric bucket</em> (a salary
+            rounded down to its 10,000 band, an age to a band) or <em>date generalization</em> (a birth date to its year,
+            quarter or month) — with an optional <em>reveal-to</em> condition. Strategy settings are
+            checked when you save the policy, so a broken regular expression is rejected there rather
+            than during someone's query, and a value a strategy cannot handle — text in a numeric
+            bucket, a value the regex does not match — is fully masked instead of shown. A query
+            submitter whose role, group, or user id is listed in <em>reveal to</em> sees the unmasked
+            value; everyone else sees the strategy output. A live preview shows how a sample value will
+            render. Masking is applied at result-read time before results are serialized or stored, so
+            unmasked values never persist, and the ids of the policies that applied are recorded in the
+            execution's audit metadata. Reveal is explicit — there is no implicit admin bypass.
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/datasources-masking-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/datasources-masking-dark.webp"
+                   alt="The datasource Masking tab listing a per-column masking policy — column reference, strategy (email), and reveal-to roles."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption><code>/datasources/&lt;id&gt;/settings</code> → <em>Masking</em>. Per-column dynamic masking with role / group / user reveal conditions.</figcaption>
+          </figure>
+          <p>
+            <strong>Row security policies.</strong> The datasource <em>Row security</em> tab adds
+            <em>row-level security</em>: per-table predicates the proxy injects into the parsed SQL so a
+            scoped user only sees (SELECT) or affects (UPDATE/DELETE) the rows they are authorised for.
+            Each policy is a structured <code>column operator value</code> predicate where the value is a
+            fixed <em>literal</em> or a <code>:user.*</code> <em>variable</em> — the built-in
+            <code>:user.id</code> / <code>:user.email</code> / <code>:user.role</code> /
+            <code>:user.groups</code>, or an admin-set per-user attribute (the <em>Attributes</em>
+            key/value editor on <em>Admin → Users</em>, or a service account's <em>Attributes</em>
+            tab). The <em>applies to</em> roles / groups / users
+            scope it (empty = everyone, no implicit admin bypass — the inverse of masking's
+            <em>reveal to</em>). Values are bound as parameters, never concatenated; an unresolved
+            variable filters out every row (fail-closed); and a query the engine can't safely rewrite
+            (a policied table inside a UNION, CTE, sub-select, or join-onto-another-policied-table) is
+            rejected rather than run unfiltered. The same goes for a statement that reaches a
+            protected table a second time in a way the filter does not cover, and for one that
+            rewrites or copies rows without a <code>WHERE</code> to filter on: an upsert, a
+            <code>MERGE</code>, or a <code>CREATE TABLE … AS SELECT</code>. A <em>not equal</em> or
+            <em>not in</em> policy never shows a row it cannot compare: one where the column is
+            empty or missing, or — in Couchbase, DynamoDB, MongoDB and Neo4j, where a policy value
+            is compared as text — holds a number or another value that is not text. Applied policy ids are recorded in the execution's audit
+            metadata, and the query's detail page keeps the <em>effective SQL</em> — the statement as it
+            actually ran, with the policy's filter in place and its values shown as <code>?</code> — so
+            an auditor sees what executed even after the policy is later changed or deleted.
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/datasources-row-security-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/datasources-row-security-dark.webp"
+                   alt="The datasource Row security tab listing a per-table predicate — table, column, operator, and a :user.id variable value, scoped by applies-to roles."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption><code>/datasources/&lt;id&gt;/settings</code> → <em>Row security</em>. Per-table predicates injected into the parsed SQL; values bound as parameters.</figcaption>
+          </figure>
+          <p>
+            <strong>Simulate a policy before you save it.</strong> Both the <em>Masking</em> and
+            <em>Row security</em> forms have a <em>Simulate</em> button that dry-runs the draft
+            against this datasource's own past queries, so you see the blast radius first. Pick a
+            date range (up to 90 days) and AccessFlow replays that traffic <strong>twice</strong> —
+            once against the policies in place today, once with the draft added or replacing the one
+            you are editing — then reports the difference: for masking, which columns would start (or
+            stop) being hidden, in how many past queries, and for whom; for row security, which
+            queries would newly come back filtered, come back empty, or be rejected outright because
+            the engine cannot safely apply the predicate to that shape. Redis is the clearest case —
+            a row rule has no meaning over a key-value store, so the simulation lists exactly the
+            commands the policy would start refusing. The same button sits on the
+            <a href="/docs/configuration/review-workflows/#cfg-routing-policies">routing policy</a>
+            form.
+          </p>
+          <div class="docs-callout info">
+            <strong>What a simulation is, and is not.</strong> It is strictly a preview: nothing is
+            saved, no query is re-run, and AccessFlow never connects to your database to produce it —
+            row rules are worked out on the stored query text alone. It compares <em>policies against
+            policies</em> — today's rules versus the draft — rather than against what actually
+            happened, because a past result may have come from an emergency, a ticket, or a standing
+            grant the draft has no say over. The results name their own limits: roles and group
+            memberships are read as they stand today, masking follows the stored query text and the
+            names of the columns it returned, with no record of which table a column came from (so a
+            name two tables share can be over-counted), and where an engine cannot work out
+            offline what a row rule would do — Cassandra and ScyllaDB need live key information —
+            those queries are listed as <em>unclassifiable</em> rather than counted as unaffected.
+            Simulating is always optional; nothing blocks you from saving.
+          </div>
+          <p>
+            <strong>Row limits.</strong> The datasource <em>Row limits</em> tab caps how many rows a
+            query may return when it reads a particular table, so two tables on the same database
+            can have different limits and one team can be held tighter than another on the same
+            table. Each policy names a table (and optionally its schema), a maximum number of rows,
+            and the <em>applies to</em> roles / groups / users it covers (empty = everyone, admins
+            included). A row limit can only ever lower the cap: the datasource's
+            <em>Max rows per query</em> and any per-user limit on the access grant still apply, and
+            the smallest number wins. A query that joins several limited tables gets the lowest of
+            their limits. A policy with a schema also catches queries that name the table without
+            one or with a database name in front, so neither gets anyone more rows. Results that hit
+            the limit are marked as truncated, the table preview obeys the same limit, and when a
+            policy's limit is the one that applied it is recorded in the query's audit entry.
+          </p>
+          <p id="cfg-bytes-scanned-cap">
+            <strong>Bytes-scanned cap — limit what a warehouse query can cost.</strong> On BigQuery,
+            Snowflake and Databricks you pay for the data a query reads, not the rows it returns, so a
+            query that returns ten rows can still read a terabyte. Before every query runs, AccessFlow
+            asks the warehouse how much data it expects to read. Set <em>Max bytes scanned per query</em>
+            in the datasource's <em>Limits &amp; policies</em> section (entered in MB, GB, TB or PB) and a query expected to read more is
+            refused, with a message that names the estimate and the cap:
+          </p>
+          <ul>
+            <li><strong>Checked twice.</strong> Once when the query is submitted, before anyone reviews it,
+              and again just before it runs. That covers scheduled, recurring and grouped queries,
+              emergency (break-glass) runs, and a cap you lowered after the query was approved.</li>
+            <li><strong>When there is no estimate.</strong> Sometimes the warehouse cannot give one, for
+              example for a <code>CREATE TABLE</code>. Choose what happens under <em>When no bytes estimate
+              is available</em>: <em>Require human review</em> (the default) sends the query to a
+              reviewer even if it would otherwise be approved automatically, and <em>Reject the query</em>
+              refuses it. With <em>Require human review</em>, the check just before a query runs lets it through once it has been approved, and an emergency (break-glass) run, which has no reviewer, also goes ahead and is reviewed afterwards.</li>
+            <li><strong>Tighter for some people.</strong> An access grant can set its own, lower
+              <em>Bytes-scanned cap</em>. The smallest cap that applies wins, across the datasource and
+              all of a user's own and group grants, and administrators are bound by it too.</li>
+            <li><strong>An estimate, not a bill.</strong> The warehouse's estimate can be higher or lower
+              than what a query really reads. Leave the field empty for no cap.</li>
+            <li><strong>Supported datasources.</strong> BigQuery, Snowflake and Databricks — the
+              warehouses that report how much a query will read. The fields are not offered for other
+              datasources.</li>
+            <li><strong>Rather review than refuse?</strong> Use the <em>Estimated bytes scanned</em>
+              condition in a <a href="/docs/configuration/review-workflows/#cfg-routing-policies">routing
+              policy</a> to send expensive queries to an extra reviewer instead.</li>
+          </ul>
+          <p id="cfg-data-budgets">
+            <strong>Data budgets — limit how much one person reads over time.</strong> Row limits and
+            the bytes-scanned cap stop one big query. They cannot stop someone copying a table out a few
+            thousand rows at a time over a week. A data budget can: on the datasource <em>Data
+            budgets</em> tab, set how many rows, how much result data (entered in MB, GB, TB or PB), or both, a
+            person may read from this datasource over a rolling window, from one hour up to 31 days:
+          </p>
+          <ul>
+            <li><strong>Everyone gets their own allowance.</strong> Choose the roles, groups or people
+              the budget applies to, or leave all three empty for everyone who uses the datasource.
+              A budget for a group gives <em>each member</em> the full allowance; it is never shared
+              between them.</li>
+            <li><strong>What counts.</strong> Everything a person actually receives from a read: rows
+              after row-level rules and every other cap (masked rows still count), and the size of
+              the result. That includes their own queries, scheduled and recurring runs, grouped
+              requests, table previews and emergency (break-glass) runs. Writes never count. Usage is
+              counted from the moment a budget exists.</li>
+            <li><strong>A rolling window.</strong> The budget looks back over the last hour, day or
+              week you chose, measured from now, so older reads drop out gradually. There is no
+              midnight reset.</li>
+            <li><strong>While allowance is left,</strong> a query's result is cut short at the rows
+              and data the person has left, and the result says the data budget was the reason.</li>
+            <li><strong>Once it is used up,</strong> the budget does what you chose under <em>When the
+              budget is used up</em>. <em>Send to human review</em> (the default) sends every new
+              <code>SELECT</code> to a reviewer, even one that would otherwise be approved
+              automatically, and runs it once a reviewer approves. An approval given earlier, while
+              allowance was left, does not count. <em>Reject</em> refuses new reads outright. Table
+              previews and grouped requests are refused either way. Emergency (break-glass) runs
+              are counted but never cut short or refused by a budget; they are reviewed afterwards
+              as usual.</li>
+            <li><strong>Several budgets.</strong> When more than one applies to a person, the one with
+              the least left wins, and <em>Reject</em> wins over review.</li>
+            <li><strong>Warnings.</strong> Set <em>Warn at (% used)</em> and the person is notified once
+              when they pass it. When a budget is used up, they and the administrators who manage data
+              budgets are notified. People see what they have left beside the query editor, and admins
+              can open <em>Data usage</em> on any user's row on the <a
+              href="/docs/configuration/users-roles/#cfg-users">Users</a> page.</li>
+            <li><strong>Approximate, by design.</strong> Result size is AccessFlow's estimate of the
+              result in memory, not network bytes, and two queries that run at the same moment can go
+              over the limit by at most one query's worth.</li>
+            <li><strong>Rather review than refuse early?</strong> Use the <em>Data budget used
+              (%)</em> condition in a <a href="/docs/configuration/review-workflows/#cfg-routing-policies">routing
+              policy</a> to send a heavy reader's queries to an extra reviewer before they run out.</li>
+          </ul>
+          <p>
+            <strong>Export policies.</strong> Masking and row security govern what a user
+            <em>sees</em>; the datasource <em>Export policy</em> tab governs what <em>leaves</em>.
+            Each policy sets a mode — <em>allow</em>, <em>watermark</em>, <em>row cap</em>, or
+            <em>deny when classified</em> (optionally scoped to specific classifications) — and an
+            <em>applies to</em> roles / groups / users target (empty = every exporter, no implicit
+            admin bypass). When several policies apply, the most restrictive wins. The policies gate
+            the signed CSV/PDF result download on the query detail page and the results attachment
+            on recurring-run emails: a denied exporter sees a disabled export button with the
+            reason, a watermarked download carries the exporter, timestamp, and query id baked into
+            the signed bytes (the modal previews the exact stamp), and every export lands in the
+            audit log as <code>RESULT_EXPORTED</code> — with an admin notification whenever a
+            classified result leaves. A CSV download is not always an exact copy of the result: a
+            text cell that a spreadsheet would read as a formula arrives with a single quote in
+            front. See <a href="/docs/configuration/audit-compliance/#cfg-csv-spreadsheets">Opening
+            a CSV export in a spreadsheet</a>.
+          </p>
+          <h3 id="cfg-data-classifications">Data classification</h3>
+          <p>
+            The datasource <em>Classification</em> tab tags
+            tables and columns with one or more data classifications — <em>PII</em>, <em>PCI</em>,
+            <em>PHI</em>, <em>GDPR</em>, <em>FINANCIAL</em>, or <em>SENSITIVE</em> — and
+            <strong>derives stricter handling automatically</strong>. Tagging a <em>column</em>
+            auto-applies a masking policy from the classification's default strategy
+            (PII / GDPR / FINANCIAL → partial, PCI / PHI → full, SENSITIVE → hash), so you don't
+            hand-configure masking for every sensitive field; a table-level tag (no column) is
+            informational. A query that references a tagged table gets an automatic AI risk-score
+            bump, and a <em>derivation preview</em> suggests a stricter review posture (AI review,
+            human approval, minimum approvals) aggregated across the datasource's tags — a suggestion
+            you apply on the datasource's review plan, never auto-changed. Tags are immutable
+            (create / delete) and audited; deleting a tag keeps the masking policy it derived. The
+            classifications appear as badges in the schema explorer, and <em>Admin → Data
+            classifications</em> (<code>/admin/data-classifications</code>) lists every tag across all
+            datasources as the evidence base for compliance reporting.
+          </p>
+          <p>
+            <strong>Automated discovery.</strong> Instead of tagging hundreds of tables by hand, the
+            datasource <em>Discovery</em> tab opts a datasource into a scheduled scanner that samples
+            column data through the same governed sampling path, detects sensitive values with local
+            regex + checksum detectors (emails, credit-card numbers with Luhn, US SSNs, IBANs, phone
+            numbers) and — optionally — your bound AI analyzer, then <strong>proposes</strong> the
+            classification tags in a review worklist. Confirming a finding applies the tag (deriving
+            masking exactly like a manual tag); dismissing suppresses the proposal permanently. Raw
+            sampled values never persist (findings store a redacted sample only), and the AI pass
+            only ever sees column names, types, and redacted samples. Configure the per-datasource
+            sample size (10–1000 rows, never more than the datasource's row cap) and cadence (1–720 hours), or hit <em>Scan now</em> for an
+            immediate run; scans and decisions land in the audit log
+            (<code>DISCOVERY_SCAN_COMPLETED</code>, <code>DISCOVERY_FINDING_CONFIRMED</code> /
+            <code>_DISMISSED</code>). Operator knobs:
+            <code>ACCESSFLOW_DISCOVERY_SCAN_POLL_INTERVAL</code> (<code>PT15M</code>),
+            <code>ACCESSFLOW_DISCOVERY_SCAN_TIME_BUDGET</code> (<code>PT10M</code>),
+            <code>ACCESSFLOW_DISCOVERY_SAMPLE_STATEMENT_TIMEOUT</code> (<code>PT10S</code>),
+            <code>ACCESSFLOW_DISCOVERY_MAX_TABLES_PER_SCAN</code> (<code>200</code>),
+            <code>ACCESSFLOW_DISCOVERY_MAX_AI_TABLES_PER_SCAN</code> (<code>25</code>),
+            <code>ACCESSFLOW_DISCOVERY_MAX_NESTED_DEPTH</code> (<code>5</code>),
+            <code>ACCESSFLOW_DISCOVERY_MAX_NESTED_LEAVES_PER_ROW</code> (<code>100</code>),
+            <code>ACCESSFLOW_DISCOVERY_STALE_SCANS_BEFORE_EXPIRY</code> (<code>3</code>),
+            <code>ACCESSFLOW_DISCOVERY_SCAN_LOCK_AT_MOST_FOR</code> (<code>PT30M</code>).
+          </p>
+          <p>
+            <strong>One scan per datasource at a time.</strong> A scan claims its datasource for as
+            long as it runs, so the same tables are never sampled twice at once — including when
+            you run AccessFlow on several servers, where a <em>Scan now</em> and a scheduled scan
+            could otherwise start on different ones. <em>Scan now</em> is refused outright while a
+            scan is under way, so you always know which run you are looking at; a scheduled scan
+            that finds the datasource busy simply leaves it due and picks it up on the next round.
+            <code>ACCESSFLOW_DISCOVERY_SCAN_LOCK_AT_MOST_FOR</code> above is only the safety net for
+            a server that dies mid-scan: it caps how long the claim can outlive the machine holding
+            it. Raising <code>ACCESSFLOW_DISCOVERY_SCAN_TIME_BUDGET</code> raises the claim with it,
+            keeping a wide margin over the time a scan is expected to take — so leaving this one
+            alone is normally right. To hand a datasource back sooner than the cap after a server
+            has died, delete the Redis key
+            <code>job-lock:accessflow:shedlock:discoveryScan:&lt;datasource id&gt;</code>.
+          </p>
+          <p>
+            <strong>Proposals that go quiet clean themselves up.</strong> When a column is dropped,
+            its data is cleared, or you mask it by hand, the scan simply stops proposing it — and
+            the old suggestion would otherwise sit in the worklist forever. Instead, a proposal the
+            scanner keeps sampling but no longer finds is marked <em>Stale</em> after a few
+            consecutive scans and drops out of the default <em>Pending</em> view; switch the status
+            filter to <em>Stale</em> to see those proposals and dismiss the batch in one go.
+            Nothing is thrown away: a stale proposal is still yours to confirm or dismiss, and if
+            the data comes back the next scan returns it to <em>Pending</em>. Only tables a scan
+            actually sampled can age this way, so a run cut short by its table cap or time budget
+            never retires proposals it did not look at. Retirements are audited as
+            <code>DISCOVERY_FINDING_EXPIRED</code>, up to 100 rows per scan — past that the scan's
+            own audit entry carries the full count and flags the trail as truncated. How many
+            consecutive misses it takes is
+            <code>ACCESSFLOW_DISCOVERY_STALE_SCANS_BEFORE_EXPIRY</code> above.
+          </p>
+          <p>
+            <strong>Tune it.</strong> Per-datasource fields above set row caps and review behaviour;
+            these environment variables set the engine-level connection and execution ceilings
+            (defaults shown):
+          </p>
+          <ul>
+            <li><strong>Connection pools (all JDBC engines):</strong>
+              <code>ACCESSFLOW_PROXY_CONNECTION_TIMEOUT</code> (<code>30s</code>),
+              <code>ACCESSFLOW_PROXY_IDLE_TIMEOUT</code> (<code>10m</code>),
+              <code>ACCESSFLOW_PROXY_MAX_LIFETIME</code> (<code>30m</code>),
+              <code>ACCESSFLOW_PROXY_LEAK_DETECTION_THRESHOLD</code> (<code>0s</code> = off).</li>
+            <li><strong>Statement execution (all engines):</strong>
+              <code>ACCESSFLOW_PROXY_EXECUTION_MAX_ROWS</code> (<code>10000</code>),
+              <code>ACCESSFLOW_PROXY_EXECUTION_STATEMENT_TIMEOUT</code> (<code>30s</code>),
+              <code>ACCESSFLOW_PROXY_EXECUTION_DEFAULT_FETCH_SIZE</code> (<code>1000</code>),
+              <code>ACCESSFLOW_PROXY_EXECUTION_INSERT_BATCH_CHUNK_SIZE</code> (<code>1000</code>).</li>
+            <li><strong>Heap protection (relational engines):</strong>
+              <code>ACCESSFLOW_PROXY_EXECUTION_MAX_RESULT_BYTES</code> (<code>52428800</code> —
+              per-result byte cap; larger SELECT results are truncated),
+              <code>ACCESSFLOW_PROXY_EXECUTION_MAX_CONCURRENT</code> (<code>32</code> —
+              global in-flight execution budget across all datasources),
+              <code>ACCESSFLOW_PROXY_EXECUTION_ACQUIRE_TIMEOUT</code> (<code>5s</code> —
+              wait before overflow executions are rejected with HTTP 503).</li>
+            <li><strong>SELECT result cache:</strong>
+              <code>ACCESSFLOW_PROXY_CACHE_ENABLED</code> (<code>true</code>),
+              <code>ACCESSFLOW_PROXY_CACHE_DEFAULT_TTL</code> (<code>PT60S</code>),
+              <code>ACCESSFLOW_PROXY_CACHE_MAX_ENTRY_BYTES</code> (<code>1000000</code>).</li>
+            <li><strong>Data-budget usage history:</strong>
+              <code>ACCESSFLOW_CORE_DATA_BUDGET_USAGE_RETENTION</code> (<code>P32D</code> — how long
+              read usage is kept; never less than 31 days and an hour, so the longest window is always
+              covered),
+              <code>ACCESSFLOW_CORE_DATA_BUDGET_PRUNE_INTERVAL</code> (<code>PT1H</code> — how often
+              older usage is cleaned up).</li>
+            <li><strong>Read-replica health checks:</strong>
+              <code>ACCESSFLOW_PROXY_REPLICA_PROBE_INTERVAL</code> (<code>PT30S</code>),
+              <code>ACCESSFLOW_PROXY_REPLICA_PROBE_TIMEOUT</code> (<code>PT5S</code>),
+              <code>ACCESSFLOW_PROXY_REPLICA_COOLDOWN</code> (<code>PT30S</code>).</li>
+            <li><strong>MongoDB:</strong> <code>ACCESSFLOW_PROXY_MONGO_CONNECT_TIMEOUT</code>
+              (<code>PT10S</code>), <code>…_SERVER_SELECTION_TIMEOUT</code> (<code>PT10S</code>),
+              <code>…_MAX_POOL_SIZE</code> (<code>10</code>).</li>
+            <li><strong>Couchbase:</strong>
+              <code>ACCESSFLOW_PROXY_ENGINES_COUCHBASE_CONNECT_TIMEOUT</code> (<code>PT10S</code>),
+              <code>…_WAIT_UNTIL_READY_TIMEOUT</code> (<code>PT10S</code>),
+              <code>…_SCAN_CONSISTENCY</code> (<code>request-plus</code>).</li>
+            <li><strong>Redis:</strong> <code>ACCESSFLOW_PROXY_ENGINES_REDIS_CONNECT_TIMEOUT</code>
+              (<code>PT5S</code>), <code>…_SOCKET_TIMEOUT</code> (<code>PT5S</code>),
+              <code>…_MAX_POOL_SIZE</code> (<code>10</code>).</li>
+            <li><strong>Cassandra / ScyllaDB:</strong>
+              <code>ACCESSFLOW_PROXY_ENGINES_CASSANDRA_CONNECT_TIMEOUT</code> /
+              <code>…_SCYLLADB_CONNECT_TIMEOUT</code> (<code>PT10S</code>) and the matching
+              <code>…_REQUEST_TIMEOUT</code> (<code>PT10S</code>).</li>
+            <li><strong>Elasticsearch / OpenSearch:</strong>
+              <code>ACCESSFLOW_PROXY_ENGINES_ELASTICSEARCH_CONNECT_TIMEOUT</code> /
+              <code>…_OPENSEARCH_CONNECT_TIMEOUT</code> (<code>PT10S</code>) and
+              <code>…_SOCKET_TIMEOUT</code> (<code>PT30S</code>).</li>
+            <li><strong>DynamoDB:</strong>
+              <code>ACCESSFLOW_PROXY_ENGINES_DYNAMODB_CONNECT_TIMEOUT</code> (<code>PT10S</code>),
+              <code>…_API_CALL_TIMEOUT</code> (<code>PT30S</code>).</li>
+            <li><strong>Neo4j:</strong> <code>ACCESSFLOW_PROXY_ENGINES_NEO4J_CONNECT_TIMEOUT</code>
+              (<code>PT10S</code>), <code>…_MAX_CONNECTION_POOL_SIZE</code> (<code>100</code>).</li>
+            <li><strong>Snowflake:</strong> <code>ACCESSFLOW_PROXY_ENGINES_SNOWFLAKE_LOGIN_TIMEOUT</code>
+              (<code>PT30S</code>), <code>…_NETWORK_TIMEOUT</code> (<code>PT60S</code>).</li>
+            <li><strong>BigQuery:</strong> <code>ACCESSFLOW_PROXY_ENGINES_BIGQUERY_CONNECT_TIMEOUT</code>
+              (<code>PT10S</code>), <code>…_READ_TIMEOUT</code> (<code>PT30S</code>).</li>
+            <li><strong>Databricks:</strong> <code>ACCESSFLOW_PROXY_ENGINES_DATABRICKS_CONNECT_TIMEOUT</code>
+              (<code>PT10S</code>), <code>…_WAIT_TIMEOUT</code> (<code>PT10S</code>),
+              <code>…_POLL_INTERVAL</code> (<code>PT1S</code>),
+              <code>…_RESULT_DISPOSITION</code> (<code>auto</code>),
+              <code>…_MAX_RESULT_BYTES</code> (<code>52428800</code>).</li>
+          </ul>
+        </section>
+
+<section class="docs-section">
+<h2 id="cfg-drivers">Custom JDBC drivers</h2>
+          <p>
+            <strong>What it is.</strong> The escape hatch for any JDBC database not in the
+            <a href="/docs/configuration/connectors/#cfg-connectors">connector catalog</a>. Upload its driver JAR and datasources can
+            bind to it by choosing <em>Database type → Custom</em> in the create wizard.
+          </p>
+          <p><strong>Configure it.</strong> Manage uploads at <code>/admin/drivers</code>:</p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/drivers-list-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/drivers-list-dark.webp"
+                   alt="Custom JDBC drivers admin page with an Upload driver call-to-action and an empty-state explaining that uploaded drivers extend support beyond the bundled five."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption><code>/admin/drivers</code> — manages the per-org JDBC driver registry.</figcaption>
+          </figure>
+          <ol>
+            <li><strong>Upload driver.</strong> Click <em>Upload driver</em>, attach the JAR, and supply the vendor name, target database type, the driver class identifier shown in the vendor's documentation, and the expected SHA-256 checksum.</li>
+            <li><strong>Verification.</strong> The checksum is re-verified every time a pool initializes; uploaded drivers are loaded in isolated runtimes to keep providers from interfering with each other.</li>
+            <li><strong>On-disk cache.</strong> JARs cache to <code>ACCESSFLOW_DRIVER_CACHE</code> (default <code>~/.accessflow/drivers</code>). Mount it as a persistent volume in Kubernetes so pods don't re-download on restart, and set <code>ACCESSFLOW_DRIVERS_OFFLINE=true</code> for air-gapped installs.</li>
+          </ol>
+
+          <!-- Review plans -->
+        </section>
+
+<section class="docs-section">
+<h2 id="cfg-datasource-health">Datasource health</h2>
+          <p>
+            <strong>What it is.</strong> An operational dashboard for spotting a datasource in trouble
+            — pool exhaustion, a database that has turned slow, or a sudden volume spike. Use it as the
+            first place to look when queries start failing or hanging.
+          </p>
+          <p>
+            <strong>Configure it.</strong> Nothing to set up. <code>/admin/datasource-health</code>
+            (admin-only, read-only) auto-refreshes every 30 seconds; each card shows live
+            connection-pool utilisation (active / idle / free against the configured maximum) plus a
+            trailing 24-hour summary of query volume, p50 / p95 execution latency, and error count.
+            Pool gauges read "pool not initialised" until the datasource's first query runs (pools are
+            created on demand).
+          </p>
+          <p>
+            <strong>Tune it.</strong> <code>ACCESSFLOW_PROXY_HEALTH_CACHE_TTL</code> caches each
+            snapshot so the auto-refresh stays cheap (default <code>PT30S</code>).
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/datasource-health-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/datasource-health-dark.webp"
+                   alt="Datasource health dashboard at /admin/datasource-health showing per-datasource cards with connection-pool status and a 24-hour summary of query volume, p50/p95 execution latency, and error count, plus a Refresh button."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption><code>/admin/datasource-health</code> — one card per datasource, auto-refreshing every 30 s.</figcaption>
+          </figure>
+
+          <!-- Notification channels -->
+        </section>
+
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="/#top" class="logo">
+            <span class="logo-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="2" y="3" width="20" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+                <rect x="2" y="15" width="20" height="6" rx="1" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+                <path d="M8 9v2M12 9v2M16 9v2" stroke="currentColor" stroke-width="1.6" />
+                <path d="M8 13v2M12 13v2M16 13v2" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </span>
+            accessflow
+          </a>
+          <p class="footer-tag">Open-source database &amp; API access governance. Self-hosted, AI-assisted, audit-ready.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="/features/">Features</a></li>
+            <li><a href="/features/database-access-governance/">Database governance</a></li>
+            <li><a href="/features/api-access-governance/">API governance</a></li>
+            <li><a href="/features/deployment-governance/">Deployment governance</a></li>
+            <li><a href="/connectors/">Connectors</a></li>
+            <li><a href="/use-cases/">Use cases</a></li>
+            <li><a href="/security/">Security</a></li>
+            <li><a href="/#how">How it works</a></li>
+            <li><a href="/roadmap/">Roadmap</a></li>
+            <li><a href="/changelog/">Changelog</a></li>
+            <li><a href="/ai-agents/">AI agents</a></li>
+            <li><a href="/#install">Quick start</a></li>
+            <li><a href="/#questions">Questions</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Compare</h3>
+          <ul>
+            <li><a href="/compare/">All comparisons</a></li>
+            <li><a href="/compare/accessflow-vs-bytebase/">vs Bytebase</a></li>
+            <li><a href="/compare/accessflow-vs-hoop-dev/">vs hoop.dev</a></li>
+            <li><a href="/compare/open-source-strongdm-alternative/">StrongDM alternative</a></li>
+            <li><a href="/compare/open-source-teleport-database-access-alternative/">Teleport alternative</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Docs</h3>
+          <ul>
+            <li><a href="/docs/">User documentation</a></li>
+            <li><a href="/docs/install/">Install &amp; first run</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/docs/configuration/auth/">Auth &amp; SSO</a></li>
+            <li><a href="/docs/workflows/">End-user workflows</a></li>
+            <li><a href="/docs/iac/">Infrastructure as Code</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/04-api-spec.md">REST API (GitHub)</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Community</h3>
+          <ul>
+            <li><a href="https://github.com/bablsoft/accessflow">GitHub</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/discussions">Discussions</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/issues">Issues</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/CLAUDE.md">Agent rulebook</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/LICENSE.md">Apache 2.0 license</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/security">Security policy</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/issues/new">Report an issue</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bar">
+        <span>© 2026 AccessFlow contributors · Apache 2.0</span>
+        <span class="footer-social">
+          <a href="https://x.com/AccessFlowIO" aria-label="AccessFlow on X" title="AccessFlow on X">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+          </a>
+        </span>
+        <span class="status"><span class="status-dot" aria-hidden="true"></span> v2.10 generally available</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

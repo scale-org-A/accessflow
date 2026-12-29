@@ -1,0 +1,50 @@
+# Example consumer pipeline: gate a production deployment on AccessFlow approval (AF-694).
+# The `accessflow` variable group holds the secret variable `accessflow-api-key`.
+
+trigger: none
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - group: accessflow
+
+resources:
+  repositories:
+    - repository: accessflow
+      type: github
+      name: bablsoft/accessflow
+      endpoint: github-connection
+
+steps:
+  - template: ci-templates/azure/accessflow-deployment.yml@accessflow
+    parameters:
+      accessflowUrl: "https://accessflow.example.com"
+      pipelineId: "3fa85f64-5717-4562-b3fc-2c963f66afa6" # pipeline UUID (admin page / Terraform output)
+      version: "$(Build.SourceBranchName)"
+      environment: "production"
+      waitTimeout: "30m"
+      pollInterval: "15s"
+      # Optional: wait for the post-deployment verification verdict and fail on FAILED / timeout.
+      # waitForVerification: true
+      # verificationTimeout: "30m"
+      # Optional (#1034): ship governed queries (e.g. migrations) with the deployment and let
+      # AccessFlow run them, in order, when the deployment is confirmed.
+      # queryRequestIds: "$(migrationQueryIds)"   # comma-separated UUIDs, in execution order
+      # executeLinkedQueries: true
+      deploySteps:
+        - script: echo "deploying $(Build.SourceBranchName) (request $(accessflowRequestId))…"
+          displayName: Deploy
+
+  # Optional (#1331): push verification samples of your own after the template above has reported
+  # SUCCEEDED (leave waitForVerification off there). One step per canary step.
+  # - bash: |
+  #     if ./canary-step.sh 2; then p=true; else p=false; fi
+  #     echo "##vso[task.setvariable variable=canaryPassed]$p"
+  #   displayName: Canary step 2
+  # - template: ci-templates/azure/accessflow-deployment-verification-sample.yml@accessflow
+  #   parameters:
+  #     accessflowUrl: "https://accessflow.example.com"
+  #     stepKey: "canary-2"
+  #     passed: "$(canaryPassed)"       # reports a failed step as well as a healthy one
+  #     observedValue: "step 2 of 4"

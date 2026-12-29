@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Govern an outbound API call — AccessFlow guide</title>
+  <meta name="description" content="Put review and approval in front of a REST, SOAP, GraphQL or gRPC API: register the connector, load its schema, grant permissions, then approve a call." />
+
+  <link rel="canonical" href="https://accessflow.io/docs/guides/api-governance/" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="bablsoft" />
+  <meta name="theme-color" content="#080A11" />
+  <meta name="color-scheme" content="dark light" />
+
+  <script>
+    // Prevent FOUC: apply persisted theme before first paint.
+    (function () {
+      try {
+        var t = localStorage.getItem('accessflow.theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) { /* private mode — ignore */ }
+    })();
+  </script>
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="AccessFlow" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="Govern an outbound API call — AccessFlow guide" />
+  <meta property="og:description" content="Put review and approval in front of a REST, SOAP, GraphQL or gRPC API: register the connector, load its schema, grant permissions, then approve a call." />
+  <meta property="og:url" content="https://accessflow.io/docs/guides/api-governance/" />
+  <meta property="og:image" content="https://accessflow.io/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AccessFlow — governed database, API &amp; deployment access, built for engineers." />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Govern an outbound API call — AccessFlow guide" />
+  <meta name="twitter:description" content="Put review and approval in front of a REST, SOAP, GraphQL or gRPC API: register the connector, load its schema, grant permissions, then approve a call." />
+  <meta name="twitter:image" content="https://accessflow.io/og-image.png" />
+  <meta name="twitter:image:alt" content="AccessFlow — governed database, API &amp; deployment access, built for engineers." />
+
+  <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/app.js" defer></script>
+  <script src="/vendor/motion-15.0.2.min.js" defer></script>
+  <script src="/motion.js" defer></script>
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://accessflow.io/docs/guides/api-governance/#article",
+      "breadcrumb": { "@id": "https://accessflow.io/docs/guides/api-governance/#breadcrumb" },
+      "headline": "Govern an outbound API call",
+      "name": "Govern an outbound API call — AccessFlow guide",
+      "description": "Put review and approval in front of a REST, SOAP, GraphQL or gRPC API: register the connector, load its schema, grant permissions, then approve a call.",
+      "inLanguage": "en",
+      "articleSection": "Guides",
+      "datePublished": "2026-09-01",
+      "dateModified": "2026-12-27",
+      "url": "https://accessflow.io/docs/guides/api-governance/",
+      "mainEntityOfPage": "https://accessflow.io/docs/guides/api-governance/",
+      "image": "https://accessflow.io/og-image.png",
+      "isPartOf": {
+        "@id": "https://accessflow.io/#website"
+      },
+      "about": {
+        "@id": "https://accessflow.io/#software"
+      },
+      "author": {
+        "@id": "https://accessflow.io/#org"
+      },
+      "publisher": {
+        "@id": "https://accessflow.io/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://accessflow.io/docs/guides/api-governance/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AccessFlow",
+          "item": "https://accessflow.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Documentation",
+          "item": "https://accessflow.io/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Guides",
+          "item": "https://accessflow.io/docs/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Govern an API call",
+          "item": "https://accessflow.io/docs/guides/api-governance/"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://accessflow.io/#org",
+      "name": "bablsoft",
+      "alternateName": "bablsoft (maker of AccessFlow)",
+      "url": "https://accessflow.io/",
+      "logo": "https://accessflow.io/logo.png",
+      "description": "bablsoft builds AccessFlow, an open-source access proxy that puts AI review, human approval workflows and a tamper-evident audit log in front of databases, cloud data warehouses and outbound APIs.",
+      "sameAs": [
+        "https://github.com/bablsoft",
+        "https://github.com/bablsoft/accessflow",
+        "https://x.com/AccessFlowIO"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://accessflow.io/#software",
+      "name": "AccessFlow",
+      "alternateName": ["AccessFlow by bablsoft", "bablsoft AccessFlow"],
+      "sameAs": ["https://github.com/bablsoft/accessflow"],
+      "url": "https://accessflow.io/",
+      "applicationCategory": "DeveloperApplication",
+      "publisher": { "@id": "https://accessflow.io/#org" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://accessflow.io/#website",
+      "url": "https://accessflow.io/",
+      "name": "AccessFlow",
+      "publisher": { "@id": "https://accessflow.io/#org" },
+      "inLanguage": "en"
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+
+<header class="nav">
+    <div class="wrap nav-inner">
+      <a href="/#top" class="logo">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="3" width="20" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+            <rect x="2" y="15" width="20" height="6" rx="1" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 9v2M12 9v2M16 9v2" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 13v2M12 13v2M16 13v2" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </span>
+        accessflow
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/features/">Features</a>
+        <a href="/connectors/">Connectors</a>
+        <a href="/use-cases/">Use cases</a>
+        <a href="/security/">Security</a>
+        <a href="/roadmap/">Roadmap</a>
+        <a href="/docs/" aria-current="page" class="nav-link-active">Docs</a>
+      </nav>
+      <details class="nav-mobile">
+        <summary aria-label="Open navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </summary>
+        <nav class="nav-mobile-panel" aria-label="Mobile primary">
+          <a href="/features/">Features</a>
+          <a href="/connectors/">Connectors</a>
+          <a href="/use-cases/">Use cases</a>
+          <a href="/security/">Security</a>
+          <a href="/roadmap/">Roadmap</a>
+          <a href="/docs/" aria-current="page" class="nav-link-active">Docs</a>
+          <div class="nav-mobile-divider" aria-hidden="true"></div>
+          <a href="/#install">Quick start</a>
+          <button class="theme-toggle nav-mobile-theme" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false">
+            <svg class="theme-toggle-icon theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <svg class="theme-toggle-icon theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span class="nav-mobile-theme-label">Switch theme</span>
+          </button>
+        </nav>
+      </details>
+      <div class="nav-right">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false" title="Toggle theme">
+          <svg class="theme-toggle-icon theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="theme-toggle-icon theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <a class="gh-stars" href="https://github.com/bablsoft/accessflow" aria-label="View on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true">
+            <path d="M12 2C6.5 2 2 6.6 2 12.3c0 4.5 2.9 8.4 7 9.7.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.7-1.4-2.3-.3-4.6-1.2-4.6-5.1 0-1.1.4-2 1-2.8-.1-.3-.5-1.3.1-2.7 0 0 .8-.3 2.8 1.1.8-.2 1.7-.3 2.5-.3.9 0 1.7.1 2.5.3 1.9-1.4 2.8-1.1 2.8-1.1.5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.8 0 3.9-2.3 4.8-4.6 5 .4.3.7 1 .7 1.9v2.8c0 .3.2.6.7.5 4.1-1.4 7-5.2 7-9.7C22 6.6 17.5 2 12 2z"/>
+          </svg>
+          bablsoft/accessflow
+        </a>
+        <a href="/#install" class="btn btn-ghost">Quick start</a>
+        <a href="/#install" class="btn btn-primary">
+          Get AccessFlow
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="docs-main">
+    <div class="wrap docs-layout">
+
+      <aside class="docs-sidebar" aria-label="Documentation table of contents">
+        <details class="docs-sidebar-mobile" open>
+          <summary>On this page</summary>
+          <nav class="docs-toc">
+            <p class="docs-toc-label">Govern an API call</p>
+            <a href="#guide-api">What you are building</a>
+            <a href="#guide-api-connector">1. Register the API</a>
+            <a href="#guide-api-schema">2. Load its schema</a>
+            <a href="#guide-api-permissions">3. Grant access</a>
+            <a href="#guide-api-masking">4. Mask what comes back</a>
+            <a href="#guide-api-call">5. Make a governed call</a>
+            <a href="#guide-api-next">Worth knowing</a>
+            <p class="docs-toc-label">Documentation</p>
+            <a href="/docs/">Overview</a>
+            <a href="/docs/install/">Install & first run</a>
+            <p class="docs-toc-label">Guides</p>
+            <a href="/docs/guides/">All guides</a>
+            <a href="/docs/guides/first-query/">Run your first query</a>
+            <a href="/docs/guides/datasource/">Add a datasource</a>
+            <a href="/docs/guides/notifications/">Send notifications</a>
+            <a href="/docs/guides/team/">Invite your team</a>
+            <a href="/docs/guides/sso/">Connect SSO</a>
+            <a href="/docs/guides/ai-analysis/">Turn on AI analysis</a>
+            <a href="/docs/guides/api-governance/" class="docs-toc-current" aria-current="page">Govern an API call</a>
+            <a href="/docs/guides/deployment-approval/">Gate a CI/CD pipeline</a>
+            <a href="/docs/guides/terraform/">Automate with Terraform</a>
+            <a href="/docs/guides/help-assistant/">Ask the help assistant</a>
+            <p class="docs-toc-label">Reference</p>
+            <a href="/docs/configuration/users-roles/">Users & roles</a>
+            <a href="/docs/configuration/datasources/">Datasources</a>
+            <a href="/docs/configuration/connectors/">Connectors</a>
+            <a href="/docs/configuration/review-workflows/">Review workflows</a>
+            <a href="/docs/configuration/ai/">AI</a>
+            <a href="/docs/configuration/auth/">Auth & SSO</a>
+            <a href="/docs/configuration/notifications/">Notifications</a>
+            <a href="/docs/configuration/audit-compliance/">Audit & compliance</a>
+            <a href="/docs/workflows/">End-user workflows</a>
+            <a href="/docs/iac/">Infrastructure as Code</a>
+            <a href="/docs/integrations/">Integrations &amp; boundaries</a>
+          </nav>
+        </details>
+      </aside>
+
+      <article class="docs-content">
+        <header class="docs-hero">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="/">AccessFlow</a></li>
+              <li><a href="/docs/">Documentation</a></li>
+              <li><a href="/docs/guides/">Guides</a></li>
+              <li><span aria-current="page">Govern an API call</span></li>
+            </ol>
+          </nav>
+          <span class="eyebrow">Guides</span>
+          <h1>Govern an outbound API call.</h1>
+          <p class="docs-updated">Last updated <time datetime="2026-12-27">27 December 2026</time></p>
+        </header>
+
+<section class="docs-section">
+          <h2 id="guide-api">What you are building</h2>
+          <p>
+            The same review-and-approve pipeline you already have in front of a database, put in
+            front of an outbound API call. Somebody composes a request against a registered API,
+            AccessFlow scores it, a reviewer approves it, and only then does the call go out — with
+            the response masked according to policy and the whole thing recorded.
+          </p>
+          <p>
+            This is useful wherever a third-party or internal API is as sensitive as a database:
+            payment providers, HR systems, customer-support tooling, anything that will happily
+            action a request from whoever holds the token.
+          </p>
+
+          <h3>What can AccessFlow govern besides SQL?</h3>
+          <p>
+            Outbound REST, SOAP, GraphQL and gRPC calls. You register the API once as a
+            <strong>connector</strong>, load its schema so AccessFlow knows its operations, and grant
+            people access to it the same way you grant access to a datasource. gRPC calls can be
+            registered and reviewed but do not run yet; REST, SOAP and GraphQL calls run in full.
+          </p>
+          <p>
+            You need the connector-manage permission, which admins hold. Work through
+            <a href="/docs/guides/first-query/">your first governed query</a> first if you have not —
+            the review machinery is shared, and this guide assumes you have met it.
+          </p>
+          <p>
+            <strong>No <em>API</em> section in your sidebar?</strong> Your organization has API
+            governance switched off — the default unless someone turned it on during
+            <a href="/docs/install/#first-run">setup</a>. An admin turns it back on at
+            <code>/admin/governance-domains</code>
+            (<a href="/docs/configuration/users-roles/#cfg-organizations">Organizations &amp;
+            quotas</a>), and the menus appear immediately.
+          </p>
+        </section>
+
+<section class="docs-section">
+          <h2 id="guide-api-connector">1. Register the API</h2>
+          <p>
+            Sidebar → <strong>API Connectors</strong> → <strong>New connector</strong>. Give it a
+            name, choose the <strong>Protocol</strong> — REST, SOAP, GraphQL or gRPC — and set the
+            <strong>Base URL</strong>. An address on your private network is fine. AccessFlow will not
+            call an API on its own server (<code>localhost</code>) or the cloud metadata address, and
+            it does not follow redirects, so enter the address the API actually answers on.
+          </p>
+          <p>
+            Then <strong>Auth method</strong>. AccessFlow holds the credential so callers never do,
+            which is much of the point: people get to make governed calls without ever holding the
+            token themselves.
+          </p>
+          <div class="docs-callout info">
+            <strong>Each auth method has its own credential fields.</strong> <strong>API Key</strong> asks for a
+            header name and the key, <strong>Bearer Token</strong> for the token,
+            <strong>Basic</strong> for a username and password, and <strong>Custom Header</strong>
+            for a header name and value. If you leave the header name blank, API Key sends
+            <code>X-API-Key</code> and Custom Header sends <code>X-Auth</code>. <strong>OAuth2 Client Credentials</strong>
+            asks for the token endpoint, grant type, client authentication, client ID and secret,
+            scopes and audience. After you save, a secret shows only as <em>Configured</em>. Leave its
+            field blank to keep it. A key or password is saved together with its header name or
+            username, and AccessFlow does not show those back. To change one, fill in every field
+            of that credential again. The form will not save until you do.
+          </div>
+          <div class="docs-callout info">
+            <strong>mTLS presents a client certificate.</strong> Pick <strong>mTLS</strong> and
+            paste the PEM certificate and its private key into the two boxes. You must fill both or
+            neither. The key must be unencrypted PKCS#8 or an RSA key; convert an
+            <code>EC PRIVATE KEY</code> with <code>openssl pkcs8 -topk8 -nocrypt</code> first.
+            AccessFlow checks that the two match and keeps the key encrypted. Paste the certificate
+            followed by any intermediate certificates. AccessFlow always sends it, even when the
+            server says it expects a different certificate authority, and the server then decides
+            whether to accept it. After saving, the
+            settings screen shows the certificate's subject, SHA-256 fingerprint and expiry date. The
+            expiry is marked <em>Expires soon</em> within 30 days and <em>Expired</em> once it has
+            passed. A connector set to mTLS without a certificate refuses to call rather than
+            calling without one.
+          </div>
+          <div class="docs-callout info">
+            <strong>Keep connector secrets in your vault.</strong> Any connector authentication secret —
+            an API key, a bearer token, a Basic password, the OAuth 2.0 client secret, refresh token or
+            password, or the mTLS private key — can be a secret reference such as
+            <code>vault:secret/billing#token</code> instead of the value itself. AccessFlow stores only
+            the reference, fetches the secret from HashiCorp Vault, AWS Secrets Manager or Azure Key
+            Vault each time it is needed, and logs every fetch against the connector. If the store
+            cannot be reached, the call fails rather than going out without its credential. When a
+            store is enabled, each secret field shows the reference format under it. A reference to a
+            store that is not enabled is refused before you can save.
+          </div>
+          <div class="docs-callout info">
+            <strong>Rotate secrets before they go stale.</strong> The connector's settings screen shows
+            when its secrets last changed. <strong>Rotate credentials</strong> opens a short form with
+            the credential fields for the connector's auth method. For a key or password, that
+            includes the header name or username that goes with it. Fill in every field: the new
+            values replace the old ones at once. Secrets older than 90 days (the default; operators change it with
+            <code>ACCESSFLOW_APIGOV_SECRET_MAX_AGE</code>) get a <em>Stale</em> tag in the connector
+            list and on its settings screen, and admins get one notification. A connector whose secrets
+            are all secret references (Vault, AWS or Azure) never goes stale, because AccessFlow
+            does not store their values.
+          </div>
+          <p>
+            <strong>Default headers</strong> are merged into every governed call, which is a tidy
+            place for a version header or a tenant id. <strong>Timeout</strong> and <strong>Max
+            response bytes</strong> bound what a single call can cost you; after creating the
+            connector, its <em>Limits &amp; budget</em> tab bounds how often it can be called and
+            tracks what the calls cost (see <a href="#guide-api-limits">capping how often
+            an API is called</a>).
+          </p>
+          <p>
+            Use <strong>Test connection</strong> before going further. It checks the API is
+            reachable and, for OAuth 2.0 connectors, that a token can actually be fetched — which is
+            where a wrong client secret shows up.
+          </p>
+        </section>
+
+<section class="docs-section">
+          <h2 id="guide-api-schema">2. Load its schema</h2>
+          <p>
+            A connector without a schema can still be called free-form, but loading one is what
+            makes the rest work: an operation catalog to grant against, read/write classification,
+            better AI analysis, and plain-English request drafting.
+          </p>
+          <p>
+            On the <strong>Schema</strong> tab, supply it one of three ways — <strong>Paste</strong>,
+            <strong>Upload file</strong>, or <strong>From URL</strong>, which AccessFlow fetches
+            server-side. Five formats are understood: OpenAPI, WSDL, GraphQL SDL, gRPC proto, and a
+            Postman Collection export. Files are capped at 5&nbsp;MB.
+          </p>
+          <p>
+            An mTLS connector sends its client certificate when it fetches a schema
+            <strong>From URL</strong>, as long as the URL has the same scheme, host and port as the
+            connector's <strong>Base URL</strong>. A schema hosted anywhere else is fetched without
+            the certificate. If the connector has no certificate saved, a schema on its Base URL is
+            not fetched at all: the import fails with an error instead.
+          </p>
+          <p>
+            Large APIs import better with an <strong>Import filter</strong>: exclude paths, keep only
+            certain paths, drop verbs, operation ids or tags, and skip deprecated operations. The
+            <strong>Preview</strong> tells you how many of the total operations survive before you
+            commit to the import.
+          </p>
+          <p>
+            The parsed result lands on the <strong>Operations</strong> tab, one row per operation
+            with its verb, path, and whether AccessFlow classified it as a <strong>Read</strong> or a
+            <strong>Write</strong>. That classification drives review: a connector can require review
+            for writes but not reads, exactly as a datasource can.
+          </p>
+          <p id="guide-api-drift">
+            APIs change. A schema loaded <strong>From URL</strong> can be checked again on a timer:
+            set an <strong>Auto-refresh interval</strong> when you load it, or change it later with the
+            <strong>Auto-refresh</strong> button in the schema list. <strong>Refresh now</strong> on
+            the <strong>Drift</strong> tab checks straight away.
+          </p>
+          <p>
+            When the published document changes, the <strong>Drift</strong> tab lists what changed —
+            operations added or removed, a changed path or shape, a newly deprecated operation, or one
+            that switched between read and write. Nothing changes on its own: the
+            <strong>Operations</strong> tab keeps the current catalog until an admin presses
+            <strong>Accept revision</strong>, and a finding you don't care about can be dismissed.
+            The one exception is opt-in, per schema: tick <strong>Auto-accept added read
+            operations</strong> in the <strong>Edit auto-refresh</strong> dialog and a refresh that only
+            adds read operations goes into the catalog by itself. Anyone whose access lists no
+            specific operations can then call the new ones immediately, so turn it on only for APIs
+            you trust to grow safely; anything else, including a new write operation, still waits for
+            an admin.
+            Accepting never edits anyone's permissions, but a removed operation can no longer be
+            called — so a removed operation shows how many grants still name it, with a link to the
+            <strong>Permissions</strong> tab to tidy them up. Once accepted, an
+            <a href="/docs/configuration/review-workflows/#cfg-attestation">access recertification
+            campaign</a> opened for the connector after that badges each person whose own access still
+            lists a removed operation, so the next review catches the leftovers.
+          </p>
+          <div class="docs-callout info">
+            <strong>Postman collections are examples, not schemas.</strong> AccessFlow will infer
+            operations from one, and says so on screen, but the result is only as complete as the
+            requests somebody happened to save. Any credentials in the export are ignored. Prefer a
+            real OpenAPI document where one exists.
+          </div>
+        </section>
+
+<section class="docs-section">
+          <h2 id="guide-api-permissions">3. Grant access</h2>
+          <p>
+            On the <strong>Permissions</strong> tab, grant to a user or a group. The fields are
+            deliberately close to a datasource grant:
+          </p>
+          <ul>
+            <li><strong>Read</strong> and <strong>Write</strong> — matched against each operation's
+              classification.</li>
+            <li><strong>Allowed operations</strong> — leave empty for all of them, or name a subset.
+              This is the tightest and most useful control on the form.</li>
+            <li><strong>Masked response fields</strong> — dot-paths masked for this person
+              specifically, on top of any connector-wide masking.</li>
+            <li><strong>Expires</strong> — as with datasources, access that removes itself.</li>
+            <li><strong>Break-glass</strong> and <strong>Override variables</strong> — leave both
+              off unless somebody has a concrete need.</li>
+          </ul>
+          <p>
+            Without a grant, a connector simply does not appear in the editor. That is the intended
+            behaviour, and the editor says so rather than showing an empty dropdown.
+          </p>
+        </section>
+
+<section class="docs-section">
+          <h2 id="guide-api-masking">4. Mask what comes back</h2>
+          <p>
+            Governing the request is only half of it — the response is where the sensitive data
+            actually is. The <strong>Masking</strong> tab defines policies over response fields,
+            applied before the response is stored.
+          </p>
+          <p>Each policy matches a field one of four ways:</p>
+          <ul>
+            <li><strong>Schema field</strong> — by name, against the loaded schema.</li>
+            <li><strong>JSON path</strong> — for JSON responses, e.g. <code>data.ssn</code>.</li>
+            <li><strong>XML path (XPath)</strong> — for SOAP.</li>
+            <li><strong>Regex</strong> — the fallback when structure does not help.</li>
+          </ul>
+          <p>
+            Then a strategy: full mask, partial with a visible suffix, SHA-256 hash,
+            email-preserving, format-preserving, keep first N, constant, nullify, regex replace,
+            numeric bucket, or date generalization — the same set the datasource masking tab offers. A <strong>Reveal to</strong> list names the
+            roles, groups or people who see the real value; leave it empty and it is masked for
+            everyone.
+          </p>
+          <p>
+            A response the policies cannot read is never passed through. If a field-based policy
+            applies to the caller and the API answers in another format — XML where the policies
+            are JSON paths, or CSV or plain text because the caller asked for it — the stored
+            response is replaced with <code>***</code>. Scope a policy to one operation when only
+            that operation returns the field.
+          </p>
+          <p>
+            The <strong>Classification</strong> tab is the shortcut worth knowing about. Tag response
+            fields as PII, PCI, PHI, GDPR, Financial or Sensitive, switch on <strong>Auto-apply
+            masking</strong>, and AccessFlow derives sensible policies for you — partial masking for
+            PII, GDPR and financial data, full masking for card and health data, hashing for
+            anything merely sensitive. The same tags raise the AI risk score for calls that touch
+            those operations, so a reviewer sees the stakes without having to know the schema.
+          </p>
+        </section>
+
+<section class="docs-section">
+          <h2 id="guide-api-call">5. Make a governed call</h2>
+          <p>
+            Sidebar → <strong>API Editor</strong>. Pick the connector, then either choose an
+            operation from the catalog or compose a free-form call. Fill in query parameters,
+            headers and a body across the tabs; connector default headers are shown read-only so you
+            can see what will be sent alongside yours.
+          </p>
+          <p>
+            Add a <strong>Justification</strong>, optionally use <strong>Analyze risk</strong> to see
+            the AI verdict before committing, and <strong>Submit for review</strong>. You land on the
+            request's own page and can follow it from there.
+          </p>
+          <div class="docs-callout info">
+            <strong>Text-to-API.</strong> With a schema loaded and the feature switched on for the
+            connector, you can describe the call in plain English and have AccessFlow draft it. It
+            produces a draft you review and edit — it does not submit anything, and the draft goes
+            through exactly the same approval path as one you typed yourself.
+          </div>
+          <p>
+            Reviewers work the <strong>API requests</strong> tab of the review queue — the same page
+            that holds query and deployment reviews, one tab per kind of request you may review —
+            with the same approve and reject controls as queries, and the same rule that nobody
+            decides their own request.
+            Approved calls execute and the response — masked — appears on the request page.
+            Once a call has finished, the same page lets you
+            <a href="#guide-api-replay">replay it</a> as a new request that is reviewed again, and
+            <a href="#guide-api-compare">compare its response with the previous run</a>.
+            Everyone's own requests are listed under <strong>API Requests</strong>.
+          </p>
+          <p>
+            While a request waits for approval, its page shows who has decided and who has not:
+            each reviewer by name and role with their decision, a <em>Pending</em> line for every
+            named approver the connector's review plan is still waiting on, and a count such as
+            <em>1 of 2 approvals</em>. When the plan asks for a role rather than a person, the line
+            reads <em>Any</em> followed by the role — <em>Any Reviewer</em>, for example — and
+            stays until the request has all the approvals it needs.
+          </p>
+          <p>
+            The page does not update on its own: reload it to see a decision made since you opened
+            it.
+          </p>
+          <p>
+            A connector with no review plan lists no pending lines, only the count and the
+            decisions already made, because anyone allowed to review API requests may decide.
+            After the review is over, the <strong>Review decisions</strong> table still names each
+            reviewer.
+          </p>
+        </section>
+
+<section class="docs-section">
+          <h2 id="guide-api-next">Worth knowing</h2>
+          <ul>
+            <li><strong>Scheduled calls</strong> work as they do for queries: set a time and the call
+              runs after approval rather than immediately.</li>
+            <li><strong>Break-glass for API calls</strong> exists in the engine and is gated on a
+              per-connector grant, but there is no button for it in the editor — it can only be
+              exercised through the REST API today. Executions still land in the break-glass log for
+              retrospective review.</li>
+            <li><strong>Request and response size caps</strong> are configurable with
+              <code>ACCESSFLOW_APIGOV_MAX_REQUEST_BODY_BYTES</code> and
+              <code>ACCESSFLOW_APIGOV_MAX_RESPONSE_BYTES</code>; review timeout with
+              <code>ACCESSFLOW_APIGOV_REVIEW_TIMEOUT</code>.</li>
+            <li id="guide-api-health"><strong>Knowing when an API goes down</strong> — set a
+              <em>Health check interval</em> on the connector's <em>Configuration</em> tab and
+              AccessFlow checks that the API's base URL still answers on that schedule. Any answer counts,
+              an error page included — this tells you the API is unreachable, not that it is
+              returning errors. The settings page shows a health
+              badge (click it for the recent checks) and the connector list gains a
+              <em>Health</em> column. Admins are alerted once the API stops answering several checks in
+              a row. Leave the interval empty and the connector reads <em>Not monitored</em>.</li>
+            <li id="guide-api-replay"><strong>Replaying a call</strong> — once a request has
+              finished, the person who submitted it can press <em>Replay</em> on its page. That
+              creates a new request under their name, checked like any new call — analysis, routing
+              and review, as the connector requires — before it runs. The original is left as it
+              was. Override values they are no longer allowed to set are dropped, and a message says
+              how many.</li>
+            <li id="guide-api-compare"><strong>Comparing a response with the last run</strong> — on
+              a request that ran, the <em>Compare to previous run</em> card lists which fields were
+              added, removed or changed since the last run of the same call, and how the status code,
+              duration and size moved. Below that, it shows short previews of both responses side by
+              side. Only JSON and XML responses can be compared. The card compares the stored, masked
+              responses, so a change to a masking rule between runs shows up as a changed value. To
+              compare with a different run, paste that request's ID; it must be an earlier run of the
+              same call. Reviewers and admins compare against anyone's earlier run; everyone else
+              compares only against their own, so a colleague's run of the same call is not
+              offered.</li>
+            <li id="guide-api-limits"><strong>Capping how often an API is called</strong> — the
+              connector's <em>Limits &amp; budget</em> tab sets calls per minute, calls per day and the
+              share of each limit one person may use; leave a field empty for no limit. When a limit is
+              reached, a request run on its own is not lost: it stays approved, its page says
+              <em>Queued — retries at</em> a time, and AccessFlow runs it automatically once the limit
+              allows. The person who submitted it can still cancel it. A call inside a grouped request
+              is not retried — it counts as a failed step. The connector list shows each connector's
+              limits at a glance.</li>
+            <li id="guide-api-budget"><strong>Tracking what an API costs</strong> — the same tab sets a
+              cost per call and a monthly budget, both in plain units with no currency, and charts calls,
+              failed calls and throttled calls per day against this month's spend. The budget never
+              stops one-off calls by itself: reaching it alerts admins. A recurring call is the exception; it
+              stops for good once the budget is used up. To make it a hard stop, add a
+              <a href="#guide-api-routing">routing policy</a> that rejects new calls once the budget
+              is used up; calls approved earlier still run. When an admin has set up an operation to
+              collect a list page by page, each page counts as one call.</li>
+            <li id="guide-api-routing"><strong>Deciding which calls need review</strong> — the
+              connector's <em>Routing policies</em> tab holds ordered rules that approve a call,
+              reject it, or send it to review with a set number of approvals. A rule can look at
+              whether the call reads or writes, its verb, the operation, the AI risk level and
+              how much of the monthly budget is used. Rules are checked in priority order and the
+              first one that matches decides; a call no rule matches follows the connector's own
+              review settings. A rule applies to one connector or, with <em>Scope</em> switched off,
+              to every connector in the organization. A rule that approves calls removes human review
+              for them, so check it on the <em>Simulate</em> tab before relying on it. Rules are
+              never applied to a call the AI could not analyze; that call always goes to review.</li>
+            <li><strong>Chaining a call to a query</strong> — grouped requests bundle ordered members
+              into one approval. Note there is no distributed rollback: if a later member fails, the
+              earlier ones have already happened.</li>
+            <li id="guide-api-simulation"><strong>Explaining a decision without making the call</strong> —
+              the connector's <em>Simulate</em> tab (or
+              <code>POST /api/v1/admin/api-call-simulations</code>) replays one hypothetical call
+              through the very evaluator that decides real ones and returns a per-stage trace: the
+              connector gate, whether the operation counts as a read or a write and where that
+              classification came from, the schema catalog, the caller's effective connector
+              permission, every routing policy in priority order, the review requirement, who could
+              review it, and the masking rules that would rewrite the response. The governed API is
+              never contacted, nothing is persisted and no AI provider is called; it needs the same
+              permission that manages connectors, and every run is recorded in the audit log. The
+              query-side counterpart is the
+              <a href="/docs/configuration/review-workflows/#cfg-access-explainer">effective-access
+              explainer</a>.</li>
+          </ul>
+          <p>
+            Connector fields, schema parsing detail and the full masking reference:
+            <a href="/docs/configuration/connectors/#cfg-api-connectors">API connectors</a>.
+          </p>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="/#top" class="logo">
+            <span class="logo-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="2" y="3" width="20" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+                <rect x="2" y="15" width="20" height="6" rx="1" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+                <path d="M8 9v2M12 9v2M16 9v2" stroke="currentColor" stroke-width="1.6" />
+                <path d="M8 13v2M12 13v2M16 13v2" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </span>
+            accessflow
+          </a>
+          <p class="footer-tag">Open-source database &amp; API access governance. Self-hosted, AI-assisted, audit-ready.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="/features/">Features</a></li>
+            <li><a href="/features/database-access-governance/">Database governance</a></li>
+            <li><a href="/features/api-access-governance/">API governance</a></li>
+            <li><a href="/features/deployment-governance/">Deployment governance</a></li>
+            <li><a href="/connectors/">Connectors</a></li>
+            <li><a href="/use-cases/">Use cases</a></li>
+            <li><a href="/security/">Security</a></li>
+            <li><a href="/#how">How it works</a></li>
+            <li><a href="/roadmap/">Roadmap</a></li>
+            <li><a href="/changelog/">Changelog</a></li>
+            <li><a href="/ai-agents/">AI agents</a></li>
+            <li><a href="/#install">Quick start</a></li>
+            <li><a href="/#questions">Questions</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Compare</h3>
+          <ul>
+            <li><a href="/compare/">All comparisons</a></li>
+            <li><a href="/compare/accessflow-vs-bytebase/">vs Bytebase</a></li>
+            <li><a href="/compare/accessflow-vs-hoop-dev/">vs hoop.dev</a></li>
+            <li><a href="/compare/open-source-strongdm-alternative/">StrongDM alternative</a></li>
+            <li><a href="/compare/open-source-teleport-database-access-alternative/">Teleport alternative</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Docs</h3>
+          <ul>
+            <li><a href="/docs/">User documentation</a></li>
+            <li><a href="/docs/install/">Install &amp; first run</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/docs/configuration/auth/">Auth &amp; SSO</a></li>
+            <li><a href="/docs/workflows/">End-user workflows</a></li>
+            <li><a href="/docs/iac/">Infrastructure as Code</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/04-api-spec.md">REST API (GitHub)</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Community</h3>
+          <ul>
+            <li><a href="https://github.com/bablsoft/accessflow">GitHub</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/discussions">Discussions</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/issues">Issues</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/CLAUDE.md">Agent rulebook</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/LICENSE.md">Apache 2.0 license</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/security">Security policy</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/issues/new">Report an issue</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bar">
+        <span>© 2026 AccessFlow contributors · Apache 2.0</span>
+        <span class="footer-social">
+          <a href="https://x.com/AccessFlowIO" aria-label="AccessFlow on X" title="AccessFlow on X">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+          </a>
+        </span>
+        <span class="status"><span class="status-dot" aria-hidden="true"></span> v2.10 generally available</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

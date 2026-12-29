@@ -1,0 +1,94 @@
+# Cloudflare Workers static-assets header rules.
+# Consumed as config by the assets runtime — never served as a file.
+# Rules cascade: /* applies everywhere, more specific paths add to it.
+#
+# CSP notes:
+#  - The script-src sha256 is the inline theme-bootstrap script that runs before
+#    first paint to prevent a flash of the wrong theme. It is byte-identical in
+#    index.html, docs/index.html and 404.html, so one hash covers all three.
+#    EDITING THAT SCRIPT INVALIDATES THE HASH and the theme flash returns —
+#    regenerate with the command in README.md ("Response headers") and update
+#    this line.
+#  - <script type="application/ld+json"> blocks need no hash: browsers never
+#    execute non-JS MIME types, so script-src does not apply to them.
+#  - static.cloudflareinsights.com / cloudflareinsights.com are Cloudflare Web
+#    Analytics. It is enabled in the dashboard with AUTOMATIC injection, so the
+#    beacon <script src> is added at the edge and appears in no file here — which
+#    is exactly why it went unnoticed that script-src was blocking it and the
+#    beacon had never once run.
+#  - chat.accessflow.io is the Cloudflare AI Search instance behind the chat bubble
+#    app.js injects on every page: script-src for the version-pinned web-component
+#    bundle it loads from /assets/v<x.y.z>/, connect-src for the streamed
+#    /snippet-chat-completions calls. Nothing else is opened for it — the widget
+#    fetches no images or fonts.
+#    Those three origins are the ONLY third parties the site talks to;
+#    websiteCsp.test.ts pins that list, so a fourth one has to be a deliberate edit
+#    rather than a quiet drift.
+#  - style-src keeps 'unsafe-inline' only because 3 inline style="" attributes
+#    remain site-wide. There are no inline <style> blocks. Move those 3 into
+#    styles.css and this can tighten to 'self'. websitePages.test.ts pins the count
+#    and ratchets it down — never raise its budget to make a new page pass.
+
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-m1EaAXpDarTf/8ASCyWPa6/ZDODIJgodhhLFdCZAbT0=' https://static.cloudflareinsights.com https://chat.accessflow.io; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com https://chat.accessflow.io; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+
+# Vendor connector logos and the favicon: effectively static, safe to pin hard.
+/db-icons/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Subsetted Geist and Space Grotesk woff2 — content-stable, never edited in place;
+# geist-latin.woff2 and space-grotesk-latin.woff2 are preloaded on every page. Same treatment as /db-icons/*.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Vendored third-party JS (the Motion animation library). The version is in the
+# filename, so an upgrade is a new URL and the old one can be pinned forever.
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/favicon.svg
+  Cache-Control: public, max-age=31536000, immutable
+
+# Raster fallbacks for the SVG favicon: /favicon.ico is what browsers and crawlers
+# request unprompted (it 404'd before), apple-touch-icon.png because iOS ignores an
+# SVG touch icon. Both derived from favicon.svg / logo.png, replaced never edited.
+/favicon.ico
+  Cache-Control: public, max-age=31536000, immutable
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=31536000, immutable
+
+# Organization logo for structured data — rasterized from favicon.svg, same
+# treatment: it changes by being replaced, never by being edited in place.
+/logo.png
+  Cache-Control: public, max-age=31536000, immutable
+
+# Docs screenshots are regenerated at release time under the SAME filenames
+# (e2e/screenshots/capture.ts), so `immutable` would strand viewers on a stale
+# image for a year. A week keeps the win without outliving the release cadence.
+/images/*
+  Cache-Control: public, max-age=604800
+
+/og-image.png
+  Cache-Control: public, max-age=604800
+
+# Unhashed filenames — any site edit changes these in place, so they get a short
+# fresh window and then revalidate. Still removes the per-navigation round-trip.
+/styles.css
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/app.js
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/motion.js
+  Cache-Control: public, max-age=3600, must-revalidate
+
+# The release manifest a self-hosted install polls (at most daily) for the update hint. Edited in
+# place by the release process, so it gets the same short window as the other unhashed files.
+/version.json
+  Cache-Control: public, max-age=3600, must-revalidate

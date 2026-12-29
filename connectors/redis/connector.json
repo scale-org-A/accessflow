@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "redis",
+  "name": "Redis",
+  "dbType": "REDIS",
+  "category": "KEY_VALUE",
+  "vendor": "Redis Ltd.",
+  "description": "The most popular open-source in-memory key-value store. The AccessFlow Redis engine installs on demand.",
+  "documentationUrl": "https://redis.io/docs/latest/",
+  "logo": "logo.svg",
+  "defaultPort": 6379,
+  "defaultSslMode": "DISABLE",
+  "bundled": false,
+  "driver": {
+    "type": "url",
+    "url": "https://bablsoft.github.io/accessflow/engines/accessflow-engine-redis-1.0.6-all.jar",
+    "fileName": "accessflow-engine-redis-1.0.6-all.jar",
+    "sha256": "3d7145c1f49c3a687cd399b501fc3b41fb60eb52b7d61159e2501259fb6f6946"
+  }
+}

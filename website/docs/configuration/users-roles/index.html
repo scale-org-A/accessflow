@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Users, roles &amp; organizations — AccessFlow docs</title>
+  <meta name="description" content="Configure AccessFlow organizations, quotas, users, RBAC roles, groups and service accounts, JIT and break-glass access, network zones, and scheduled jobs." />
+
+  <link rel="canonical" href="https://accessflow.io/docs/configuration/users-roles/" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="bablsoft" />
+  <meta name="theme-color" content="#080A11" />
+  <meta name="color-scheme" content="dark light" />
+
+  <script>
+    // Prevent FOUC: apply persisted theme before first paint.
+    (function () {
+      try {
+        var t = localStorage.getItem('accessflow.theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) { /* private mode — ignore */ }
+    })();
+  </script>
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="AccessFlow" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="Users, roles &amp; organizations — AccessFlow docs" />
+  <meta property="og:description" content="Configure AccessFlow organizations, quotas, users, RBAC roles, groups and service accounts, JIT and break-glass access, network zones, and scheduled jobs." />
+  <meta property="og:url" content="https://accessflow.io/docs/configuration/users-roles/" />
+  <meta property="og:image" content="https://accessflow.io/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AccessFlow — governed database, API &amp; deployment access, built for engineers." />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Users, roles &amp; organizations — AccessFlow docs" />
+  <meta name="twitter:description" content="Configure AccessFlow organizations, quotas, users, RBAC roles, groups and service accounts, JIT and break-glass access, network zones, and scheduled jobs." />
+  <meta name="twitter:image" content="https://accessflow.io/og-image.png" />
+  <meta name="twitter:image:alt" content="AccessFlow — governed database, API &amp; deployment access, built for engineers." />
+
+  <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/app.js" defer></script>
+  <script src="/vendor/motion-15.0.2.min.js" defer></script>
+  <script src="/motion.js" defer></script>
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://accessflow.io/docs/configuration/users-roles/#article",
+      "breadcrumb": { "@id": "https://accessflow.io/docs/configuration/users-roles/#breadcrumb" },
+      "headline": "Users, roles & organizations",
+      "name": "Users, roles & organizations \u2014 AccessFlow docs",
+      "description": "Configure AccessFlow organizations, quotas, users, RBAC roles, groups and service accounts, JIT and break-glass access, network zones, and scheduled jobs.",
+      "inLanguage": "en",
+      "articleSection": "Configuration",
+      "datePublished": "2026-08-03",
+      "dateModified": "2026-12-29",
+      "url": "https://accessflow.io/docs/configuration/users-roles/",
+      "mainEntityOfPage": "https://accessflow.io/docs/configuration/users-roles/",
+      "image": "https://accessflow.io/og-image.png",
+      "isPartOf": {
+        "@id": "https://accessflow.io/#website"
+      },
+      "about": {
+        "@id": "https://accessflow.io/#software"
+      },
+      "author": {
+        "@id": "https://accessflow.io/#org"
+      },
+      "publisher": {
+        "@id": "https://accessflow.io/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://accessflow.io/docs/configuration/users-roles/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AccessFlow",
+          "item": "https://accessflow.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Documentation",
+          "item": "https://accessflow.io/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Users & roles",
+          "item": "https://accessflow.io/docs/configuration/users-roles/"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://accessflow.io/#org",
+      "name": "bablsoft",
+      "alternateName": "bablsoft (maker of AccessFlow)",
+      "url": "https://accessflow.io/",
+      "logo": "https://accessflow.io/logo.png",
+      "description": "bablsoft builds AccessFlow, an open-source access proxy that puts AI review, human approval workflows and a tamper-evident audit log in front of databases, cloud data warehouses and outbound APIs.",
+      "sameAs": [
+        "https://github.com/bablsoft",
+        "https://github.com/bablsoft/accessflow",
+        "https://x.com/AccessFlowIO"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://accessflow.io/#software",
+      "name": "AccessFlow",
+      "alternateName": ["AccessFlow by bablsoft", "bablsoft AccessFlow"],
+      "sameAs": ["https://github.com/bablsoft/accessflow"],
+      "url": "https://accessflow.io/",
+      "applicationCategory": "DeveloperApplication",
+      "publisher": { "@id": "https://accessflow.io/#org" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://accessflow.io/#website",
+      "url": "https://accessflow.io/",
+      "name": "AccessFlow",
+      "publisher": { "@id": "https://accessflow.io/#org" },
+      "inLanguage": "en"
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+
+<header class="nav">
+    <div class="wrap nav-inner">
+      <a href="/#top" class="logo">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="3" width="20" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+            <rect x="2" y="15" width="20" height="6" rx="1" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 9v2M12 9v2M16 9v2" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 13v2M12 13v2M16 13v2" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </span>
+        accessflow
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/features/">Features</a>
+        <a href="/connectors/">Connectors</a>
+        <a href="/use-cases/">Use cases</a>
+        <a href="/security/">Security</a>
+        <a href="/roadmap/">Roadmap</a>
+        <a href="/docs/" aria-current="page" class="nav-link-active">Docs</a>
+      </nav>
+      <details class="nav-mobile">
+        <summary aria-label="Open navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </summary>
+        <nav class="nav-mobile-panel" aria-label="Mobile primary">
+          <a href="/features/">Features</a>
+          <a href="/connectors/">Connectors</a>
+          <a href="/use-cases/">Use cases</a>
+          <a href="/security/">Security</a>
+          <a href="/roadmap/">Roadmap</a>
+          <a href="/docs/" aria-current="page" class="nav-link-active">Docs</a>
+          <div class="nav-mobile-divider" aria-hidden="true"></div>
+          <a href="/#install">Quick start</a>
+          <button class="theme-toggle nav-mobile-theme" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false">
+            <svg class="theme-toggle-icon theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <svg class="theme-toggle-icon theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span class="nav-mobile-theme-label">Switch theme</span>
+          </button>
+        </nav>
+      </details>
+      <div class="nav-right">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false" title="Toggle theme">
+          <svg class="theme-toggle-icon theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="theme-toggle-icon theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <a class="gh-stars" href="https://github.com/bablsoft/accessflow" aria-label="View on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true">
+            <path d="M12 2C6.5 2 2 6.6 2 12.3c0 4.5 2.9 8.4 7 9.7.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.7-1.4-2.3-.3-4.6-1.2-4.6-5.1 0-1.1.4-2 1-2.8-.1-.3-.5-1.3.1-2.7 0 0 .8-.3 2.8 1.1.8-.2 1.7-.3 2.5-.3.9 0 1.7.1 2.5.3 1.9-1.4 2.8-1.1 2.8-1.1.5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.8 0 3.9-2.3 4.8-4.6 5 .4.3.7 1 .7 1.9v2.8c0 .3.2.6.7.5 4.1-1.4 7-5.2 7-9.7C22 6.6 17.5 2 12 2z"/>
+          </svg>
+          bablsoft/accessflow
+        </a>
+        <a href="/#install" class="btn btn-ghost">Quick start</a>
+        <a href="/#install" class="btn btn-primary">
+          Get AccessFlow
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="docs-main">
+    <div class="wrap docs-layout">
+
+      <aside class="docs-sidebar" aria-label="Documentation table of contents">
+        <details class="docs-sidebar-mobile" open>
+          <summary>On this page</summary>
+          <nav class="docs-toc">
+            <p class="docs-toc-label">Users & roles</p>
+            <a href="#cfg-organizations">Organizations & quotas</a>
+            <a href="#cfg-job-monitoring">Scheduled jobs</a>
+            <a href="#cfg-languages">Languages & localization</a>
+            <a href="#cfg-users">Users</a>
+            <a href="#cfg-roles">User roles & RBAC</a>
+            <a href="#cfg-groups">User groups</a>
+            <a href="#cfg-service-accounts">Service accounts</a>
+            <a href="#cfg-network-zones">Network zones</a>
+            <p class="docs-toc-label">Documentation</p>
+            <a href="/docs/">Overview</a>
+            <a href="/docs/install/">Install & first run</a>
+            <p class="docs-toc-label">Guides</p>
+            <a href="/docs/guides/">All guides</a>
+            <a href="/docs/guides/first-query/">Run your first query</a>
+            <a href="/docs/guides/datasource/">Add a datasource</a>
+            <a href="/docs/guides/notifications/">Send notifications</a>
+            <a href="/docs/guides/team/">Invite your team</a>
+            <a href="/docs/guides/sso/">Connect SSO</a>
+            <a href="/docs/guides/ai-analysis/">Turn on AI analysis</a>
+            <a href="/docs/guides/api-governance/">Govern an API call</a>
+            <a href="/docs/guides/deployment-approval/">Gate a CI/CD pipeline</a>
+            <a href="/docs/guides/terraform/">Automate with Terraform</a>
+            <a href="/docs/guides/help-assistant/">Ask the help assistant</a>
+            <p class="docs-toc-label">Reference</p>
+            <a href="/docs/configuration/users-roles/" class="docs-toc-current" aria-current="page">Users & roles</a>
+            <a href="/docs/configuration/datasources/">Datasources</a>
+            <a href="/docs/configuration/connectors/">Connectors</a>
+            <a href="/docs/configuration/review-workflows/">Review workflows</a>
+            <a href="/docs/configuration/ai/">AI</a>
+            <a href="/docs/configuration/auth/">Auth & SSO</a>
+            <a href="/docs/configuration/notifications/">Notifications</a>
+            <a href="/docs/configuration/audit-compliance/">Audit & compliance</a>
+            <a href="/docs/workflows/">End-user workflows</a>
+            <a href="/docs/iac/">Infrastructure as Code</a>
+            <a href="/docs/integrations/">Integrations &amp; boundaries</a>
+          </nav>
+        </details>
+      </aside>
+
+      <article class="docs-content">
+
+        <header class="docs-hero">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="/">AccessFlow</a></li>
+              <li><a href="/docs/">Documentation</a></li>
+              <li><span aria-current="page">Users &amp; roles</span></li>
+            </ol>
+          </nav>
+          <span class="eyebrow">Documentation</span>
+          <h1>Users, roles & organizations.</h1>
+          <p class="docs-updated">Last updated <time datetime="2026-12-29">29 December 2026</time></p>
+        </header>
+
+<section class="docs-section">
+<h2 id="cfg-organizations">Organizations &amp; quotas</h2>
+          <div class="docs-callout info">
+            <strong>There is a guide for this.</strong> <a href="/docs/guides/team/">Invite your team and assign roles</a>
+            is the step-by-step version: create the accounts, pick roles, grant datasource access, and offboard cleanly. This chapter is the reference behind it.
+          </div>
+          <p>
+            <strong>What it is.</strong> Multi-tenancy. A single AccessFlow deployment hosts
+            <strong>one or more organizations</strong>, each a fully-isolated tenant — every user,
+            datasource, query, and audit row belongs to exactly one org, and a tenant can never reach
+            another's data. Reach for it when you host several teams or customers on one deployment and
+            want per-tenant resource caps; most operators run a single org and can ignore the cross-org
+            controls.
+          </p>
+          <p>
+            <strong>Platform admin (super-admin).</strong> Managing organizations across the cluster
+            requires the <em>platform-admin</em> capability — a flag on a user, separate from the five
+            roles below. A platform admin keeps their normal org role and additionally sees a
+            <strong>Platform</strong> navigation group with the <code>/admin/organizations</code>
+            screen. The first admin you create (via the setup wizard or the
+            <a href="/docs/install/#first-run">bootstrap</a> env vars) is provisioned as a platform admin
+            automatically.
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/organizations-list-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/organizations-list-dark.webp"
+                   alt="The AccessFlow platform-admin Organizations page listing each tenant organization with its per-org datasource, user, and daily-query quotas."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption><code>/admin/organizations</code> — platform admins manage every tenant and its quotas from one screen.</figcaption>
+          </figure>
+          <p><strong>Configure it.</strong> Platform admins manage tenants and their quotas from
+            <code>/admin/organizations</code>:</p>
+          <ol>
+            <li><strong>Create an organization.</strong> From <code>/admin/organizations</code>, click
+              <em>New organization</em>, give it a name (an optional URL-safe <em>slug</em> is derived
+              from the name when blank), and optionally set quotas. The org starts enabled and empty —
+              add its first admin and datasources afterwards.</li>
+            <li><strong>Set per-org quotas.</strong> Cap how much a tenant may consume:
+              <em>max datasources</em>, <em>max users</em>, and <em>max queries per day</em> (a rolling
+              trailing-24-hour count). Leave a field blank or set it to <code>0</code> for
+              <strong>unlimited</strong>. Quotas are enforced when the resource is created — a breach is
+              rejected with HTTP <code>409 QUOTA_EXCEEDED</code> and a message naming the limit, so the
+              datasource / user / query simply isn't created.</li>
+            <li><strong>Edit name &amp; quotas.</strong> Open <code>/admin/organizations/&lt;id&gt;</code>
+              to change the name or raise / lower a quota, and to see live usage bars (current count vs.
+              limit) for each cap.</li>
+            <li><strong>Change what the org governs.</strong> The same screen carries the two switches
+              from the <a href="/docs/install/#first-run">setup wizard</a> — <em>Govern outbound API
+              calls</em> and <em>Gate CI/CD deployments</em>. An org admin does not need a platform
+              admin for this: the same two switches live at <code>/admin/governance-domains</code>,
+              under <strong>System</strong> in the sidebar.</li>
+            <li><strong>Disable a tenant.</strong> Use <em>Disable</em> as a kill-switch — its users are
+              blocked at login (local <em>and</em> SSO) and every in-flight session stops on its next
+              request. The block is immediate (no cache, no waiting for token expiry). <em>Enable</em>
+              restores access.</li>
+          </ol>
+          <p>
+            <strong>What the two switches actually do.</strong> They decide what the app
+            <em>shows</em>, not what anyone is allowed to do. Turning a domain off removes its
+            sidebar sections, its tab on the review queue, and its dashboard widgets, so a
+            team that only governs databases is not looking at menus it will never use. Nobody
+            loses a permission, no page stops working, and a link someone already has — from a
+            notification, a bookmark, or a colleague — still opens. Turn the switch back on and
+            everything reappears. <a href="/docs/configuration/connectors/#cfg-api-connectors">API</a>
+            and <a href="/docs/configuration/review-workflows/#cfg-deployment-pipelines">deployment</a>
+            governance stay fully usable whichever way the switches are set.
+          </p>
+          <p>
+            Every organization action (create, update, disable, enable) is written to the
+            <a href="/docs/configuration/audit-compliance/#cfg-audit-log">audit log</a> against the target org. Per-org login pages /
+            SSO routing across multiple orgs are not yet available — see
+            <a href="https://github.com/bablsoft/accessflow/blob/main/docs/12-roadmap.md">the roadmap</a>.
+          </p>
+
+          <!-- Scheduled jobs -->
+        </section>
+
+<section class="docs-section">
+<h2 id="cfg-job-monitoring">Scheduled jobs</h2>
+          <p>
+            <strong>What it is.</strong> AccessFlow runs about thirty background jobs on a timer —
+            approval timeouts, review escalations, scheduled and recurring query runs, access-grant
+            expiry, retention and erasure, discovery scans, audit-sink delivery, schema drift. The
+            <strong>Scheduled jobs</strong> page shows every one of them, whether its last run
+            succeeded, and the history of its recent runs, so you can tell at a glance whether last
+            night's retention sweep ran, and whether a job has been crashing or has stopped running.
+            It is a
+            <em>platform-admin</em> screen, like Organizations, because the jobs belong to the
+            deployment rather than to any one tenant.
+          </p>
+          <p><strong>Use it.</strong> Open <code>/admin/jobs</code> from the <strong>Platform</strong>
+            group in the sidebar:</p>
+          <ol>
+            <li><strong>Scan the table.</strong> Each row is one job, with the module it belongs to,
+              how often it runs, the status and time of its last run, how long that took, and how
+              many runs succeeded or failed over the last day. A red <em>failed</em> badge counts the
+              failures in a row since the job last succeeded; hover it for the latest error.</li>
+            <li><strong>Open a job's history.</strong> Click a row to see its recent runs, newest
+              first — which server ran it, when, for how long, and, for a failed run, the error. Filter
+              by status to see only the failures.</li>
+            <li><strong>Read the states.</strong> <em>Running</em> means a run is in progress.
+              <em>Abandoned</em> means a run started but never finished within its time limit — the
+              server running it most likely stopped mid-run. <em>Not run yet</em> means there is no
+              recorded run: the job has not run since recording started, or its older runs have
+              been cleared out.</li>
+          </ol>
+          <p>
+            <strong>What <em>Failed</em> means.</strong> A run is marked failed when the job itself
+            stops with an error. Most jobs work through a list of items — queries, grants, audit
+            destinations — and deal with a problem on one item without stopping, so a run can show
+            <em>Success</em> even though some items failed. Those per-item problems are shown where
+            they belong: for example, a failing audit destination is flagged on the
+            <a href="/docs/configuration/audit-compliance/#cfg-audit-sinks">audit sinks</a> settings, not here.
+          </p>
+          <p>
+            <strong>Good to know.</strong> When several AccessFlow servers run side by side, only one
+            of them runs each job per cycle; the others skip it, and those skips are not recorded.
+            The page is read-only — you cannot start, pause or reschedule a job from it. If the page
+            says <em>Scheduler disabled</em>, background jobs are switched off on that server
+            (<code>ACCESSFLOW_SCHEDULING_ENABLED=false</code>).
+          </p>
+          <p>
+            <strong>Tune it.</strong> <code>ACCESSFLOW_SCHEDULING_EXECUTIONS_RETENTION</code> (how long
+            history is kept, default <code>P14D</code>),
+            <code>ACCESSFLOW_SCHEDULING_EXECUTIONS_MAX_PER_JOB</code> (newest runs kept per job,
+            default <code>500</code>), <code>ACCESSFLOW_SCHEDULING_EXECUTIONS_SUMMARY_WINDOW</code>
+            (the period the success and failure counts cover, default <code>PT24H</code>) and
+            <code>ACCESSFLOW_SCHEDULING_EXECUTIONS_ENABLED</code> (set <code>false</code> to stop
+            recording). All of them are listed in the
+            <a href="https://github.com/bablsoft/accessflow/blob/main/docs/09-deployment.md">deployment configuration reference</a>.
+          </p>
+          <!-- Languages & localization -->
+        </section>
+
+<section class="docs-section">
+<h2 id="cfg-languages">Languages &amp; localization</h2>
+          <p>
+            <strong>What it is.</strong> AccessFlow ships eight bundled interface languages — English,
+            Español, Deutsch, Français, 简体中文, Русский, Հայերեն, and 한국어. An org admin decides which of
+            them users may choose, which one users start on, and which language the AI reviewer
+            writes in.
+          </p>
+          <p>
+            <strong>Configure it.</strong> <code>/admin/languages</code> (admin-only) has three
+            controls: an <em>available languages</em> checklist (at least one required) that drives
+            the language switcher in the top bar; a <em>default language</em> select, narrowed to that
+            allow-list, applied to users who have not picked one; and an <em>AI review language</em>
+            select spanning all eight languages independently of the user allow-list. Saving
+            refreshes the top-bar switcher immediately.
+          </p>
+          <p>
+            <strong>Tune it.</strong> Users override the default themselves from the language switcher
+            next to the theme toggle, and the choice persists to their profile. Any string missing
+            from a translation falls back to English.
+          </p>
+
+          <!-- Users -->
+        </section>
+
+<section class="docs-section">
+<h2 id="cfg-users">Users</h2>
+          <p>
+            <strong>What it is.</strong> The people who can sign in to AccessFlow and the role each one
+            carries. Create accounts directly, or let SAML / OAuth users be auto-provisioned on first
+            sign-in when SSO is enabled (see <a href="/docs/configuration/auth/#cfg-saml">SAML</a> and <a href="/docs/configuration/auth/#cfg-oauth">OAuth</a>).
+          </p>
+          <p>
+            <strong>Configure it.</strong> Manage everyone from <code>/admin/users</code>:
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/users-invite-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/users-invite-dark.webp"
+                   alt="Invite a teammate modal in the AccessFlow admin Users page, with fields for email, display name, and a role dropdown defaulting to ANALYST."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption><code>/admin/users</code> → <em>Invite via email</em>. Enter the recipient's email, pick a role, and AccessFlow emails a one-time signup link.</figcaption>
+          </figure>
+          <ol>
+            <li><strong>Invite via email (default).</strong> From <code>/admin/users</code>, click <em>Invite via email</em>, fill in the recipient's email, optional display name, and role, then submit. AccessFlow generates a signup token and emails it; the link expires after <code>ACCESSFLOW_SECURITY_INVITATION_TTL</code> (default 7 days).</li>
+            <li><strong>Create with a password.</strong> Use the dropdown next to the invite button → <em>Create with password</em> to provision a user directly. Useful when SMTP isn't configured yet, or when you want to seed an account synchronously.</li>
+            <li><strong>Edit or deactivate.</strong> Click any row to change the role or flip the active toggle. Deactivated users can't sign in but their audit trail is preserved.</li>
+            <li><strong>Data usage.</strong> A user's row menu has <em>Data usage</em>: how much of each <a href="/docs/configuration/datasources/#cfg-data-budgets">data budget</a> that applies to them they have read, per datasource. Visible to admins who can manage users.</li>
+            <li><strong>Pending invitations</strong> are listed below the user table; resend or revoke them from there.</li>
+          </ol>
+          <p>
+            <strong>Tune it.</strong> <code>ACCESSFLOW_SECURITY_INVITATION_TTL</code> (invite-link
+            lifetime, default <code>P7D</code>), <code>ACCESSFLOW_SECURITY_PASSWORD_RESET_TTL</code>
+            (reset-link lifetime, default <code>PT1H</code>), and
+            <code>ACCESSFLOW_SECURITY_PASSWORD_RESET_RESET_BASE_URL</code> (link base, default
+            <code>http://localhost:5173</code>).
+          </p>
+
+          <!-- Roles -->
+        </section>
+
+<section class="docs-section">
+<h2 id="cfg-roles">User roles &amp; RBAC</h2>
+          <p>
+            <strong>What it is.</strong> Role-based access control. Every user carries one org-wide
+            role that caps what they can do; on top of it, per-datasource permissions decide which
+            databases they may touch. Pick the lowest-privilege role that still lets someone do their
+            job — and a user can never approve their own query, whatever their role.
+          </p>
+          <h3>What are the user roles in AccessFlow?</h3>
+          <p>
+            AccessFlow has five org-wide roles. <code>READONLY</code> submits <code>SELECT</code> queries only. <code>ANALYST</code> adds DML. <code>REVIEWER</code> adds approving other people’s queries. <code>ADMIN</code> adds DDL and every configuration screen. <code>AUDITOR</code> is read-only across the audit log and compliance reports, and cannot submit queries at all.
+          </p>
+          <p>
+            <strong>Custom roles.</strong> Beyond the five built-in system roles, an admin can compose
+            <em>custom roles</em> on <code>/admin/roles</code> from a fixed catalog of functional
+            permissions (submit SELECT/DML/DDL, review queries, review access requests, manage
+            datasources, view the audit log, and so on) — e.g. a reviewer who may approve queries but
+            not manage users. The five system roles are immutable and behave exactly as the matrix
+            below; a custom role grants exactly the permissions you tick. Roles that are still
+            assigned to users cannot be deleted.
+          </p>
+          <p>
+            <strong>Configure it.</strong> Assign a system or custom role when you create or edit a
+            user on <code>/admin/users</code>; the matrix below is what each built-in role may do.
+          </p>
+          <p>
+            <strong>Platform admin is separate from the five roles.</strong> The
+            <a href="#cfg-organizations">platform-admin</a> capability is an orthogonal flag, not a
+            fifth role — a platform admin keeps whatever role their home org assigns and is
+            <em>additionally</em> allowed to manage organizations across the cluster
+            (<code>/admin/organizations</code>). It grants no extra capability inside any single org;
+            the matrix below still governs every tenant-scoped action.
+          </p>
+          <div class="docs-table-wrap">
+            <table class="docs-table">
+              <thead>
+                <tr>
+                  <th>Capability</th>
+                  <th><code>READONLY</code></th>
+                  <th><code>ANALYST</code></th>
+                  <th><code>REVIEWER</code></th>
+                  <th><code>ADMIN</code></th>
+                  <th><code>AUDITOR</code></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Submit <code>SELECT</code> queries</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
+                <tr><td>Submit DML (<code>INSERT</code> / <code>UPDATE</code> / <code>DELETE</code>)</td><td>—</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
+                <tr><td>Submit DDL (<code>CREATE</code> / <code>ALTER</code> / <code>DROP</code>)</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td></tr>
+                <tr><td>View own query history</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
+                <tr><td>View all queries in the org</td><td>—</td><td>—</td><td>✓</td><td>✓</td><td>—</td></tr>
+                <tr><td>Approve / reject queries</td><td>—</td><td>—</td><td>✓</td><td>✓</td><td>—</td></tr>
+                <tr><td>Request time-bound datasource / API-connection access (JIT)</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
+                <tr><td>Review / approve access requests</td><td>—</td><td>—</td><td>✓</td><td>✓</td><td>—</td></tr>
+                <tr><td>Review / approve deployment requests</td><td>—</td><td>—</td><td>✓</td><td>✓</td><td>—</td></tr>
+                <tr><td>Manage datasources</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td></tr>
+                <tr><td>Manage users</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td></tr>
+                <tr><td>Manage user groups</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td></tr>
+                <tr><td>Manage data budgets</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td></tr>
+                <tr><td>Manage review plans</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td></tr>
+                <tr><td>Manage deployment pipelines</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td></tr>
+                <tr><td>View audit log</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td></tr>
+                <tr><td>Manage notification channels</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td></tr>
+                <tr><td>Manage external audit sinks</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td></tr>
+                <tr><td>Configure AI</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td></tr>
+                <tr><td>Configure SAML / OAuth</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td></tr>
+                <tr><td>Manage network zones</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td></tr>
+                <tr><td>View / export compliance reports</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>✓</td></tr>
+                <tr><td>View the over-provisioned access report</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>✓</td></tr>
+                <tr><td>View the privileged-access report</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>✓</td></tr>
+                <tr><td>Who can write to a table (effective-access lookup)</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>✓</td></tr>
+                <tr><td>Run a decision trace (query, API call or deployment)</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td></tr>
+                <tr><td>View behavioural anomalies (UBA)</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>✓</td></tr>
+                <tr><td>Acknowledge / dismiss anomalies</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td></tr>
+                <tr><td>Break-glass / emergency execution<sup>†</sup></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
+                <tr><td>View break-glass log</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>✓</td></tr>
+                <tr><td>Acknowledge break-glass events</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="small muted">
+            <sup>†</sup> Break-glass / emergency execution is not granted by role — it is gated by a
+            separate per-user, per-datasource <code>can_break_glass</code> permission that an admin
+            grants explicitly (required for everyone, including admins; time-boxed). A user can
+            break glass only on a datasource they hold that grant for, and only for query types they
+            already have the capability for.
+          </p>
+          <p>
+            <strong>Which role for what.</strong> Use <code>READONLY</code> for people who only
+            need to look at production data (analysts, on-call engineers reading dashboards).
+            Use <code>ANALYST</code> for people who write data through reviewed queries.
+            Use <code>REVIEWER</code> for people who approve other users' queries — typically
+            senior engineers or DBAs. Use <code>ADMIN</code> for the platform-team operators who
+            configure the system itself. Use <code>AUDITOR</code> for a dedicated, read-only
+            compliance reviewer — it sees only the compliance dashboard (<code>/admin/auditor</code>):
+            pre-built PII/PCI/GDPR access and DDL/DELETE reports with signed PDF/CSV export, and
+            nothing else.
+          </p>
+          <p>
+            <strong>Datasource-level permissions.</strong> Role is the org-wide ceiling. On top of
+            it, every user needs an explicit <strong>per-datasource permission grant</strong> to
+            access a given database — it controls <em>read</em> / <em>write</em> / <em>DDL</em> per
+            datasource, row caps, allowed schemas / tables, denied schemas / tables (everything
+            except these — a denial always beats the allowed list), restricted columns (which are masked
+            as <code>***</code> in <code>SELECT</code> results), denied columns (a query that
+            references one is refused before it runs), and denied query shapes (for example no joins
+            or aggregate functions). See
+            <a href="https://github.com/bablsoft/accessflow/blob/main/docs/07-security.md">docs/07-security.md</a>
+            for the full authorization matrix.
+          </p>
+          <p>
+            <strong>Group-based access grants.</strong> Rather than a row per person, an admin can grant
+            a <strong>user group</strong> access to a datasource or an API connector (same
+            read / write / DDL / break-glass controls); every member inherits the grant, and adding
+            someone to the group gives them access without a new grant. When a user has both a direct
+            grant and one or more group grants, their <strong>effective access is the most-permissive
+            union</strong> — capabilities are OR-ed, allow-lists merge, restricted-column masks apply
+            only where every grant restricts them, and each grant's expiry is honoured independently. Two
+            things work the other way. The row limit override and the bytes-scanned cap: for each, the smallest value wins,
+            and a grant can only lower the datasource's own limit, never raise it. And denied schemas, tables, columns and query shapes add up: anything denied by
+            any one grant stays denied, so a wider group grant can never undo a denial, and a group's denial
+            applies to every member. The flip side: revoking or expiring the grant that carries a denial removes it,
+            and the user's other grants may then reach the table.
+          </p>
+          <p>
+            <strong>Checking the result.</strong> To see the merged answer for one person, open the
+            datasource's <strong>Effective access</strong> tab, or <strong>Effective access</strong> in
+            their menu on <strong>Users</strong>. It shows their capabilities, allowed and denied objects,
+            masked columns, row filters and effective row cap. Anything that comes from a grant names the
+            direct grant or group behind it and when that grant expires. Masked columns and row filters
+            name the policy behind them and whether it applies through the person's role, one of their
+            groups, or everyone. The row cap says whether it was set by a grant, the datasource's own
+            limit or the system-wide ceiling. The view needs the <em>manage datasource permissions</em>
+            permission, and each time someone opens it, the audit log records who looked at whom.
+          </p>
+          <h3 id="cfg-access-requests">Just-in-time (JIT) access requests</h3>
+          <p>
+            Instead of an admin pre-granting a
+            permission, any user can request temporary, scoped access from
+            <code>/access-requests</code> — to a <em>datasource</em> (pick the capabilities they
+            need — read / write / DDL — and an optional schema/table scope) or to an <em>API
+            connection</em> (read / write plus an optional allow-list of specific operations from
+            the connector's schema catalog), with a duration. The request runs
+            through the same reviewer-eligibility and multi-stage approval engine as query review
+            (a requester can never approve their own); API-connection requests route through the
+            connector's assigned review plan. Admins are the backstop approver: an admin
+            sees and can approve <em>every</em> pending access request from
+            <code>/admin/access-requests</code> — even on resources with no review plan — so a
+            request is never stuck waiting for an approver who was never configured. On final
+            approval AccessFlow writes a <strong>time-boxed permission grant</strong> (expiring at
+            <em>now + duration</em>) — a datasource permission, or an API-connection permission
+            visible on the connector's Permissions tab alongside admin-granted rows; it's revoked
+            automatically on expiry, and an admin can revoke an
+            active grant early from <code>/admin/access-requests</code>. Tune the revocation cadence
+            with <code>ACCESSFLOW_ACCESS_GRANT_EXPIRY_POLL_INTERVAL</code> (default <code>PT5M</code>)
+            and the allowed duration window with <code>ACCESSFLOW_ACCESS_MIN_DURATION</code> /
+            <code>ACCESSFLOW_ACCESS_MAX_DURATION</code> (defaults <code>PT15M</code> / <code>P30D</code>).
+            A requester can additionally tick <em>“Pre-approve queries under this grant”</em> on the
+            request form (off by default): while such a grant is active, queries it covers —
+            matching capability and schema/table scope — skip human review entirely and are
+            auto-approved with the grant and its approver recorded on the query detail and in the
+            audit log. The flag is shown as a highlighted tag in the approval queue so the reviewer
+            sees exactly what they authorize; auto-reject and escalation routing policies, high-risk
+            AI verdicts, and open behavioural anomalies still override the fast-path.
+          </p>
+          <p>
+            People do not have to find the request form first. When a query is refused because
+            their access does not cover it, the editor shows the reason next to the query and,
+            where a request can fix it, a <strong>Request access</strong> button. The form then
+            opens with the datasource, the missing capability and the refused tables already
+            filled in. The same form is linked from under the schema tree in the query editor,
+            and from the editor's empty screen for someone who has no datasource yet (someone
+            who can add datasources sees an <strong>Add datasource</strong> button there
+            instead). If the person's own grant on that datasource has an expiry date, the form
+            starts from the capabilities and tables that grant gives, because an approved request
+            replaces it instead of adding to it. The new access lasts for the duration chosen on
+            the form, even if the old grant would have run longer; the form suggests a duration
+            that covers the old grant when one of its options does. If their own grant has no
+            expiry date, a request cannot widen it: the form says so, and an administrator
+            changes the permission instead. Access that comes through a group is left as it is
+            in both cases.
+          </p>
+          <p>
+            <strong>My access</strong>, in the sidebar next to <strong>Request access</strong>,
+            shows each person their own access: every datasource they have been given access to,
+            whether they can read, write or change its structure, and when that ends. It also says
+            where the access comes from: a direct grant, a group, or an approved request (shown as
+            <em>Temporary</em>). <strong>Details</strong> lists the tables they can use on one
+            datasource, what is denied, which columns are masked, which tables are filtered to
+            some of the rows, and the row limits. A second list names the other datasources they
+            can request. API connections and emergency access are not shown. Administrators can
+            query every datasource without a grant, so the page tells them that its list is not
+            the limit of what they can query. Everyone sees only their own access here.
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/access-requests-queue-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/access-requests-queue-dark.webp"
+                   alt="The /admin/access-requests queue listing a pending just-in-time access request — requester, datasource, requested capabilities, duration, and approve / reject / revoke actions."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption><code>/admin/access-requests</code> — pending JIT access requests; admins approve, reject, or revoke an active grant.</figcaption>
+          </figure>
+          <h3 id="cfg-break-glass">Break-glass / emergency access</h3>
+          <p>
+            For genuine emergencies — production is
+            down and approvers are unreachable — an admin can grant a user the
+            <code>can_break_glass</code> permission on a datasource (a checkbox on the permission
+            grant, alongside read / write / DDL, time-boxed via the same <code>expires_at</code>).
+            With that grant, an <strong>Emergency access</strong> button appears on the editor for
+            that datasource: the user supplies a mandatory justification and the query
+            <strong>executes immediately, bypassing review</strong> — but still through every proxy
+            guard (schema/table allow-list, dynamic masking, row-level security, row caps). The grant
+            is required for <em>everyone, including admins</em>. Each break-glass execution fires
+            instant notifications to all admins (including PagerDuty), writes a prominently-tagged
+            <code>QUERY_BREAK_GLASS_EXECUTED</code> audit row, and opens a <strong>mandatory
+            retro-review</strong> on the <code>/admin/break-glass</code> log that an admin —
+            <em>never the submitter</em> — must acknowledge after the fact. The executed query keeps
+            its normal terminal state; the retro-review is tracked alongside it.
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/break-glass-log-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/break-glass-log-dark.webp"
+                   alt="The AccessFlow break-glass log listing emergency-access executions awaiting an admin's mandatory retro-review acknowledgement."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption><code>/admin/break-glass</code> — every emergency execution opens a mandatory retro-review here for an admin (never the submitter, nor the person an agent ran it for) to acknowledge.</figcaption>
+          </figure>
+
+          <!-- User groups -->
+        </section>
+
+<section class="docs-section">
+<h2 id="cfg-groups">User groups</h2>
+          <p>
+            <strong>What it is.</strong> Named, organisation-scoped collections of users. Use them to
+            (1) bundle reviewers so you can attach a single group — instead of ten individual users —
+            to a datasource as eligible reviewers, (2) <strong>grant a whole team data or API
+            access</strong> (a datasource or API-connector grant on a group is inherited by every
+            member, so you don't add a row per person), and (3) act as the target of IdP group mappings
+            so SAML / OAuth2 logins keep membership in sync automatically.
+          </p>
+          <p><strong>Configure it.</strong> Manage groups from <code>/admin/groups</code>:</p>
+          <ol>
+            <li><strong>Create a group.</strong> Go to <code>/admin/groups</code> → <em>Create
+              group</em>. Pick a name (e.g. <em>Billing Reviewers</em>) and an optional description.</li>
+            <li><strong>Add members.</strong> Open the group, click <em>Add member</em>, and pick
+              users from the dropdown. Manually-added members are tagged
+              <em>Manual</em> and stay put regardless of the IdP sync.</li>
+            <li><strong>Use the group.</strong> On a datasource's <em>Reviewers</em> tab
+              (<code>/datasources/&lt;id&gt;/settings</code>), add the group as a reviewer. From
+              that point on, members of the group can see and decide queries against that
+              datasource (in addition to plan-approver rules). On the same page's
+              <em>Permissions</em> tab (and an API connector's <em>Permissions</em> tab) you can also
+              <em>grant the group access</em> — switch the grant target from <em>User</em> to
+              <em>Group</em> and every member inherits the read / write / DDL / break-glass grant.</li>
+            <li><strong>Optional: IdP-managed memberships.</strong> Configure
+              <code>group_mappings</code> on the SAML or OAuth2 admin pages so an IdP group claim
+              auto-maps to the AccessFlow group. On every login, AccessFlow replaces the user's
+              <em>IdP</em>-sourced memberships with the mapped set; <em>Manual</em> memberships
+              are never touched.</li>
+          </ol>
+          <p>
+            <strong>Per-datasource reviewer scoping.</strong> Once a datasource has at least one
+            assigned reviewer (a user or a group), only those reviewers see its queries. Datasources
+            with none fall back to the review-plan approvers — so adopting groups is purely additive,
+            no migration required.
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/groups-list-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/groups-list-dark.webp"
+                   alt="User groups list at /admin/groups showing a table of groups with name, description, member count, created date, and edit/delete actions, plus a Create group button."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption><code>/admin/groups</code> — organisation-scoped user groups; open one to manage members.</figcaption>
+          </figure>
+
+        </section>
+
+<section class="docs-section">
+<h2 id="cfg-service-accounts">Service accounts</h2>
+          <p>
+            <strong>What it is.</strong> Non-human identities — a CI pipeline, an AI agent, an
+            integration — that authenticate with an API key and never sign in. A service account
+            carries a role like any user, so the same permissions and the same per-datasource grants
+            apply, but it has no password, cannot use SSO, and is badged as a
+            <em>Service account</em> wherever people are listed so a reviewer never mistakes a robot
+            for a colleague.
+          </p>
+          <p><strong>Configure it.</strong> Manage them from <code>/admin/service-accounts</code> (requires the <em>Manage service accounts</em> permission, held by admins):</p>
+          <ol>
+            <li><strong>Create an account.</strong> Click <em>Create service account</em>, give it an
+              email (an identifier only — it never receives mail), a display name and a role. The role
+              defaults to <em>Read-only</em>; the page warns when you pick a role that can approve
+              requests, because an agent on such a role becomes an eligible approver. Optionally name an
+              <em>owner</em> — the person accountable for the account, shown to attestation reviewers.</li>
+            <li><strong>Issue a key.</strong> On the <em>API keys</em> tab, <em>Issue key</em> shows the
+              plaintext exactly once — copy it into the pipeline or agent's secret store. Keys are the
+              account's only credential. Give each key an optional <em>Application name</em> (for
+              example <code>reporting-service</code>) so the audit log shows which application used
+              it; see <a href="/docs/configuration/audit-compliance/#cfg-audit-application">Which
+              application made a request?</a></li>
+            <li><strong>Rotate rather than revoke.</strong> <em>Rotate</em> issues a replacement and
+              keeps the old key working for a grace period (24 hours by default, or the number of hours
+              you enter), so a consumer can be updated without an outage. The replacement keeps the old
+              key's application name unless you enter a new one. <em>Revoke</em> cuts access
+              immediately.</li>
+            <li><strong>Restrict its MCP tools.</strong> The <em>MCP tools</em> tab limits which tools
+              the account's keys may call on the <a href="/ai-agents/">MCP server</a>. The server still
+              advertises every tool to the account; a call outside the allow-list is denied when it is
+              invoked — the list is an enforcement boundary, not a discovery filter.</li>
+            <li><strong>Cap its request rate.</strong> The <em>Limits</em> tab sets per-minute and
+              per-day request ceilings for this account; leave a field blank to inherit the deployment
+              default.</li>
+            <li><strong>Give it row-security attributes.</strong> The <em>Attributes</em> tab holds the
+              key/value pairs a <a href="/docs/configuration/datasources/">row security</a> policy reads
+              as <code>:user.&lt;key&gt;</code> — for example <code>region = EU</code>, so the account
+              only sees European rows. This is the only place to set them for a service account; the
+              <em>Users</em> page does not edit service accounts.</li>
+            <li><strong>Let it act on someone's behalf.</strong> The <em>On-behalf-of principals</em>
+              tab lists the people who consent to be named by this account through the
+              <code>X-AccessFlow-On-Behalf-Of</code> header. A delegation confers no permission — the
+              account's own key decides what it may do — but the named person appears as an
+              <em>on behalf of</em> chip on the request and in the audit log, and counts as a submitter
+              for the self-approval ban.</li>
+            <li><strong>Review its activity.</strong> The <em>Activity</em> tab is the audit log
+              pre-filtered to the account; <code>/admin/audit-log</code> can also filter by the person
+              an account acted for.</li>
+          </ol>
+          <p>
+            <strong>Bootstrap-managed accounts.</strong> An account declared through
+            <code>ACCESSFLOW_BOOTSTRAP_SERVICE_ACCOUNTS_&lt;n&gt;_*</code> (see
+            <a href="/docs/iac/#iac-service-account">Infrastructure as code</a>) shows a
+            <em>Bootstrap</em> badge. Its email, display name, role and declared key are read-only on
+            the page and change only in that configuration — the declared key can be neither revoked
+            nor rotated here, because the next change to that configuration would re-import it. Rotate it by
+            changing the secret and restarting AccessFlow, or deactivate the account here in an emergency. Everything else
+            (owner, description, tools, limits, attributes, delegations, extra keys) stays editable. When the
+            configuration leaves out the role it defaults to <em>Admin</em>, so always set one. A later
+            change to the role or display name in the configuration is applied to the account on the
+            next restart. A custom role the account already holds is kept, because the configuration can
+            only name a built-in role.
+          </p>
+          <p>
+            <strong>Where robots show up.</strong> <code>/admin/users</code> lists service accounts
+            alongside people with a badge and a filter (<em>People and service accounts</em> / <em>People only</em> / <em>Service accounts only</em>); group member
+            and permission pickers badge them too; and an attestation reviewer sees the account's owner
+            next to its grant. Service accounts get no in-app notification inbox, although your
+            configured channels still reach them. They are also invisible to SCIM, so an identity
+            provider sync can never deactivate them.
+          </p>
+
+<h2 id="cfg-network-zones">Network zones</h2>
+          <p>
+            <strong>What it is.</strong> A way to tie what people can see to the network they connect
+            from. Many companies keep their development and production networks apart and expect the
+            network to decide what a person can reach, even when the same person works on both sides.
+            With network zones, one AccessFlow instance serves both: a request from the development
+            network reaches only development and test datasources, and production datasources are only
+            reachable from the operations network. On the pages and APIs zones cover — datasources, queries,
+            reviews, request groups, the policies attached to a datasource, schema drift findings and
+            schema change promotions — a datasource outside
+            your zone behaves as if it does not exist: it is missing from lists, and opening it or one
+            of its queries answers <em>not found</em>, through the API as well as the app. A few other
+            areas are not covered yet (see <em>Limits</em> below). Zones are off by default.
+          </p>
+          <p>
+            Zones build on the datasource <a href="/docs/configuration/datasources/">Environment</a>
+            setting (<em>Development</em>, <em>Test</em>, <em>Staging</em>, <em>Production</em>, or
+            <em>Not set</em>), so set the environment of each datasource before you turn them on.
+          </p>
+          <p><strong>Configure it.</strong> Open <code>/admin/network-zones</code> (requires the <em>Manage network zones</em> permission, held by admins):</p>
+          <ol>
+            <li><strong>Check your current connection.</strong> The top of the page shows the client IP
+              your request was matched by, the address it arrived from (<em>Connected via</em>), and the
+              zone it fell into. If the page says a forwarded address was ignored, your reverse proxy is
+              not trusted yet — see the next step.</li>
+            <li><strong>List your trusted proxies.</strong> Add the address or IP range of every reverse
+              proxy or load balancer in front of AccessFlow. The client address a proxy forwards is
+              believed only from these, so nobody can fake their address by sending the header
+              themselves. Every proxy hop has to be listed and has to pass the client address on; a load
+              balancer that does not forward it should not be listed, or every request through it is
+              denied. Keep the list narrow: a range wider than <code>/8</code> (IPv4) or
+              <code>/32</code> (IPv6) is saved with a warning on the page, and a list that together
+              covers every IPv4 or every IPv6 address (for example <code>0.0.0.0/1</code> plus
+              <code>128.0.0.0/1</code>) is refused.</li>
+            <li><strong>Add zones.</strong> Each zone has a name, one or more client IP ranges in CIDR
+              form (for example <code>10.20.0.0/16</code>), and the environments reachable from it.
+              When ranges overlap, the most specific one wins. A zone with no environments reaches
+              nothing.</li>
+            <li><strong>Decide what other networks get.</strong> <em>Environments for unmatched
+              networks</em> applies to an address no zone covers. Leave it empty and such a client sees
+              no datasource at all.</li>
+            <li><strong>Decide whether admins are bound.</strong> With <em>Restrict administrators
+              too</em> off, administrators see every datasource from any network. Platform administrators,
+              who belong to no organization, are never bound. Either way the network zones page itself
+              stays reachable, so a mistake can always be fixed.</li>
+            <li><strong>Turn it on.</strong> Switch on <em>Enforce network zones</em> and save; the page
+              asks you to confirm before zones take effect. If the change would limit your own access, the page tells you what you will still reach before it
+              saves. Every save is recorded in the audit log. If another administrator saves the
+              settings while you are editing, the page keeps your edits and offers to reload theirs.
+              Saving on top of their change is refused: the page then loads their version, and you
+              apply your edits again.</li>
+          </ol>
+          <p>
+            <strong>What zones do not change.</strong> Scheduled and recurring runs, AI analysis and
+            notifications have no client network, so a query approved from the right network still runs
+            on schedule. Removing someone's access — revoking a grant or removing a reviewer — works
+            from any network. Reports and exports that span the whole organization run only from a zone
+            that reaches every datasource; from anywhere else, scope them to one datasource.
+          </p>
+          <p>
+            <strong>Limits.</strong> Some lists are filtered by zone after they are read: the
+            datasource list, the review queues of request groups, erasure and access requests, the
+            break-glass log, and discovery findings. When one of these holds more than 5,000 entries
+            across the whole organization, before your zone is applied, it is refused instead of being
+            shown in part, even if your zone would leave only a few. Narrow it with a filter, or open
+            it from a network that reaches every datasource. Zones follow the environment label, not the network a database
+            actually sits on, so a production database labelled <em>Development</em> is reachable from
+            the development zone. Some areas are not restricted by a zone at all and can be read from any
+            network: dashboards, behavior anomalies, access reviews, AI query explanations, deployment
+            pipelines, schema change sets (including their statements — promoting one is still bound
+            to the zone) and saved query templates (including their SQL — running one is still bound
+            to the zone). A schema drift finding is hidden when its own datasource is outside your zone,
+            but its expected schema may belong to another environment that is outside the zone.
+            Live in-app updates follow the network each browser tab connected from. A tab opened
+            outside the zone gets no live updates about a datasource the zone does not reach; a tab
+            the same person opened inside the zone still gets them. When a zone change takes a
+            datasource away, a tab in a shared editing session on it stops receiving edits within about
+            a minute. Live notification badges, anomaly alerts, access-review and deployment updates
+            are not filtered.
+            Data-budget usage, the grant-usage report, the notification inbox and the audit log show
+            datasource names, though never query results. An administrator who can manage zones can
+            also change them from anywhere. Treat zones as a guard
+            against mistakes and against people on the wrong network, not as a wall an administrator
+            cannot cross. The full list of covered and uncovered pages is in the
+            <a href="https://github.com/bablsoft/accessflow/blob/main/docs/07-security.md#network-zones-1423">security
+            design notes</a>.
+          </p>
+
+        </section>
+
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="/#top" class="logo">
+            <span class="logo-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="2" y="3" width="20" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+                <rect x="2" y="15" width="20" height="6" rx="1" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+                <path d="M8 9v2M12 9v2M16 9v2" stroke="currentColor" stroke-width="1.6" />
+                <path d="M8 13v2M12 13v2M16 13v2" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </span>
+            accessflow
+          </a>
+          <p class="footer-tag">Open-source database &amp; API access governance. Self-hosted, AI-assisted, audit-ready.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="/features/">Features</a></li>
+            <li><a href="/features/database-access-governance/">Database governance</a></li>
+            <li><a href="/features/api-access-governance/">API governance</a></li>
+            <li><a href="/features/deployment-governance/">Deployment governance</a></li>
+            <li><a href="/connectors/">Connectors</a></li>
+            <li><a href="/use-cases/">Use cases</a></li>
+            <li><a href="/security/">Security</a></li>
+            <li><a href="/#how">How it works</a></li>
+            <li><a href="/roadmap/">Roadmap</a></li>
+            <li><a href="/changelog/">Changelog</a></li>
+            <li><a href="/ai-agents/">AI agents</a></li>
+            <li><a href="/#install">Quick start</a></li>
+            <li><a href="/#questions">Questions</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Compare</h3>
+          <ul>
+            <li><a href="/compare/">All comparisons</a></li>
+            <li><a href="/compare/accessflow-vs-bytebase/">vs Bytebase</a></li>
+            <li><a href="/compare/accessflow-vs-hoop-dev/">vs hoop.dev</a></li>
+            <li><a href="/compare/open-source-strongdm-alternative/">StrongDM alternative</a></li>
+            <li><a href="/compare/open-source-teleport-database-access-alternative/">Teleport alternative</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Docs</h3>
+          <ul>
+            <li><a href="/docs/">User documentation</a></li>
+            <li><a href="/docs/install/">Install &amp; first run</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/docs/configuration/auth/">Auth &amp; SSO</a></li>
+            <li><a href="/docs/workflows/">End-user workflows</a></li>
+            <li><a href="/docs/iac/">Infrastructure as Code</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/04-api-spec.md">REST API (GitHub)</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Community</h3>
+          <ul>
+            <li><a href="https://github.com/bablsoft/accessflow">GitHub</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/discussions">Discussions</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/issues">Issues</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/CLAUDE.md">Agent rulebook</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/LICENSE.md">Apache 2.0 license</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/security">Security policy</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/issues/new">Report an issue</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bar">
+        <span>© 2026 AccessFlow contributors · Apache 2.0</span>
+        <span class="footer-social">
+          <a href="https://x.com/AccessFlowIO" aria-label="AccessFlow on X" title="AccessFlow on X">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+          </a>
+        </span>
+        <span class="status"><span class="status-dot" aria-hidden="true"></span> v2.10 generally available</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

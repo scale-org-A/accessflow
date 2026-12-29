@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "opensearch",
+  "name": "OpenSearch",
+  "dbType": "OPENSEARCH",
+  "category": "SEARCH",
+  "vendor": "OpenSearch Software Foundation",
+  "description": "Search engine wire-compatible with Elasticsearch, served by the very same AccessFlow Elasticsearch engine plugin. Installs on demand; row security injects bool.filter clauses on keyword fields and scripting is rejected.",
+  "documentationUrl": "https://opensearch.org/docs/latest/",
+  "logo": "logo.svg",
+  "defaultPort": 9200,
+  "defaultSslMode": "REQUIRE",
+  "bundled": false,
+  "driver": {
+    "type": "url",
+    "url": "https://bablsoft.github.io/accessflow/engines/accessflow-engine-elasticsearch-1.0.15-all.jar",
+    "fileName": "accessflow-engine-elasticsearch-1.0.15-all.jar",
+    "sha256": "7497b315140e107694e43a98783f7f828d138d226d9089288c0417b5bed7c140"
+  }
+}

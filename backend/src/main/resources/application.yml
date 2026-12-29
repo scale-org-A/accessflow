@@ -1,0 +1,705 @@
+spring:
+  application:
+    name: accessflow-app
+
+  main:
+    banner-mode: "off"
+
+  autoconfigure:
+    # RAG vector stores (pgvector / Qdrant) are built per ai_config row at runtime by
+    # SpringAiVectorStoreFactory — never as context beans. Exclude their starters' auto-configs
+    # so the context does not try to build a VectorStore from absent connection properties.
+    exclude:
+      - org.springframework.ai.vectorstore.pgvector.autoconfigure.PgVectorStoreAutoConfiguration
+      - org.springframework.ai.vectorstore.qdrant.autoconfigure.QdrantVectorStoreAutoConfiguration
+
+  modulith:
+    moments:
+      # Moments is unused, and its auto-configuration carries its own @EnableScheduling, which
+      # would schedule every @Scheduled job even with accessflow.scheduling.enabled=false.
+      enabled: false
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/accessflow}
+    username: ${DB_USER:accessflow}
+    password: ${DB_PASSWORD:accessflow}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    placeholders:
+      # Postgres role names used by V38__audit_log_role_separation.sql. Override only
+      # when the deployment uses a non-default role name (e.g. operator-managed
+      # ${DB_USER}/${AUDIT_DB_USER} env vars wire these to the right values).
+      app_role: ${DB_USER:accessflow}
+      audit_role: ${AUDIT_DB_USER:accessflow_audit}
+      # Embedding dimension of the in-app RAG pgvector column (V69). Must match the
+      # embedding model's output dimension; set before the first migrate (it fixes the
+      # vector(N) column type). Mirrors accessflow.rag.pgvector-dimensions below.
+      rag_pgvector_dimensions: ${ACCESSFLOW_RAG_PGVECTOR_DIMENSIONS:1536}
+
+  threads:
+    virtual:
+      enabled: true
+
+  data:
+    redis:
+      url: ${REDIS_URL:redis://localhost:6379}
+
+  messages:
+    basename: i18n/messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: non_null
+
+  mvc:
+    formcontent:
+      filter:
+        # Spring's filter that reads a form body sent with PUT, PATCH or DELETE into parameters.
+        # No endpoint takes one, and it runs ahead of the security filters: a body it could not
+        # decode was thrown from there, quoted in an ERROR line and answered through /error.
+        enabled: false
+
+  servlet:
+    multipart:
+      # Admin-uploaded JDBC driver JARs are size-checked at the storage layer (50 MB max);
+      # bump request/file limits slightly above that to leave room for the multipart envelope.
+      max-file-size: 50MB
+      max-request-size: 51MB
+
+  # AI provider config is fully DB-driven (ai_config table) and applied at runtime by
+  # AiAnalyzerStrategyHolder. Disable every Spring AI startup model auto-config so the
+  # context does not try to build a ChatModel / embedding / image / audio bean from
+  # absent env-var properties.
+  ai:
+    model:
+      chat: none
+      embedding: none
+      image: none
+      audio:
+        speech: none
+        transcription: none
+      moderation: none
+      decision: none
+    mcp:
+      server:
+        name: accessflow-mcp
+        version: 1.0.0
+        # Stateless transport — every request carries auth, no client session is held server-side.
+        # See https://docs.spring.io/spring-ai/reference/api/mcp/mcp-stateless-server-boot-starter-docs.html
+        protocol: STATELESS
+        instructions: >
+          AccessFlow MCP server. Use list_datasources to discover databases you can query,
+          submit_query to enqueue a SQL query for review, get_query_status to monitor it,
+          execute_query to run it once it is APPROVED (approval does not run it by itself),
+          and get_query_result once it is EXECUTED. Reviewers can additionally call
+          list_pending_reviews and review_query. Every tool is advertised to every caller,
+          but a service account may be limited to a subset: a call outside its allow-list
+          returns {"code":"permission_denied"} without running. Report that to the user;
+          do not retry it or reach for another tool to obtain the same data. A tool that fails
+          returns an error result with {"code","message"}: permission_denied, not_found,
+          invalid_state, validation_failed or internal_error.
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  tracing:
+    sampling:
+      probability: ${ACCESSFLOW_TRACING_SAMPLING_PROBABILITY:1.0}
+  # OTLP trace export is OFF unless an endpoint is supplied (AF-454). Setting
+  # OTEL_EXPORTER_OTLP_ENDPOINT (the full OTLP/HTTP traces URL, e.g.
+  # http://tempo:4318/v1/traces) makes OtlpTracingEnvironmentPostProcessor bind
+  # management.opentelemetry.tracing.export.otlp.endpoint, which wires the Spring Boot
+  # OtlpHttpSpanExporter. MDC traceId/spanId are populated regardless of export.
+  endpoints:
+    web:
+      # health,info are consumed unauthenticated by k8s probes / the version footer;
+      # prometheus is scraped in-cluster (permitAll in SecurityConfiguration) to back the
+      # pre-built Grafana dashboards (AF-454). Restrict it with a NetworkPolicy in production.
+      exposure:
+        include: health,info,prometheus
+
+logging:
+  structured:
+    format:
+      console: ${ACCESSFLOW_LOGGING_STRUCTURED_FORMAT:}
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+
+accessflow:
+  encryption-key: ${ENCRYPTION_KEY:}
+  secrets:
+    # External secret stores (AF-448). A datasource credential may be stored as a secret
+    # reference (vault:<mount>/<path>#<field> / aws:<name-or-arn>[#jsonField] /
+    # azure:<secret-name>) resolved through the enabled provider at credential-use time instead
+    # of local AES-256-GCM ciphertext. Each provider is opt-in; when disabled its reference
+    # prefix is rejected at datasource write time. Full setup guide: docs/09-deployment.md.
+    vault:
+      enabled: ${ACCESSFLOW_SECRETS_VAULT_ENABLED:false}
+      uri: ${ACCESSFLOW_SECRETS_VAULT_URI:}
+      # TOKEN (default), APPROLE or KUBERNETES.
+      auth-method: ${ACCESSFLOW_SECRETS_VAULT_AUTH_METHOD:TOKEN}
+      token: ${ACCESSFLOW_SECRETS_VAULT_TOKEN:}
+      app-role-id: ${ACCESSFLOW_SECRETS_VAULT_APP_ROLE_ID:}
+      app-role-secret-id: ${ACCESSFLOW_SECRETS_VAULT_APP_ROLE_SECRET_ID:}
+      kubernetes-role: ${ACCESSFLOW_SECRETS_VAULT_KUBERNETES_ROLE:}
+      kubernetes-auth-path: ${ACCESSFLOW_SECRETS_VAULT_KUBERNETES_AUTH_PATH:kubernetes}
+      # KV secrets-engine version used to build read paths (2 inserts /data/ after the mount).
+      kv-version: ${ACCESSFLOW_SECRETS_VAULT_KV_VERSION:2}
+      # Vault Enterprise namespace (X-Vault-Namespace header); leave empty for OSS Vault.
+      namespace: ${ACCESSFLOW_SECRETS_VAULT_NAMESPACE:}
+    aws:
+      enabled: ${ACCESSFLOW_SECRETS_AWS_ENABLED:false}
+      # When unset, the SDK default region/credentials chain applies (env vars, IRSA, instance
+      # profile). endpoint-override targets LocalStack or a VPC endpoint.
+      region: ${ACCESSFLOW_SECRETS_AWS_REGION:}
+      endpoint-override: ${ACCESSFLOW_SECRETS_AWS_ENDPOINT_OVERRIDE:}
+      access-key-id: ${ACCESSFLOW_SECRETS_AWS_ACCESS_KEY_ID:}
+      secret-access-key: ${ACCESSFLOW_SECRETS_AWS_SECRET_ACCESS_KEY:}
+    azure:
+      enabled: ${ACCESSFLOW_SECRETS_AZURE_ENABLED:false}
+      vault-url: ${ACCESSFLOW_SECRETS_AZURE_VAULT_URL:}
+      # When tenant/client id + secret are set a client-secret credential is used; otherwise
+      # DefaultAzureCredential (workload identity, managed identity, env vars).
+      tenant-id: ${ACCESSFLOW_SECRETS_AZURE_TENANT_ID:}
+      client-id: ${ACCESSFLOW_SECRETS_AZURE_CLIENT_ID:}
+      client-secret: ${ACCESSFLOW_SECRETS_AZURE_CLIENT_SECRET:}
+  rag:
+    pgvector:
+      # When false, the deployment opts out of the in-app pgvector store entirely: no extension
+      # provisioning is attempted, the vector_store migration (V69) is skipped, and PGVECTOR RAG is
+      # disabled. External Qdrant RAG is unaffected. The app always starts regardless of this flag.
+      enabled: ${ACCESSFLOW_RAG_PGVECTOR_ENABLED:true}
+      # Best-effort 'CREATE EXTENSION IF NOT EXISTS vector' before migrating, so a DB role that may
+      # create extensions needs no separate superuser init step. Set false to leave provisioning to
+      # the operator (an already-installed extension is still detected and used).
+      auto-provision: ${ACCESSFLOW_RAG_PGVECTOR_AUTO_PROVISION:true}
+    # In-app pgvector embedding dimension; must match the vector(N) column (Flyway placeholder
+    # rag_pgvector_dimensions above) and the embedding model's output dimension.
+    pgvector-dimensions: ${ACCESSFLOW_RAG_PGVECTOR_DIMENSIONS:1536}
+    # Token chunk size used when splitting a knowledge document for embedding.
+    chunk-size: ${ACCESSFLOW_RAG_CHUNK_SIZE:800}
+    # Maximum character length of a single knowledge document accepted for ingestion.
+    max-document-chars: ${ACCESSFLOW_RAG_MAX_DOCUMENT_CHARS:100000}
+  help-agent:
+    # In-app documentation help agent (AF-899). Everything an admin chooses lives on the
+    # help_agent_config row; these are operator concerns about the process rather than the tenant -
+    # three about ingesting the corpus, one about how often stored conversations are swept.
+    #
+    # Index every enabled organization once the application is ready, so an upgrade re-embeds the
+    # corpus the new build ships. Turn off to keep a slow local embedding backend from doing minutes
+    # of work on every restart; POST /admin/help-agent/reindex still works.
+    index-on-startup: ${ACCESSFLOW_HELP_AGENT_INDEX_ON_STARTUP:true}
+    # Chunks per embedding call - the whole ~510-chunk corpus at once upsets OpenAI and Ollama alike.
+    index-batch-size: ${ACCESSFLOW_HELP_AGENT_INDEX_BATCH_SIZE:64}
+    # How long one replica may hold the cluster-wide indexing lock. Well above the expected pass
+    # duration: the Redis key expires after it even if the JVM dies mid-pass.
+    index-lock-at-most-for: ${ACCESSFLOW_HELP_AGENT_INDEX_LOCK_AT_MOST_FOR:PT30M}
+    # How often HelpChatRetentionJob deletes conversations past their organization's retention_days.
+    # How long they are kept is the admin's per-org setting; this is only how often we look.
+    retention-poll-interval: ${ACCESSFLOW_HELP_AGENT_RETENTION_POLL_INTERVAL:PT6H}
+    corpus:
+      # Optional remote corpus refresh (AF-907). OFF by default and deliberately so: the corpus in
+      # the jar is always exactly the documentation for the version this install runs, and an agent
+      # confidently describing a UI you do not have is worse than one that is a release behind. Turn
+      # it on only to pick up a documentation *correction* between releases.
+      remote-refresh-enabled: ${ACCESSFLOW_HELP_CORPUS_REMOTE_REFRESH_ENABLED:false}
+      # Pointer file naming the newest published corpus: {version, corpusVersion, url, sha256}.
+      # Only GA releases move it; a pre-release publishes its bundle without relabelling the pointer.
+      index-url: ${ACCESSFLOW_HELP_CORPUS_INDEX_URL:https://bablsoft.github.io/accessflow/help-corpus/help-corpus-index.json}
+      # Where verified corpus archives are kept so a restart does not re-download one. Under Helm this
+      # is a sub-directory of the driver-cache volume - ~/.accessflow is not writable as uid 1000.
+      cache-dir: ${ACCESSFLOW_HELP_CORPUS_CACHE_DIR:${user.home}/.accessflow/help-corpus}
+      # Air-gap switch, matching ACCESSFLOW_DRIVERS_OFFLINE: when true nothing leaves the process for
+      # a corpus whatever remote-refresh-enabled says.
+      offline: ${ACCESSFLOW_HELP_CORPUS_OFFLINE:false}
+  ai:
+    # A query still PENDING_AI this long after submission lost its analysis to a crash (#580): the
+    # stranded-analysis job sends it on, to human review unless AI is off for the target. It never calls
+    # a model. Keep it above the longest analysis; one model call may take up to ten minutes.
+    stranded-analysis-after: ${ACCESSFLOW_AI_STRANDED_ANALYSIS_AFTER:PT1H}
+    stranded-analysis-poll-interval: ${ACCESSFLOW_AI_STRANDED_ANALYSIS_POLL_INTERVAL:PT5M}
+    rate-limit:
+      # Per-organization AI guardrails (AF-55), enforced before every AiAnalyzerStrategy call so a
+      # runaway editor or compromised account cannot drain the provider API key / monthly budget.
+      # requests-per-minute: Redis fixed-window per-org request cap (<=0 disables).
+      requests-per-minute: ${ACCESSFLOW_AI_RATE_LIMIT_REQUESTS_PER_MINUTE:30}
+      # tokens-per-month: per-org monthly budget over summed ai_analyses prompt+completion tokens
+      # in the current calendar month; 0 = unlimited / opt-in (<=0 disables).
+      tokens-per-month: ${ACCESSFLOW_AI_RATE_LIMIT_TOKENS_PER_MONTH:0}
+    anomaly:
+      # Behavioural anomaly detection (UBA, AF-383). The job runs every detection-poll-interval over
+      # the most recent completed lookback-window of audit metadata; deviations beyond the z-score /
+      # IQR thresholds (once the baseline has min-sample-size windows) are persisted as anomalies.
+      detection-poll-interval: ${ACCESSFLOW_AI_ANOMALY_DETECTION_POLL_INTERVAL:PT15M}
+      lookback-window: ${ACCESSFLOW_AI_ANOMALY_LOOKBACK_WINDOW:PT1H}
+      z-score-threshold: ${ACCESSFLOW_AI_ANOMALY_Z_SCORE_THRESHOLD:3.0}
+      iqr-multiplier: ${ACCESSFLOW_AI_ANOMALY_IQR_MULTIPLIER:1.5}
+      min-sample-size: ${ACCESSFLOW_AI_ANOMALY_MIN_SAMPLE_SIZE:7}
+      max-baseline-samples: ${ACCESSFLOW_AI_ANOMALY_MAX_BASELINE_SAMPLES:90}
+      off-hours-threshold: ${ACCESSFLOW_AI_ANOMALY_OFF_HOURS_THRESHOLD:0.02}
+      summary-enabled: ${ACCESSFLOW_AI_ANOMALY_SUMMARY_ENABLED:true}
+    approval-prediction:
+      # Approval-outcome prediction (AF-645). Every retrain-poll-interval a per-org logistic model
+      # is retrained over the training-lookback of decided queries (once min-training-samples
+      # exist); it serves advisory predictions only when the holdout AUC clears min-auc-to-serve.
+      enabled: ${ACCESSFLOW_AI_APPROVAL_PREDICTION_ENABLED:true}
+      retrain-poll-interval: ${ACCESSFLOW_AI_APPROVAL_PREDICTION_RETRAIN_POLL_INTERVAL:P1D}
+      min-training-samples: ${ACCESSFLOW_AI_APPROVAL_PREDICTION_MIN_TRAINING_SAMPLES:50}
+      training-lookback: ${ACCESSFLOW_AI_APPROVAL_PREDICTION_TRAINING_LOOKBACK:P180D}
+      holdout-fraction: ${ACCESSFLOW_AI_APPROVAL_PREDICTION_HOLDOUT_FRACTION:0.2}
+      min-auc-to-serve: ${ACCESSFLOW_AI_APPROVAL_PREDICTION_MIN_AUC_TO_SERVE:0.65}
+      l2-lambda: ${ACCESSFLOW_AI_APPROVAL_PREDICTION_L2_LAMBDA:0.01}
+      max-iterations: ${ACCESSFLOW_AI_APPROVAL_PREDICTION_MAX_ITERATIONS:500}
+  jwt:
+    private-key: ${JWT_PRIVATE_KEY:}
+    access-token-expiry: ${ACCESSFLOW_JWT_ACCESS_TOKEN_EXPIRY:PT15M}
+    refresh-token-expiry: ${ACCESSFLOW_JWT_REFRESH_TOKEN_EXPIRY:P7D}
+  security:
+    invitation:
+      # TTL of user-invitation tokens. Pending invitations past this duration are treated as
+      # expired on lookup and cannot be accepted (admins can resend to issue a fresh token).
+      ttl: ${ACCESSFLOW_SECURITY_INVITATION_TTL:P7D}
+      # Base URL used to build the accept-invite link embedded in the email. Defaults to the
+      # frontend origin (same default as ACCESSFLOW_PUBLIC_BASE_URL).
+      accept-base-url: ${ACCESSFLOW_PUBLIC_BASE_URL:http://localhost:5173}
+    step-up:
+      # TTL of the single-use step-up token minted by POST /auth/step-up and consumed by the
+      # one-tap push decision endpoint (AF-444). Keep short.
+      ttl: ${ACCESSFLOW_SECURITY_STEP_UP_TTL:PT5M}
+  cors:
+    allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:5173}
+  proxy:
+    connection-timeout: ${ACCESSFLOW_PROXY_CONNECTION_TIMEOUT:30s}
+    idle-timeout: ${ACCESSFLOW_PROXY_IDLE_TIMEOUT:10m}
+    max-lifetime: ${ACCESSFLOW_PROXY_MAX_LIFETIME:30m}
+    leak-detection-threshold: ${ACCESSFLOW_PROXY_LEAK_DETECTION_THRESHOLD:0s}
+    pool-name-prefix: accessflow-ds-
+    # Tight bound on the async pre-flight cost estimate (AF-624): EXPLAIN + affected-row COUNT
+    # each run under this statement timeout instead of the full execution statement-timeout.
+    estimate-timeout: ${ACCESSFLOW_PROXY_ESTIMATE_TIMEOUT:PT5S}
+    execution:
+      max-rows: ${ACCESSFLOW_PROXY_EXECUTION_MAX_ROWS:10000}
+      statement-timeout: ${ACCESSFLOW_PROXY_EXECUTION_STATEMENT_TIMEOUT:30s}
+      default-fetch-size: ${ACCESSFLOW_PROXY_EXECUTION_DEFAULT_FETCH_SIZE:1000}
+      insert-batch-chunk-size: ${ACCESSFLOW_PROXY_EXECUTION_INSERT_BATCH_CHUNK_SIZE:1000}
+      max-result-bytes: ${ACCESSFLOW_PROXY_EXECUTION_MAX_RESULT_BYTES:52428800}
+      max-concurrent: ${ACCESSFLOW_PROXY_EXECUTION_MAX_CONCURRENT:32}
+      acquire-timeout: ${ACCESSFLOW_PROXY_EXECUTION_ACQUIRE_TIMEOUT:5s}
+    # Opt-in SELECT result cache (AF-457). `enabled` is the deployment-wide kill-switch; the real
+    # gate is each datasource's result_cache_enabled flag. default-ttl applies when a datasource
+    # opts in without its own TTL; entries above max-entry-bytes are never cached.
+    cache:
+      enabled: ${ACCESSFLOW_PROXY_CACHE_ENABLED:true}
+      default-ttl: ${ACCESSFLOW_PROXY_CACHE_DEFAULT_TTL:PT60S}
+      max-entry-bytes: ${ACCESSFLOW_PROXY_CACHE_MAX_ENTRY_BYTES:1000000}
+    # Clears a pooled customer-database session before each governed statement (PostgreSQL:
+    # DISCARD ALL), so a setting one statement changed never reaches the next. Turn off only for a
+    # server that speaks the PostgreSQL protocol but has no DISCARD ALL.
+    session:
+      reset-on-borrow: ${ACCESSFLOW_PROXY_SESSION_RESET_ON_BORROW:true}
+    # Read-replica health checks (AF-457): per-node prober cadence, per-endpoint isValid timeout,
+    # and how long a failed endpoint sits out of the read rotation before a half-open retry.
+    replica:
+      probe-interval: ${ACCESSFLOW_PROXY_REPLICA_PROBE_INTERVAL:PT30S}
+      probe-timeout: ${ACCESSFLOW_PROXY_REPLICA_PROBE_TIMEOUT:PT5S}
+      cooldown: ${ACCESSFLOW_PROXY_REPLICA_COOLDOWN:PT30S}
+    # Per-engine plugin tuning, passed verbatim (after key normalization) into the engine's
+    # QueryEngineContext config map. Generic env form: ACCESSFLOW_PROXY_ENGINES_<ID>_<KEY>.
+    # The ACCESSFLOW_PROXY_MONGO_* names are legacy aliases kept working via these placeholders.
+    engines:
+      mongodb:
+        connect-timeout: ${ACCESSFLOW_PROXY_MONGO_CONNECT_TIMEOUT:PT10S}
+        server-selection-timeout: ${ACCESSFLOW_PROXY_MONGO_SERVER_SELECTION_TIMEOUT:PT10S}
+        max-pool-size: ${ACCESSFLOW_PROXY_MONGO_MAX_POOL_SIZE:10}
+      redis:
+        connect-timeout: ${ACCESSFLOW_PROXY_ENGINES_REDIS_CONNECT_TIMEOUT:PT5S}
+        socket-timeout: ${ACCESSFLOW_PROXY_ENGINES_REDIS_SOCKET_TIMEOUT:PT5S}
+        max-pool-size: ${ACCESSFLOW_PROXY_ENGINES_REDIS_MAX_POOL_SIZE:10}
+      cassandra:
+        connect-timeout: ${ACCESSFLOW_PROXY_ENGINES_CASSANDRA_CONNECT_TIMEOUT:PT10S}
+        request-timeout: ${ACCESSFLOW_PROXY_ENGINES_CASSANDRA_REQUEST_TIMEOUT:PT10S}
+      scylladb:
+        connect-timeout: ${ACCESSFLOW_PROXY_ENGINES_SCYLLADB_CONNECT_TIMEOUT:PT10S}
+        request-timeout: ${ACCESSFLOW_PROXY_ENGINES_SCYLLADB_REQUEST_TIMEOUT:PT10S}
+      elasticsearch:
+        connect-timeout: ${ACCESSFLOW_PROXY_ENGINES_ELASTICSEARCH_CONNECT_TIMEOUT:PT10S}
+        socket-timeout: ${ACCESSFLOW_PROXY_ENGINES_ELASTICSEARCH_SOCKET_TIMEOUT:PT30S}
+      opensearch:
+        connect-timeout: ${ACCESSFLOW_PROXY_ENGINES_OPENSEARCH_CONNECT_TIMEOUT:PT10S}
+        socket-timeout: ${ACCESSFLOW_PROXY_ENGINES_OPENSEARCH_SOCKET_TIMEOUT:PT30S}
+      neo4j:
+        connect-timeout: ${ACCESSFLOW_PROXY_ENGINES_NEO4J_CONNECT_TIMEOUT:PT10S}
+        max-connection-pool-size: ${ACCESSFLOW_PROXY_ENGINES_NEO4J_MAX_CONNECTION_POOL_SIZE:100}
+      snowflake:
+        login-timeout: ${ACCESSFLOW_PROXY_ENGINES_SNOWFLAKE_LOGIN_TIMEOUT:PT30S}
+        network-timeout: ${ACCESSFLOW_PROXY_ENGINES_SNOWFLAKE_NETWORK_TIMEOUT:PT60S}
+      bigquery:
+        connect-timeout: ${ACCESSFLOW_PROXY_ENGINES_BIGQUERY_CONNECT_TIMEOUT:PT10S}
+        read-timeout: ${ACCESSFLOW_PROXY_ENGINES_BIGQUERY_READ_TIMEOUT:PT30S}
+      databricks:
+        connect-timeout: ${ACCESSFLOW_PROXY_ENGINES_DATABRICKS_CONNECT_TIMEOUT:PT10S}
+        wait-timeout: ${ACCESSFLOW_PROXY_ENGINES_DATABRICKS_WAIT_TIMEOUT:PT10S}
+        poll-interval: ${ACCESSFLOW_PROXY_ENGINES_DATABRICKS_POLL_INTERVAL:PT1S}
+        result-disposition: ${ACCESSFLOW_PROXY_ENGINES_DATABRICKS_RESULT_DISPOSITION:auto}
+        max-result-bytes: ${ACCESSFLOW_PROXY_ENGINES_DATABRICKS_MAX_RESULT_BYTES:52428800}
+  drivers:
+    cache-dir: ${ACCESSFLOW_DRIVER_CACHE:${user.home}/.accessflow/drivers}
+    repository-url: ${ACCESSFLOW_DRIVERS_REPOSITORY_URL:https://repo1.maven.org/maven2}
+    offline: ${ACCESSFLOW_DRIVERS_OFFLINE:false}
+  notifications:
+    public-base-url: ${ACCESSFLOW_PUBLIC_BASE_URL:http://localhost:5173}
+    retry:
+      first: ${ACCESSFLOW_NOTIFICATIONS_RETRY_FIRST:PT30S}
+      second: ${ACCESSFLOW_NOTIFICATIONS_RETRY_SECOND:PT2M}
+      third: ${ACCESSFLOW_NOTIFICATIONS_RETRY_THIRD:PT10M}
+    slack:
+      # TTL of the one-time Slack account-link code generated for `/accessflow link <code>`.
+      link-code-ttl: ${ACCESSFLOW_NOTIFICATIONS_SLACK_LINK_CODE_TTL:PT10M}
+      # Acceptance window for the X-Slack-Request-Timestamp HMAC signature; also the replay-dedup
+      # window. Stale or replayed inbound Slack callbacks outside this window are rejected.
+      signature-tolerance: ${ACCESSFLOW_NOTIFICATIONS_SLACK_SIGNATURE_TOLERANCE:PT5M}
+    ticketing:
+      # Acceptance window for the X-AccessFlow-Timestamp HMAC signature on inbound ServiceNow /
+      # Jira ticket-status webhooks (AF-453); also the replay-dedup window.
+      signature-tolerance: ${ACCESSFLOW_NOTIFICATIONS_TICKETING_SIGNATURE_TOLERANCE:PT5M}
+    # PagerDuty Events API v2 base URL used by PAGERDUTY notification channels. Override for
+    # air-gapped installs that route through an internal proxy.
+    pagerduty-api-base-url: ${ACCESSFLOW_NOTIFICATIONS_PAGERDUTY_API_BASE_URL:https://events.pagerduty.com/}
+  push:
+    # Web Push (VAPID) keypair (AF-444). When both keys are set (raw base64url, e.g. from
+    # `web-push generate-vapid-keys`) they take precedence; otherwise a keypair is auto-generated
+    # on first use and persisted (private key encrypted with ENCRYPTION_KEY) in push_vapid_config.
+    vapid:
+      public-key: ${ACCESSFLOW_PUSH_VAPID_PUBLIC_KEY:}
+      private-key: ${ACCESSFLOW_PUSH_VAPID_PRIVATE_KEY:}
+      # VAPID `sub` claim — a mailto: or https: contact URL identifying this application server.
+      subject: ${ACCESSFLOW_PUSH_VAPID_SUBJECT:mailto:accessflow@localhost}
+  # Bounds for the policy simulator (AF-630): a read-only dry run of a draft routing /
+  # row-security / masking policy against the org's own historical query traffic. Every replayed
+  # row is re-parsed and evaluated twice (once per arm of the A/B), so max-rows sits well below
+  # the compliance report's cap.
+  policy-simulation:
+    max-rows: ${ACCESSFLOW_POLICY_SIMULATION_MAX_ROWS:5000}
+    max-samples: ${ACCESSFLOW_POLICY_SIMULATION_MAX_SAMPLES:100}
+    max-user-impacts: ${ACCESSFLOW_POLICY_SIMULATION_MAX_USER_IMPACTS:100}
+    max-window: ${ACCESSFLOW_POLICY_SIMULATION_MAX_WINDOW:P90D}
+  workflow:
+    # Cadence at which QueryTimeoutJob scans for PENDING_REVIEW queries past their plan's
+    # approval_timeout_hours. ShedLock makes this safe under horizontal scaling.
+    timeout-poll-interval: ${ACCESSFLOW_WORKFLOW_TIMEOUT_POLL_INTERVAL:PT5M}
+    # How long QueryTimeoutJob lets a query on a datasource with NO review plan wait in
+    # PENDING_REVIEW before timing it out (#1517). A plan's own approval_timeout_hours wins.
+    default-approval-timeout: ${ACCESSFLOW_WORKFLOW_DEFAULT_APPROVAL_TIMEOUT:PT24H}
+    # Cadence at which ReviewEscalationJob (#622) escalates requests past their plan's
+    # escalation_after_hours and re-nudges undecided reviewers. Notify-only — it never changes
+    # who may approve. ShedLock makes this safe under horizontal scaling.
+    escalation-poll-interval: ${ACCESSFLOW_WORKFLOW_ESCALATION_POLL_INTERVAL:PT5M}
+    # Cadence at which ScheduledQueryRunJob scans for APPROVED queries whose scheduled_for
+    # timestamp has been reached. ShedLock makes this safe under horizontal scaling.
+    scheduled-run-poll-interval: ${ACCESSFLOW_WORKFLOW_SCHEDULED_RUN_POLL_INTERVAL:PT1M}
+    # Cadence at which StrandedQueryExecutionJob moves APPROVED queries that were sent to the target
+    # but never got a recorded outcome to FAILED (#1398). It never re-runs them.
+    stranded-execution-poll-interval: ${ACCESSFLOW_WORKFLOW_STRANDED_EXECUTION_POLL_INTERVAL:PT1M}
+    # Cadence at which RecurringQueryRunJob scans for APPROVED recurring-series parents whose
+    # recurrence_next_run_at cursor has been reached (#627). ShedLock makes this safe under
+    # horizontal scaling.
+    recurring-run-poll-interval: ${ACCESSFLOW_WORKFLOW_RECURRING_RUN_POLL_INTERVAL:PT1M}
+    # Minimum gap between two occurrences of a recurring series; shorter recurrence rules are
+    # rejected at submission with HTTP 400 (#627).
+    recurrence-min-interval: ${ACCESSFLOW_WORKFLOW_RECURRENCE_MIN_INTERVAL:PT5M}
+    # How long one execution may hold the cluster-wide claim on its query, which is what stops two
+    # overlapping calls from running the same approved statement twice. Must exceed the longest
+    # execution; the claim is released as soon as the run ends.
+    execution-lock-ttl: ${ACCESSFLOW_WORKFLOW_EXECUTION_LOCK_TTL:PT1H}
+    decision-hook:
+      # External policy decision hook (#945). Permits plain http:// and endpoints that are, or
+      # resolve to, loopback / private / link-local / unique-local addresses — e.g. an in-cluster
+      # OPA sidecar. Off by default: the endpoint is admin-supplied and called from inside the network.
+      allow-private-network: ${ACCESSFLOW_WORKFLOW_DECISION_HOOK_ALLOW_PRIVATE_NETWORK:false}
+      # Consecutive failed calls that open a hook's circuit breaker; while open, every consult
+      # fails closed to human review without a call.
+      circuit-failure-threshold: ${ACCESSFLOW_WORKFLOW_DECISION_HOOK_CIRCUIT_FAILURE_THRESHOLD:5}
+      # How long an open circuit stays open before one trial call is let through.
+      circuit-open-duration: ${ACCESSFLOW_WORKFLOW_DECISION_HOOK_CIRCUIT_OPEN_DURATION:PT30S}
+  dashboard:
+    weekly-digest:
+      # Cadence at which WeeklyDigestJob wakes to scan for opted-in users due a digest (AF-498).
+      # ShedLock makes this safe under horizontal scaling.
+      poll-interval: ${ACCESSFLOW_DASHBOARD_WEEKLY_DIGEST_POLL_INTERVAL:P1D}
+      # Minimum gap between digests for a given user — the job sends at most once per period,
+      # regardless of poll cadence or restarts.
+      period: ${ACCESSFLOW_DASHBOARD_WEEKLY_DIGEST_PERIOD:P7D}
+  access:
+    # Cadence at which AccessGrantExpiryJob scans for APPROVED access grants past their
+    # expires_at and revokes them. ShedLock makes this safe under horizontal scaling.
+    grant-expiry-poll-interval: ${ACCESSFLOW_ACCESS_GRANT_EXPIRY_POLL_INTERVAL:PT5M}
+    # Inclusive bounds the requested JIT access duration (ISO-8601) must fall within.
+    min-duration: ${ACCESSFLOW_ACCESS_MIN_DURATION:PT15M}
+    max-duration: ${ACCESSFLOW_ACCESS_MAX_DURATION:P30D}
+    # Least-privilege intelligence (#625) — unused-grant analytics. Advisory only: nothing here
+    # revokes anything, and no decision path reads a recommendation.
+    usage:
+      # Cadence at which GrantUsageAggregationJob refreshes the per-grant usage summaries.
+      # ShedLock makes this safe under horizontal scaling.
+      aggregation-poll-interval: ${ACCESSFLOW_ACCESS_USAGE_AGGREGATION_POLL_INTERVAL:PT1H}
+      # How far back a newly-summarised grant starts observing. Also caps how far into the past
+      # "never used" can see.
+      backfill-window: ${ACCESSFLOW_ACCESS_USAGE_BACKFILL_WINDOW:P90D}
+      # A grant unused for longer than this is STALE.
+      staleness-threshold: ${ACCESSFLOW_ACCESS_USAGE_STALENESS_THRESHOLD:P60D}
+      # Below this the verdict is INSUFFICIENT_DATA rather than NEVER_USED, so a fresh grant is
+      # never recommended for revocation.
+      min-observation-window: ${ACCESSFLOW_ACCESS_USAGE_MIN_OBSERVATION_WINDOW:P14D}
+      # Exercised/granted target ratio below which an actively-used grant is flagged OVER_SCOPED.
+      over-scoped-threshold: ${ACCESSFLOW_ACCESS_USAGE_OVER_SCOPED_THRESHOLD:0.5}
+      # Audit rows per keyset page, and pages per organization per tick. The read drains until a
+      # short page arrives; hitting the page cap defers the remainder to the next tick rather than
+      # skipping it.
+      max-rows-per-tick: ${ACCESSFLOW_ACCESS_USAGE_MAX_ROWS_PER_TICK:50000}
+      max-pages-per-tick: ${ACCESSFLOW_ACCESS_USAGE_MAX_PAGES_PER_TICK:20}
+      # Cap on distinct exercised tables/operations retained per grant.
+      max-tracked-targets: ${ACCESSFLOW_ACCESS_USAGE_MAX_TRACKED_TARGETS:200}
+      # Hard cap on rows in one over-provisioned CSV export; beyond it the export is flagged
+      # truncated via X-AccessFlow-Export-Truncated.
+      max-report-rows: ${ACCESSFLOW_ACCESS_USAGE_MAX_REPORT_ROWS:50000}
+      # Staleness nudge to org admins, and the minimum gap between nudges for the same grant.
+      nudge-enabled: ${ACCESSFLOW_ACCESS_USAGE_NUDGE_ENABLED:true}
+      nudge-cooldown: ${ACCESSFLOW_ACCESS_USAGE_NUDGE_COOLDOWN:P30D}
+  audit:
+    # HMAC-SHA256 key (hex-encoded, >= 32 bytes) used to chain audit_log rows. Optional: when unset
+    # we fall back to an HKDF-SHA256 derivative of accessflow.encryption-key. See AuditConfiguration.
+    hmac-key: ${AUDIT_HMAC_KEY:}
+    # Post-restore integrity sweep (AF-458): when true, every organization's audit-log HMAC chain
+    # is verified on ApplicationReadyEvent and the outcome logged per org (never fails startup).
+    # Enable for the first boot after a database restore — see docs/09-deployment.md → Disaster Recovery.
+    verify-chain-on-startup: ${ACCESSFLOW_AUDIT_VERIFY_CHAIN_ON_STARTUP:false}
+    # Separate Postgres role used solely to INSERT into audit_log (issue #67). The role must
+    # own audit_log so that REVOKE on the general DB_USER bites; provisioning lives in the
+    # deployment manifests (deploy/postgres-init/01-audit-role.sql for compose, the Helm
+    # chart's audit-role-provisioner initContainer for k8s). The URL is reused from
+    # spring.datasource.url so the audit datasource hits the same Postgres instance.
+    datasource:
+      username: ${AUDIT_DB_USER:accessflow_audit}
+      password: ${AUDIT_DB_PASSWORD:accessflow_audit}
+  requestgroups:
+    # Cadence at which GroupReviewEscalationJob (#622) stamps escalated_at on bundles past the
+    # minimum escalation_after_hours across their members' plans. Escalation only: grouped requests
+    # have no notification path, so there is no nudge half. ShedLock makes this safe under
+    # horizontal scaling.
+    escalation-poll-interval: ${ACCESSFLOW_REQUESTGROUPS_ESCALATION_POLL_INTERVAL:PT5M}
+    # A request group still PENDING_AI this long after submission lost its analysis to a crash (#580): the
+    # stranded-analysis job sends it on, to human review unless AI is off for the target. It never calls
+    # a model. Keep it above the longest analysis; one model call may take up to ten minutes.
+    stranded-analysis-after: ${ACCESSFLOW_REQUESTGROUPS_STRANDED_ANALYSIS_AFTER:PT1H}
+    stranded-analysis-poll-interval: ${ACCESSFLOW_REQUESTGROUPS_STRANDED_ANALYSIS_POLL_INTERVAL:PT5M}
+  apigov:
+    # Cadence at which ApiReviewEscalationJob (#622) escalates API requests past their connector
+    # plan's escalation_after_hours and re-nudges undecided reviewers. Notify-only — it never
+    # changes who may approve. ShedLock makes this safe under horizontal scaling.
+    escalation-poll-interval: ${ACCESSFLOW_APIGOV_ESCALATION_POLL_INTERVAL:PT5M}
+    # Outbound OAuth2 token sourcing for API connectors (#506). Per-connector token endpoint,
+    # credentials, scopes, grant type and client-auth live on the api_connectors row; these are the
+    # deployment-wide knobs: a safety skew subtracted from the token's expires_in before caching, a
+    # fallback TTL used when the token response omits expires_in, the token-endpoint HTTP timeout, and
+    # the consecutive-failure count at which a connector-down alert fires to org admins.
+    oauth2-token-cache-skew: ${ACCESSFLOW_APIGOV_OAUTH2_TOKEN_CACHE_SKEW:PT30S}
+    oauth2-token-request-timeout: ${ACCESSFLOW_APIGOV_OAUTH2_TOKEN_REQUEST_TIMEOUT:PT10S}
+    oauth2-token-fallback-ttl: ${ACCESSFLOW_APIGOV_OAUTH2_TOKEN_FALLBACK_TTL:PT60S}
+    oauth2-token-failure-alert-threshold: ${ACCESSFLOW_APIGOV_OAUTH2_TOKEN_FAILURE_ALERT_THRESHOLD:3}
+    # mTLS client certificates on API connectors (#1017). The per-connector SSLContext is cached per
+    # JVM, revalidated against the stored material on every call and rebuilt at the latest after this TTL.
+    mtls-context-ttl: ${ACCESSFLOW_APIGOV_MTLS_CONTEXT_TTL:PT15M}
+    # Credential age (#1019). ApiConnectorSecretAgeJob ticks on secret-age-check-interval and warns
+    # org admins once per episode when a connector's stored (non-reference) secrets are older than
+    # secret-max-age; the read view's credentials_stale flag uses the same age.
+    secret-age-check-interval: ${ACCESSFLOW_APIGOV_SECRET_AGE_CHECK_INTERVAL:PT24H}
+    secret-max-age: ${ACCESSFLOW_APIGOV_SECRET_MAX_AGE:P90D}
+    # Scheduled connector health (#894). health-poll-interval is only the tick of
+    # ApiConnectorHealthJob — each connector's own health_check_interval_minutes (NULL = not
+    # monitored) decides when it is probed. health-failure-threshold consecutive failed probes flip a
+    # connector to UNHEALTHY (notified once); health-history-retention bounds the probe history.
+    health-poll-interval: ${ACCESSFLOW_APIGOV_HEALTH_POLL_INTERVAL:PT1M}
+    health-failure-threshold: ${ACCESSFLOW_APIGOV_HEALTH_FAILURE_THRESHOLD:3}
+    health-history-retention: ${ACCESSFLOW_APIGOV_HEALTH_HISTORY_RETENTION:P7D}
+    # Caps the total encoded size of a submitted API request body (raw text, x-www-form-urlencoded,
+    # or the base64-decoded size of form-data / binary file parts). Files ride inline as bounded
+    # base64 since AccessFlow has no object storage. Exceeding it rejects the submission with 422.
+    max-request-body-bytes: ${ACCESSFLOW_APIGOV_MAX_REQUEST_BODY_BYTES:5242880}
+    # System-wide hard ceiling on a stored (and therefore downloadable) API response body — the
+    # absolute backstop above any per-connector max_response_bytes. The body lives in a Postgres TEXT
+    # column and is read fully into JVM memory during the call. response-preview-bytes is how much of
+    # the stored snapshot is embedded inline in the detail view; the full body is served by the
+    # download endpoint (GET /api-requests/{id}/response).
+    max-response-bytes: ${ACCESSFLOW_APIGOV_MAX_RESPONSE_BYTES:10485760}
+    response-preview-bytes: ${ACCESSFLOW_APIGOV_RESPONSE_PREVIEW_BYTES:65536}
+    # Cap on the entries returned by the structural response diff (GET /api-requests/{id}/diff, #887);
+    # beyond it the diff is cut and flagged truncated.
+    max-diff-entries: ${ACCESSFLOW_APIGOV_MAX_DIFF_ENTRIES:500}
+    # Cadence at which RecurringApiRequestRunJob runs the due occurrence of approved recurring API
+    # requests (#979). ShedLock makes this safe under horizontal scaling.
+    recurring-run-poll-interval: ${ACCESSFLOW_APIGOV_RECURRING_RUN_POLL_INTERVAL:PT1M}
+    # Minimum gap between two occurrences; shorter recurrence rules are rejected at submission with
+    # HTTP 400.
+    recurrence-min-interval: ${ACCESSFLOW_APIGOV_RECURRENCE_MIN_INTERVAL:PT5M}
+    # Paginated fetch (#980). pagination-max-pages is the ceiling on upstream pages merged into one
+    # request's snapshot (a config's own max_pages can only lower it). No further page is requested
+    # after pagination-max-duration; keep it well below the run jobs' ten-minute lock.
+    pagination-max-pages: ${ACCESSFLOW_APIGOV_PAGINATION_MAX_PAGES:50}
+    pagination-max-duration: ${ACCESSFLOW_APIGOV_PAGINATION_MAX_DURATION:PT5M}
+    # An approved request is claimed just before its first upstream call and is never sent twice. If its
+    # run dies, StrandedApiExecutionJob records it FAILED (outcome unknown) once the claim is older than
+    # stranded-execution-after plus twice the connector timeout; never less than
+    # pagination-max-duration + 5 minutes.
+    stranded-execution-after: ${ACCESSFLOW_APIGOV_STRANDED_EXECUTION_AFTER:PT15M}
+    stranded-execution-poll-interval: ${ACCESSFLOW_APIGOV_STRANDED_EXECUTION_POLL_INTERVAL:PT1M}
+    # An API request still PENDING_AI this long after submission lost its analysis to a crash (#580): the
+    # stranded-analysis job sends it on, to human review unless AI is off for the target. It never calls
+    # a model. Keep it above the longest analysis; one model call may take up to ten minutes.
+    stranded-analysis-after: ${ACCESSFLOW_APIGOV_STRANDED_ANALYSIS_AFTER:PT1H}
+    stranded-analysis-poll-interval: ${ACCESSFLOW_APIGOV_STRANDED_ANALYSIS_POLL_INTERVAL:PT5M}
+  serviceaccounts:
+    # Default grace window when an admin rotates a service account's API key (#871): the old key
+    # keeps authenticating for this long after the replacement is issued.
+    rotation-grace: ${ACCESSFLOW_SERVICEACCOUNTS_ROTATION_GRACE:PT24H}
+    rate-limit:
+      # Per-identity cap on API-key-authenticated traffic (#873) - /mcp/** and /api/v1/** alike,
+      # never a JWT browser session. A service_accounts row's own rate_limit_per_minute /
+      # rate_limit_per_day override these; a human's personal key always gets the defaults.
+      # Enforced by a servlet filter inside the security chain; fails OPEN when Redis is unreachable.
+      # requests-per-minute: Redis fixed-window cap per identity (<=0 disables).
+      requests-per-minute: ${ACCESSFLOW_SERVICEACCOUNTS_RATE_LIMIT_REQUESTS_PER_MINUTE:120}
+      # requests-per-day: Redis fixed-window daily cap per identity; 0 = unlimited (<=0 disables).
+      requests-per-day: ${ACCESSFLOW_SERVICEACCOUNTS_RATE_LIMIT_REQUESTS_PER_DAY:0}
+  deploygov:
+    # Cadence at which DeploymentTimeoutJob (#692) auto-rejects PENDING_REVIEW deployment requests
+    # older than their resolved review plan's approval_timeout_hours to TIMED_OUT. ShedLock makes
+    # this safe under horizontal scaling.
+    timeout-check: ${ACCESSFLOW_DEPLOYGOV_TIMEOUT_CHECK:PT5M}
+    # How often ScheduledDeploymentReleaseJob (#693) looks for APPROVED deployment requests that
+    # became releasable (HOLD freeze ended, scheduled_for arrived) and announces each one once via
+    # DeploymentReleasableEvent. ShedLock makes this safe under horizontal scaling.
+    release-check: ${ACCESSFLOW_DEPLOYGOV_RELEASE_CHECK:PT1M}
+    # How often DeploymentReviewEscalationJob (#985) escalates PENDING_REVIEW deployment requests
+    # idle past their resolved review plan's escalation_after_hours and re-nudges undecided
+    # reviewers on nudge_interval_hours. Notify-only. ShedLock makes this safe under horizontal
+    # scaling.
+    escalation-poll-interval: ${ACCESSFLOW_DEPLOYGOV_ESCALATION_POLL_INTERVAL:PT5M}
+    # Post-deployment verification (epic #1022).
+    # verification-check: cadence of DeploymentVerificationJob, which samples RUNNING
+    # verifications (#1025).
+    verification-check: ${ACCESSFLOW_DEPLOYGOV_VERIFICATION_CHECK:PT30S}
+    # verification-request-timeout: timeout of one verification check's HTTP call.
+    verification-request-timeout: ${ACCESSFLOW_DEPLOYGOV_VERIFICATION_REQUEST_TIMEOUT:PT10S}
+    # verification-allowed-hosts: comma-separated hosts verification checks may reach (exact or
+    # subdomain match), enforced at save time and before every sample. Empty = no pin: private
+    # ranges are allowed; loopback, link-local and cloud metadata endpoints are always denied.
+    verification-allowed-hosts: ${ACCESSFLOW_DEPLOYGOV_VERIFICATION_ALLOWED_HOSTS:}
+    # Ceiling of the per-request cluster lock a confirm-execution with execute_linked_queries holds
+    # while it runs the linked query requests (#1032). It covers the whole linked sequence and only
+    # expires the lock — it never stops a run — so set it above the slowest full set of migrations.
+    confirm-lock-ttl: ${ACCESSFLOW_DEPLOYGOV_CONFIRM_LOCK_TTL:PT30M}
+    # A deployment request still PENDING_AI this long after submission lost its analysis to a crash (#580): the
+    # stranded-analysis job sends it on, to human review unless AI is off for the target. It never calls
+    # a model. Keep it above the longest analysis; one model call may take up to ten minutes.
+    stranded-analysis-after: ${ACCESSFLOW_DEPLOYGOV_STRANDED_ANALYSIS_AFTER:PT1H}
+    stranded-analysis-poll-interval: ${ACCESSFLOW_DEPLOYGOV_STRANDED_ANALYSIS_POLL_INTERVAL:PT5M}
+  sqlreview:
+    # How long an organization's custom SQL review rules (#1009) are cached before they are re-read.
+    # An edit evicts the cache at once on the replica that made it; this bounds how long the other
+    # replicas keep evaluating the previous rules.
+    custom-rule-cache-ttl: ${ACCESSFLOW_SQLREVIEW_CUSTOM_RULE_CACHE_TTL:PT1M}
+  schemachange:
+    # Hard cap on statements per schema change set (#879). Promotion (#880) analyses every statement
+    # as a request-group member, each re-introspecting the datasource, so the cap bounds LLM calls
+    # and customer-database round-trips per change set and per environment.
+    max-statements: ${ACCESSFLOW_SCHEMACHANGE_MAX_STATEMENTS:50}
+    # Schema drift (#881). The job drains schema_drift_configs — an opt-in row per pipeline, since
+    # deploygov exposes no cross-organization pipeline listing. Each environment is scanned under its
+    # own cluster lock, so a "Scan now" on one replica cannot race the tick on another.
+    drift-poll-interval: ${ACCESSFLOW_SCHEMACHANGE_DRIFT_POLL_INTERVAL:PT6H}
+    drift-scan-time-budget: ${ACCESSFLOW_SCHEMACHANGE_DRIFT_SCAN_TIME_BUDGET:PT5M}
+    drift-max-tables-per-scan: ${ACCESSFLOW_SCHEMACHANGE_DRIFT_MAX_TABLES_PER_SCAN:500}
+    drift-max-findings-per-scan: ${ACCESSFLOW_SCHEMACHANGE_DRIFT_MAX_FINDINGS_PER_SCAN:500}
+    drift-scan-lock-at-most-for: ${ACCESSFLOW_SCHEMACHANGE_DRIFT_SCAN_LOCK_AT_MOST_FOR:PT30M}
+  scheduling:
+    executions:
+      # Scheduled-job execution history (#923). Every @Scheduled run that actually held its ShedLock
+      # lock is recorded in job_executions (lock-skipped ticks are not); recording is fail-soft and
+      # never changes a job's outcome. false turns recording off; the job registry still works.
+      enabled: ${ACCESSFLOW_SCHEDULING_EXECUTIONS_ENABLED:true}
+      # JobExecutionRetentionJob prunes rows older than this and trims each job to its newest
+      # max-per-job rows. A non-positive value skips that axis.
+      retention: ${ACCESSFLOW_SCHEDULING_EXECUTIONS_RETENTION:P14D}
+      max-per-job: ${ACCESSFLOW_SCHEDULING_EXECUTIONS_MAX_PER_JOB:500}
+      retention-poll-interval: ${ACCESSFLOW_SCHEDULING_EXECUTIONS_RETENTION_POLL_INTERVAL:PT6H}
+      # Window the per-job success/failure counts and mean duration on the monitoring page cover.
+      summary-window: ${ACCESSFLOW_SCHEDULING_EXECUTIONS_SUMMARY_WINDOW:PT24H}
+  oauth2:
+    # Where the OAuth2 success/failure handler redirects after the provider roundtrip completes.
+    # The frontend parses ?code= or ?error= from the query string and posts to /auth/oauth2/exchange.
+    frontend-callback-url: ${ACCESSFLOW_OAUTH2_FRONTEND_CALLBACK_URL:${accessflow.cors.allowed-origin}/auth/oauth/callback}
+    # One-time exchange code lifetime in Redis. Keep short — codes are single-use anyway.
+    exchange-code-ttl: ${ACCESSFLOW_OAUTH2_EXCHANGE_CODE_TTL:PT1M}
+  saml:
+    # Where the SAML success / failure handler redirects after the IdP roundtrip completes.
+    # The frontend parses ?code= or ?error= from the query string and posts to /auth/saml/exchange.
+    frontend-callback-url: ${ACCESSFLOW_SAML_FRONTEND_CALLBACK_URL:${accessflow.cors.allowed-origin}/auth/saml/callback}
+    # One-time exchange code lifetime in Redis. Keep short — codes are single-use anyway.
+    exchange-code-ttl: ${ACCESSFLOW_SAML_EXCHANGE_CODE_TTL:PT1M}
+    sp:
+      # Optional. When both env vars are set, this PEM-encoded RSA private key + X.509 cert pair is
+      # used to sign AuthnRequest messages and ship in the SP metadata XML. When unset, AccessFlow
+      # auto-generates a self-signed RSA-2048 keypair on first SAML flow and persists it (encrypted)
+      # in the saml_config row so it survives restarts.
+      signing-key-pem: ${ACCESSFLOW_SAML_SP_SIGNING_KEY_PEM:}
+      signing-cert-pem: ${ACCESSFLOW_SAML_SP_SIGNING_CERT_PEM:}
+  langfuse:
+    # Default Langfuse host pre-filled when a per-org langfuse_config omits its own host. Per-org
+    # credentials and toggles live in the langfuse_config table, not here.
+    default-host: ${ACCESSFLOW_LANGFUSE_DEFAULT_HOST:https://cloud.langfuse.com}
+    # How long a Langfuse-managed prompt is cached before it is re-fetched (edits in Langfuse take
+    # effect within this window without a restart).
+    prompt-cache-ttl: ${ACCESSFLOW_LANGFUSE_PROMPT_CACHE_TTL:PT60S}
+    # Outbound HTTP timeouts for the Langfuse ingestion / prompt API.
+    connect-timeout: ${ACCESSFLOW_LANGFUSE_CONNECT_TIMEOUT:PT5S}
+    request-timeout: ${ACCESSFLOW_LANGFUSE_REQUEST_TIMEOUT:PT10S}
+  updates:
+    # Release update check: fetches the static manifest at `url` (an unauthenticated GET of a JSON
+    # file — no install identifier, no telemetry) at most once per `ttl`, lazily and off the request
+    # path, and surfaces "a newer stable release exists" to signed-in users. Set enabled=false to
+    # guarantee nothing leaves the process.
+    enabled: ${ACCESSFLOW_UPDATES_ENABLED:true}
+    url: ${ACCESSFLOW_UPDATES_URL:https://accessflow.io/version.json}
+    ttl: ${ACCESSFLOW_UPDATES_TTL:PT24H}
+    # Connect and read timeout for that single GET.
+    timeout: ${ACCESSFLOW_UPDATES_TIMEOUT:PT5S}
+  # Env-driven startup bootstrap of admin config (org, admin user, review plans, AI configs,
+  # datasources, SAML, OAuth2, notification channels, system SMTP). Disabled by default so the
+  # setup wizard remains the path for non-K8s installs. See docs/09-deployment.md →
+  # "Bootstrap configuration" for the property tree and Helm wiring.
+  bootstrap:
+    enabled: ${ACCESSFLOW_BOOTSTRAP_ENABLED:false}
+
+springdoc:
+  api-docs:
+    path: /api-docs
+    enabled: false
+  swagger-ui:
+    path: /swagger-ui.html
+    persist-authorization: true
+    enabled: false

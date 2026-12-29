@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gate a CI/CD pipeline behind approval — AccessFlow guide</title>
+  <meta name="description" content="Make a GitHub Actions, GitLab CI or Azure pipeline wait for human approval before it releases: service account, pipeline, environments, approvers, CI snippet." />
+
+  <link rel="canonical" href="https://accessflow.io/docs/guides/deployment-approval/" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="bablsoft" />
+  <meta name="theme-color" content="#080A11" />
+  <meta name="color-scheme" content="dark light" />
+
+  <script>
+    // Prevent FOUC: apply persisted theme before first paint.
+    (function () {
+      try {
+        var t = localStorage.getItem('accessflow.theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) { /* private mode — ignore */ }
+    })();
+  </script>
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="AccessFlow" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="Gate a CI/CD pipeline behind approval — AccessFlow guide" />
+  <meta property="og:description" content="Make a GitHub Actions, GitLab CI or Azure pipeline wait for human approval before it releases: service account, pipeline, environments, approvers, CI snippet." />
+  <meta property="og:url" content="https://accessflow.io/docs/guides/deployment-approval/" />
+  <meta property="og:image" content="https://accessflow.io/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AccessFlow — governed database, API &amp; deployment access, built for engineers." />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Gate a CI/CD pipeline behind approval — AccessFlow guide" />
+  <meta name="twitter:description" content="Make a GitHub Actions, GitLab CI or Azure pipeline wait for human approval before it releases: service account, pipeline, environments, approvers, CI snippet." />
+  <meta name="twitter:image" content="https://accessflow.io/og-image.png" />
+  <meta name="twitter:image:alt" content="AccessFlow — governed database, API &amp; deployment access, built for engineers." />
+
+  <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/app.js" defer></script>
+  <script src="/vendor/motion-15.0.2.min.js" defer></script>
+  <script src="/motion.js" defer></script>
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://accessflow.io/docs/guides/deployment-approval/#article",
+      "breadcrumb": { "@id": "https://accessflow.io/docs/guides/deployment-approval/#breadcrumb" },
+      "headline": "Gate a deployment pipeline",
+      "name": "Gate a CI/CD pipeline behind approval — AccessFlow guide",
+      "description": "Make a GitHub Actions, GitLab CI or Azure pipeline wait for human approval before it releases: service account, pipeline, environments, approvers, CI snippet.",
+      "inLanguage": "en",
+      "articleSection": "Guides",
+      "datePublished": "2026-09-01",
+      "dateModified": "2026-12-21",
+      "url": "https://accessflow.io/docs/guides/deployment-approval/",
+      "mainEntityOfPage": "https://accessflow.io/docs/guides/deployment-approval/",
+      "image": "https://accessflow.io/og-image.png",
+      "isPartOf": {
+        "@id": "https://accessflow.io/#website"
+      },
+      "about": {
+        "@id": "https://accessflow.io/#software"
+      },
+      "author": {
+        "@id": "https://accessflow.io/#org"
+      },
+      "publisher": {
+        "@id": "https://accessflow.io/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://accessflow.io/docs/guides/deployment-approval/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AccessFlow",
+          "item": "https://accessflow.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Documentation",
+          "item": "https://accessflow.io/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Guides",
+          "item": "https://accessflow.io/docs/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Gate a CI/CD pipeline",
+          "item": "https://accessflow.io/docs/guides/deployment-approval/"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://accessflow.io/#org",
+      "name": "bablsoft",
+      "alternateName": "bablsoft (maker of AccessFlow)",
+      "url": "https://accessflow.io/",
+      "logo": "https://accessflow.io/logo.png",
+      "description": "bablsoft builds AccessFlow, an open-source access proxy that puts AI review, human approval workflows and a tamper-evident audit log in front of databases, cloud data warehouses and outbound APIs.",
+      "sameAs": [
+        "https://github.com/bablsoft",
+        "https://github.com/bablsoft/accessflow",
+        "https://x.com/AccessFlowIO"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://accessflow.io/#software",
+      "name": "AccessFlow",
+      "alternateName": ["AccessFlow by bablsoft", "bablsoft AccessFlow"],
+      "sameAs": ["https://github.com/bablsoft/accessflow"],
+      "url": "https://accessflow.io/",
+      "applicationCategory": "DeveloperApplication",
+      "publisher": { "@id": "https://accessflow.io/#org" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://accessflow.io/#website",
+      "url": "https://accessflow.io/",
+      "name": "AccessFlow",
+      "publisher": { "@id": "https://accessflow.io/#org" },
+      "inLanguage": "en"
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+
+<header class="nav">
+    <div class="wrap nav-inner">
+      <a href="/#top" class="logo">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="3" width="20" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+            <rect x="2" y="15" width="20" height="6" rx="1" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 9v2M12 9v2M16 9v2" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 13v2M12 13v2M16 13v2" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </span>
+        accessflow
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/features/">Features</a>
+        <a href="/connectors/">Connectors</a>
+        <a href="/use-cases/">Use cases</a>
+        <a href="/security/">Security</a>
+        <a href="/roadmap/">Roadmap</a>
+        <a href="/docs/" aria-current="page" class="nav-link-active">Docs</a>
+      </nav>
+      <details class="nav-mobile">
+        <summary aria-label="Open navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </summary>
+        <nav class="nav-mobile-panel" aria-label="Mobile primary">
+          <a href="/features/">Features</a>
+          <a href="/connectors/">Connectors</a>
+          <a href="/use-cases/">Use cases</a>
+          <a href="/security/">Security</a>
+          <a href="/roadmap/">Roadmap</a>
+          <a href="/docs/" aria-current="page" class="nav-link-active">Docs</a>
+          <div class="nav-mobile-divider" aria-hidden="true"></div>
+          <a href="/#install">Quick start</a>
+          <button class="theme-toggle nav-mobile-theme" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false">
+            <svg class="theme-toggle-icon theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <svg class="theme-toggle-icon theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span class="nav-mobile-theme-label">Switch theme</span>
+          </button>
+        </nav>
+      </details>
+      <div class="nav-right">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false" title="Toggle theme">
+          <svg class="theme-toggle-icon theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="theme-toggle-icon theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <a class="gh-stars" href="https://github.com/bablsoft/accessflow" aria-label="View on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true">
+            <path d="M12 2C6.5 2 2 6.6 2 12.3c0 4.5 2.9 8.4 7 9.7.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.7-1.4-2.3-.3-4.6-1.2-4.6-5.1 0-1.1.4-2 1-2.8-.1-.3-.5-1.3.1-2.7 0 0 .8-.3 2.8 1.1.8-.2 1.7-.3 2.5-.3.9 0 1.7.1 2.5.3 1.9-1.4 2.8-1.1 2.8-1.1.5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.8 0 3.9-2.3 4.8-4.6 5 .4.3.7 1 .7 1.9v2.8c0 .3.2.6.7.5 4.1-1.4 7-5.2 7-9.7C22 6.6 17.5 2 12 2z"/>
+          </svg>
+          bablsoft/accessflow
+        </a>
+        <a href="/#install" class="btn btn-ghost">Quick start</a>
+        <a href="/#install" class="btn btn-primary">
+          Get AccessFlow
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="docs-main">
+    <div class="wrap docs-layout">
+
+      <aside class="docs-sidebar" aria-label="Documentation table of contents">
+        <details class="docs-sidebar-mobile" open>
+          <summary>On this page</summary>
+          <nav class="docs-toc">
+            <p class="docs-toc-label">Gate a CI/CD pipeline</p>
+            <a href="#guide-deployment-approval">What you are building</a>
+            <a href="#guide-deployment-account">1. Create the CI service account</a>
+            <a href="#guide-deployment-key">2. Issue its API key</a>
+            <a href="#guide-deployment-pipeline">3. Create the pipeline</a>
+            <a href="#guide-deployment-environments">4. Add environments</a>
+            <a href="#guide-deployment-trigger">5. Grant the service account permission to trigger</a>
+            <a href="#guide-deployment-approvers">6. Restrict who may approve</a>
+            <a href="#guide-deployment-ci">7. Add the gate to your pipeline</a>
+            <a href="#guide-deployment-run">8. Your first gated release</a>
+            <p class="docs-toc-label">Documentation</p>
+            <a href="/docs/">Overview</a>
+            <a href="/docs/install/">Install & first run</a>
+            <p class="docs-toc-label">Guides</p>
+            <a href="/docs/guides/">All guides</a>
+            <a href="/docs/guides/first-query/">Run your first query</a>
+            <a href="/docs/guides/datasource/">Add a datasource</a>
+            <a href="/docs/guides/notifications/">Send notifications</a>
+            <a href="/docs/guides/team/">Invite your team</a>
+            <a href="/docs/guides/sso/">Connect SSO</a>
+            <a href="/docs/guides/ai-analysis/">Turn on AI analysis</a>
+            <a href="/docs/guides/api-governance/">Govern an API call</a>
+            <a href="/docs/guides/deployment-approval/" class="docs-toc-current" aria-current="page">Gate a CI/CD pipeline</a>
+            <a href="/docs/guides/terraform/">Automate with Terraform</a>
+            <a href="/docs/guides/help-assistant/">Ask the help assistant</a>
+            <p class="docs-toc-label">Reference</p>
+            <a href="/docs/configuration/users-roles/">Users & roles</a>
+            <a href="/docs/configuration/datasources/">Datasources</a>
+            <a href="/docs/configuration/connectors/">Connectors</a>
+            <a href="/docs/configuration/review-workflows/">Review workflows</a>
+            <a href="/docs/configuration/ai/">AI</a>
+            <a href="/docs/configuration/auth/">Auth & SSO</a>
+            <a href="/docs/configuration/notifications/">Notifications</a>
+            <a href="/docs/configuration/audit-compliance/">Audit & compliance</a>
+            <a href="/docs/workflows/">End-user workflows</a>
+            <a href="/docs/iac/">Infrastructure as Code</a>
+            <a href="/docs/integrations/">Integrations &amp; boundaries</a>
+          </nav>
+        </details>
+      </aside>
+
+      <article class="docs-content">
+        <header class="docs-hero">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="/">AccessFlow</a></li>
+              <li><a href="/docs/">Documentation</a></li>
+              <li><a href="/docs/guides/">Guides</a></li>
+              <li><span aria-current="page">Gate a CI/CD pipeline</span></li>
+            </ol>
+          </nav>
+          <span class="eyebrow">Guides</span>
+          <h1>Gate a deployment pipeline.</h1>
+          <p class="docs-updated">Last updated <time datetime="2026-12-21">21 December 2026</time></p>
+        </header>
+
+<section class="docs-section">
+          <h2 id="guide-deployment-approval">What you are building</h2>
+          <p>
+            By the end of this guide a deploy job stops and waits. It asks AccessFlow for
+            permission to release, a human approves or rejects it, and only then does the job run
+            <code>helm upgrade</code> — or whatever your deploy step actually is. Every release
+            leaves a request, a named approver and an audit trail behind it.
+          </p>
+          <p>
+            The eight steps below are the order an operator actually performs them in, and several
+            of them are not guessable from the
+            <a href="/docs/configuration/review-workflows/#cfg-deployment-pipelines">reference
+            page</a>. Budget about twenty minutes. You need an admin account on a running
+            AccessFlow instance, and a CI pipeline you can edit.
+          </p>
+          <p>
+            <strong>No <em>Deployments</em> section in your sidebar?</strong> Your organization has
+            deployment governance switched off — the default unless someone turned it on during
+            <a href="/docs/install/#first-run">setup</a>. An admin turns it back on at
+            <code>/admin/governance-domains</code>
+            (<a href="/docs/configuration/users-roles/#cfg-organizations">Organizations &amp;
+            quotas</a>), and the menus appear immediately.
+          </p>
+
+          <h3>How do I gate a deployment behind approval?</h3>
+          <p>
+            Create a service account for the CI job, give it an API key and a can-trigger grant on
+            a deployment pipeline, attach a review plan that says who may approve, then add the two
+            AccessFlow steps to your workflow around your existing deploy step. The first step
+            blocks until someone approves; the second reports how the deploy went.
+          </p>
+
+          <div class="docs-callout warn">
+            <strong>The gate is fail-closed.</strong> A deployment is releasable only when its
+            status is <code>APPROVED</code>, no freeze window is active, any scheduled time has
+            passed, every query request it ships is approved or has already run, and — on an
+            environment that requires a change ticket — a linked change ticket has been approved.
+            Anything else — an error, an unreachable instance, a request the key cannot see
+            — answers <em>not releasable</em>, and the CI wrappers fail the job. That is the point,
+            but it has a consequence worth accepting before you start: <strong>if AccessFlow is
+            down, your deployments stop.</strong>
+          </div>
+        </section>
+
+<section class="docs-section">
+          <h2 id="guide-deployment-account">1. Create the CI service account</h2>
+          <p>
+            The API key's owner <em>is</em> the submitter of every deployment it opens, and
+            nobody can approve their own deployment. So the CI identity must be an account that
+            never approves — not your admin account. AccessFlow has a dedicated kind of account for
+            this: a <strong>service account</strong>, which has no password, can never sign in, and
+            only ever authenticates with an API key.
+          </p>
+          <ol>
+            <li><strong>Open the service accounts page.</strong> Sidebar → <em>Security &amp;
+              Access</em> → <em>Identity</em> → <strong>Service accounts</strong>.</li>
+            <li><strong>Create it.</strong> Click <strong>Create service account</strong> and fill
+              <strong>Email</strong> (an identifier only — nothing is sent to it) and
+              <strong>Display name</strong>.</li>
+            <li><strong>Keep the role narrow.</strong> Leave <strong>Role</strong> on
+              <strong>Read-only</strong> — the right to trigger deployments comes from the
+              per-pipeline grant in step 5, not from the role.</li>
+            <li><strong>Optionally name an owner.</strong> The person accountable for this pipeline,
+              so a reviewer knows who to ask.</li>
+          </ol>
+          <div class="docs-callout info">
+            <strong>Managing everything as code?</strong> Steps 1 and 2 can be declared instead,
+            with <code>bootstrap.serviceAccounts[]</code> — it creates the same kind of account and
+            imports a key you generated yourself. Always set its <code>role</code>: when
+            omitted it defaults to Admin. A later change is applied on the next restart. See <a href="/docs/guides/terraform/#guide-terraform-credentials">Automate
+            with Terraform</a>, or <a href="/docs/iac/#iac-service-account">service-account API
+            keys</a> for the full property list.
+          </div>
+        </section>
+
+<section class="docs-section">
+          <h2 id="guide-deployment-key">2. Issue its API key</h2>
+          <p>
+            Creating the account opens its settings page. You issue the key from there, as the
+            admin — nobody signs in as the service account.
+          </p>
+          <ol>
+            <li><strong>Open its keys.</strong> The <strong>API keys</strong> tab →
+              <strong>Issue key</strong>.</li>
+            <li><strong>Name it and copy the value.</strong> Call it after the consumer, for example
+              <code>github-actions</code>. The raw <code>af_…</code> key is shown once and never
+              again. Paste it straight into your CI secret store.</li>
+          </ol>
+          <div class="docs-callout info">
+            <strong>Think twice before giving a pipeline key an expiry.</strong> The form's
+            optional <em>Expires</em> field takes a date and time — the picker greys out anything in
+            the past — but the gate is fail-closed, so on the day it passes every deployment job
+            stops until someone issues a new key. Leave it empty and the key lasts until you revoke
+            it. To change it on a schedule, use <strong>Rotate</strong> instead: the old key keeps
+            working for a grace period (24 hours by default) while you swap the CI secret.
+          </div>
+        </section>
+
+<section class="docs-section">
+          <h2 id="guide-deployment-pipeline">3. Create the pipeline</h2>
+          <p>
+            Back on your admin account: sidebar → <em>Connections</em> → <em>Deployments</em> →
+            <strong>Deployment Pipelines</strong> → <strong>Add pipeline</strong>. Give it a name and pick the
+            provider that matches your CI system — GitHub Actions, GitLab CI, Azure Pipelines,
+            Jenkins, CircleCI, Bitbucket Pipelines, or generic.
+          </p>
+          <div class="docs-callout info">
+            <strong>Copy the pipeline id now.</strong> Creating a pipeline lands you on its settings
+            page, where the UUID sits under the pipeline name with a copy button beside it — that
+            UUID is <strong>the pipeline id</strong> your CI job needs. The pipeline list carries the
+            same id in an <em>ID</em> column, shortened for the table but copying the whole UUID, so
+            you never have to open a pipeline or read the address bar just to grab it.
+          </div>
+          <p>
+            The pipeline is identified by that UUID rather than by name because a trigger-only API
+            key is not allowed to list pipelines, so it has nothing to resolve a name against.
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/deployment-pipelines-list-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/deployment-pipelines-list-dark.webp"
+                   alt="The admin deployment pipelines page listing configured pipelines with their copyable id, CI provider, repository, whether AI analysis is enabled, and whether they are active."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption><code>/admin/deployment-pipelines</code> — one row per pipeline. Open one to reach its seven settings tabs.</figcaption>
+          </figure>
+        </section>
+
+<section class="docs-section">
+          <h2 id="guide-deployment-environments">4. Add environments</h2>
+          <p>
+            An environment is what a deploy targets, and it is where you decide whether a release
+            needs a human at all. On the pipeline's <strong>Environments</strong> tab, choose
+            <strong>Add environment</strong>. Name it exactly as your CI job will name it —
+            <code>staging</code>, <code>production</code> — turn <strong>Requires review</strong>
+            on, and set <strong>Required approvals</strong>.
+          </p>
+          <p>
+            Two rules decide how many approvals a release actually needs, and which people count:
+          </p>
+          <ul>
+            <li>An environment's <strong>Required approvals</strong> <em>replaces</em> the review
+              plan's minimum when it is set. It does not add to it.</li>
+            <li>An environment's <strong>Review plan</strong> override beats the one attached to the
+              pipeline. Leave it on <strong>Plan default</strong> to inherit.</li>
+          </ul>
+          <p>
+            While you are here, fill in <strong>Tags</strong> — short words of your choosing, at
+            most ten. They have no meaning to AccessFlow; they exist so you can group environments
+            across pipelines and read them back together. If you run one copy of your application
+            per customer, the usual shape is one environment named <code>prod-acme</code> tagged
+            <code>acme</code> and <code>prod</code>, so you can later ask for everything belonging
+            to that customer, or everything in production, in one view.
+          </p>
+          <p>
+            Two more fields shape the environment's place in the pipeline. <strong>Order</strong>
+            is its rung on the promotion ladder — <code>dev</code> before <code>staging</code>
+            before <code>production</code>. It is filled in for you (one past the last
+            environment) and no two environments on a pipeline may share a value; if you type one
+            that is taken, AccessFlow tells you and keeps the old order. <strong>Database</strong>
+            is optional: pick the datasource that backs this environment when you want AccessFlow
+            to know which database an environment stands for. Leave it empty for an environment
+            that only receives deployments — nothing about the approval or the gate changes either
+            way.
+          </p>
+          <p>
+            Environments are also where <strong>break-glass</strong> is switched on. An emergency
+            deploy needs both a break-glass grant on the pipeline and this opt-in on the target
+            environment; there is no admin bypass for either half. Leave it off unless you have
+            somebody who genuinely needs it.
+          </p>
+          <p>
+            Turn on <strong>Change ticket</strong> when releases to an environment must wait for
+            an approved ServiceNow or Jira change ticket. A ticket is opened only by a ServiceNow or
+            Jira channel that has the <strong>Deployment submitted</strong> trigger ticked. Without
+            one, a release to this environment never goes out, and the form says so next to the
+            switch.
+          </p>
+          <p>
+            Turn on <strong>Verify after release</strong> when AccessFlow should check that a release
+            actually worked. Set the <strong>Window</strong> to watch for, how often to
+            <strong>Sample every</strong>, and how many <strong>Failures to breach</strong>, then add
+            up to ten checks: an <strong>HTTP health</strong> check names a <strong>Health URL</strong>,
+            the <strong>Expected status</strong> and, optionally, text the response must contain; a
+            <strong>PromQL threshold</strong> check names a <strong>Prometheus URL</strong>, a query
+            and the value it must stay on the right side of. If a check's target needs a login, pick a
+            <strong>Credential</strong> for it — a <strong>Bearer token</strong>, or a
+            <strong>Custom header</strong> with its name — and paste the <strong>Secret</strong>. The
+            secret is stored encrypted and never shown again: the form marks it
+            <strong>Configured</strong> with a <strong>Replace</strong> button, and saving without
+            touching it keeps it. A check with a credential must use an <code>https://</code> URL, and
+            renaming the check or pointing it at another host asks for the secret again. Watching starts when the pipeline reports
+            that the deploy succeeded, so the outcome step in step 7 has to run. A check that cannot
+            be answered counts as a failure, and once one check reaches its threshold the release is
+            marked failed and its approvers and submitter are told. AccessFlow does not roll anything
+            back for you.
+          </p>
+          <p>
+            <strong>Pipeline failures to breach</strong> is optional and only matters if your
+            pipeline reports results of its own while AccessFlow is watching — canary steps or smoke
+            tests, covered in step 8. It is the number of failed results from the pipeline that mark
+            the release failed. Leave it blank to use the same number as <strong>Failures to
+            breach</strong>.
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/deployment-pipeline-environments-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/deployment-pipeline-environments-dark.webp"
+                   alt="The environments tab of a deployment pipeline, listing ordered environments with their tags, required approval count, review requirement, review plan override and break-glass opt-in."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption>Pipeline settings → <strong>Environments</strong> — promotion order, tags, required approvals, review-plan override and break-glass, per environment.</figcaption>
+          </figure>
+        </section>
+
+<section class="docs-section">
+          <h2 id="guide-deployment-trigger">5. Grant the service account permission to trigger</h2>
+          <p>
+            On the <strong>Permissions</strong> tab, choose the service account in the
+            <strong>User</strong> box, leave <strong>Can trigger</strong> on, and click
+            <strong>Grant</strong>. Without this the CI job cannot open a deployment request at all.
+          </p>
+          <p>
+            Grants can go to groups as well as to individuals. Where both apply, the effective
+            grant is the most permissive combination of a user's own grant and every group grant
+            that has not expired.
+          </p>
+          <div class="docs-callout info">
+            <strong>If the account is not in the list,</strong> note that this control loads a
+            single page of a hundred active users and searches within it, rather than querying the
+            server. On a large instance a freshly created service account may not be among them.
+            Creating the account immediately before this step is the reliable way to have it
+            present.
+          </div>
+        </section>
+
+<section class="docs-section">
+          <h2 id="guide-deployment-approvers">6. Restrict who may approve</h2>
+          <div class="docs-callout warn">
+            <strong>Do not skip this step.</strong> The permission that lets somebody approve a
+            deployment is held by <strong>both ADMIN and REVIEWER</strong>. On any instance where
+            reviewers exist who should not be shipping releases, a review plan that scopes approval
+            is the only thing standing between them and your production deploy. It is mandatory,
+            not optional.
+          </div>
+          <ol>
+            <li><strong>Create the plan.</strong> Sidebar → <em>Identity &amp; access</em> →
+              <strong>Review plans</strong> → <strong>Add review plan</strong>. Set
+              <strong>Minimum approvals</strong>.</li>
+            <li><strong>Add one approver row.</strong> Set <strong>Role</strong> to
+              <code>Admin</code> and <strong>Stage</strong> to <code>1</code>.</li>
+            <li><strong>Attach it.</strong> On the pipeline's <strong>General</strong> tab, pick it
+              under <strong>Review plan</strong>.</li>
+          </ol>
+          <p>Three things about approver rows regularly catch people out:</p>
+          <ul>
+            <li><strong>A plan with no approver rows restricts nothing.</strong> Attaching an empty
+              plan looks like configuration but leaves the request open to everyone who holds the
+              deployment-review permission.</li>
+            <li><strong>Deployment review is single-stage.</strong> Only rows at stage
+              <code>1</code> are consulted. A row at stage 2 or higher is ignored silently — no
+              warning, no error.</li>
+            <li><strong>Review override bypasses the approver list entirely.</strong> It is an
+              admin-only permission and it is meant to work this way, which means the rule that
+              ultimately protects your pipeline is simply: do not make someone an admin unless they
+              should be allowed to ship.</li>
+          </ul>
+          <p>
+            To pin approval to one named person rather than to every admin, put their user id in
+            the row's <strong>User</strong> box. It is a plain text field expecting a UUID, and user
+            ids are not shown anywhere in the users screen — read one from
+            <code>GET /api/v1/admin/users</code>.
+          </p>
+          <p>
+            Whatever you configure, one rule cannot be configured away: the submitter can never
+            approve their own deployment, admins and override holders included. That is why step 1
+            insisted on a separate account. If your pipeline also names the engineer who started it
+            (the <code>X-AccessFlow-On-Behalf-Of</code> header, once they have agreed to it — an admin
+            records that on the service account's <em>On-behalf-of principals</em> tab), that engineer cannot approve
+            the deployment either. The CI steps in this guide do not send that header; add it to your
+            own request if you need it.
+          </p>
+        </section>
+
+<section class="docs-section">
+          <h2 id="guide-deployment-ci">7. Add the gate to your pipeline</h2>
+          <p>
+            The pipeline's <strong>CI setup</strong> tab carries ready-made snippets with the
+            pipeline id already filled in. Copy from there rather than retyping the UUID. It offers
+            four, chosen from a toggle that always opens on GitHub Actions — it does not preselect
+            the provider you set in step 3: <strong>GitHub Actions</strong>, <strong>GitLab
+            CI</strong>, <strong>Azure Pipelines</strong> and <strong>curl</strong>. Pipelines set
+            to Jenkins, CircleCI, Bitbucket Pipelines or generic use the curl sequence.
+          </p>
+          <p>Every provider follows the same four beats:</p>
+          <ol>
+            <li><strong>Submit</strong> a deployment request. It is idempotent on the CI run id, so
+              a retried job never opens a second review.</li>
+            <li><strong>Poll</strong> the gate until it answers releasable.</li>
+            <li><strong>Confirm</strong> execution, immediately before deploying.</li>
+            <li><strong>Report</strong> the outcome once the deploy finishes.</li>
+          </ol>
+          <div class="code-block">
+            <div class="code-block-head">
+              <span class="mono">.github/workflows/deploy.yml</span>
+              <button class="copy-btn" type="button" aria-label="Copy to clipboard">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1"/><path d="M3 11V3a1 1 0 0 1 1-1h8"/></svg>
+                <span data-copy-label>copy</span>
+              </button>
+            </div>
+<pre><span class="c-com">- id: gate</span>
+  uses: bablsoft/accessflow/.github/actions/deployment-gate@v1
+  with:
+    accessflow-url: <span class="c-str">https://accessflow.example.com</span>
+    api-key: ${{ secrets.ACCESSFLOW_API_KEY }}
+    pipeline-id: <span class="c-str">1f0c9d02-1c2a-4a19-9f0e-6b2f8f1a4c77</span>
+    environment: production
+    version: ${{ github.ref_name }}
+    commit-sha: ${{ github.sha }}
+    wait-timeout: <span class="c-str">30m</span>
+
+- run: ./deploy.sh
+
+- uses: bablsoft/accessflow/.github/actions/deployment-outcome@v1
+  <span class="c-com">if: always()</span>
+  with:
+    accessflow-url: <span class="c-str">https://accessflow.example.com</span>
+    api-key: ${{ secrets.ACCESSFLOW_API_KEY }}
+    request-id: ${{ steps.gate.outputs.request-id }}
+    job-status: ${{ job.status }}
+    <span class="c-com"># optional: fail the job if the post-deployment checks fail</span>
+    <span class="c-com"># wait-for-verification: true</span>
+</pre>
+          </div>
+          <p>
+            The outcome step is separate, and runs under <code>if: always()</code>, because a
+            composite action has no post-run hook to report from. Pass an explicit
+            <code>outcome: ROLLED_BACK</code> when you roll back — on an environment that requires
+            review that opens a follow-up the submitter is not allowed to close.
+          </p>
+          <p>
+            GitLab CI, Azure Pipelines and the plain-curl sequence for anything else are documented
+            alongside the full input reference in
+            <a href="/docs/iac/#iac-deployment-gate">the deployment gate in CI</a>.
+          </p>
+          <p>
+            To measure lead time from the commit rather than from the request, write the commit time
+            into a small JSON file — <code>jq -n --arg ts "$(git show -s --format=%cI HEAD)"
+            '{commit_timestamp: $ts}' &gt; deploy-metadata.json</code> — and pass it to the gate
+            step as <code>metadata-file: deploy-metadata.json</code> (<code>AF_METADATA_FILE</code>
+            on GitLab, <code>metadataFile</code> on Azure). The time must carry its UTC offset, which
+            <code>%cI</code> does. The pipeline's <strong>Metrics</strong> tab then reports
+            commit-to-deploy lead time.
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/deployment-pipeline-ci-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/deployment-pipeline-ci-dark.webp"
+                   alt="The CI setup tab of a deployment pipeline rendering a copy-paste snippet for the pipeline's provider with the pipeline id filled in."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption>Pipeline settings → <strong>CI setup</strong> — snippets for GitHub Actions, GitLab CI, Azure Pipelines and curl, each carrying the pipeline id the job gates on.</figcaption>
+          </figure>
+        </section>
+
+<section class="docs-section">
+          <h2 id="guide-deployment-run">8. Your first gated release</h2>
+          <p>
+            Run the workflow. The gate step opens a request and then waits, printing its poll
+            attempts. In AccessFlow the request appears for reviewers on the
+            <strong>Deployments</strong> tab of the review queue (<code>/reviews?tab=deployments</code>,
+            the same page that holds query and API-request reviews), carrying the version, the
+            target environment, the commit and the AI release-risk verdict if you enabled analysis. It never appears there
+            for the account that submitted it.
+          </p>
+          <p>
+            An approver opens it and approves. Within a poll interval the gate answers releasable,
+            the CI job unblocks, your deploy step runs, and the outcome step records how it went.
+            The submitter can watch the whole thing at <code>/deployments</code>.
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/deployment-reviews-queue-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/deployment-reviews-queue-dark.webp"
+                   alt="The Deployments tab of the review queue listing deployments awaiting a decision with pipeline, environment, version, submitter, risk and age, and approve and reject actions."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption>The Deployments tab of the review queue — where an approver picks the release up. A deployment never appears here for its own submitter.</figcaption>
+          </figure>
+          <p>
+            While a release waits for approval, the timeline on its page shows who has decided and
+            who has not: each reviewer by name and role with their decision, a <em>Pending</em>
+            line for every named approver the review plan is still waiting on, and a count such as
+            <em>1 of 2 approvals</em>. When the plan asks for a role rather than a person, the line
+            reads <em>Any</em> followed by the role — <em>Any Reviewer</em>, for example — and
+            stays until the release has all the approvals it needs.
+          </p>
+          <p>
+            An approval that still leaves the release waiting does not update the page on its own:
+            reload it to see one made since you opened it. When neither the environment nor the
+            pipeline has a review plan, the timeline lists no pending lines, only the count and
+            the decisions already made.
+          </p>
+          <p>
+            If the environment verifies releases (step 4), the deployment page then gains a
+            <strong>Verification</strong> card once the outcome step reports success: the window,
+            every sample with the status it observed, and the verdict, also shown as the last stage
+            of the timeline. To make the CI job itself wait for that verdict and fail on a breach,
+            turn on the outcome step's wait from step 7 — <code>wait-for-verification: true</code> in
+            GitHub Actions, <code>AF_WAIT_FOR_VERIFICATION</code> in GitLab CI,
+            <code>waitForVerification</code> in Azure Pipelines.
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/deployment-verification-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/deployment-verification-dark.webp"
+                   alt="A deployment page for a canary release: an approvals card reading 1 of 1, then a Verification card marked passed with a two-minute window, a 30-second sample interval and a failure threshold of 2, above a table of samples from two checks, health and inventory, each passed with status 200; the timeline on the right ends with Outcome succeeded and Verification passed."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption>A released deployment's <strong>Verification</strong> card — every sample of every check, and the verdict that closes the timeline.</figcaption>
+          </figure>
+          <h3 id="guide-deployment-pipeline-samples">Report canary steps and smoke tests</h3>
+          <p>
+            AccessFlow's checks look at the service from outside. Your pipeline often knows more:
+            that the second of four canary steps went unhealthy, or that the smoke tests failed.
+            While AccessFlow is watching a release, the pipeline can add those results to the same
+            <strong>Verification</strong> card. A separate step, shown below, sends one result at a
+            time: give every result its own <code>step-key</code>, and say whether it passed. Here
+            <code>canary2</code> is the id of your own canary step, and the block goes after the
+            outcome step from step 7:
+          </p>
+          <div class="code-block">
+            <div class="code-block-head">
+              <span class="mono">.github/workflows/deploy.yml</span>
+              <button class="copy-btn" type="button" aria-label="Copy to clipboard">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1"/><path d="M3 11V3a1 1 0 0 1 1-1h8"/></svg>
+                <span data-copy-label>copy</span>
+              </button>
+            </div>
+<pre>- uses: bablsoft/accessflow/.github/actions/deployment-verification-sample@v1
+  with:
+    accessflow-url: <span class="c-str">https://accessflow.example.com</span>
+    api-key: ${{ secrets.ACCESSFLOW_API_KEY }}
+    request-id: ${{ steps.gate.outputs.request-id }}
+    step-key: <span class="c-str">canary-2</span>
+    passed: ${{ steps.canary2.outcome == 'success' }}
+    observed-value: <span class="c-str">step 2 of 4</span>
+</pre>
+          </div>
+          <ul>
+            <li><strong>Run it after the outcome step.</strong> Watching starts when the pipeline
+              reports success, so a result sent before that is refused. Report success first, then
+              run your canary steps and send a result after each.</li>
+            <li><strong>Keep the wait off on that outcome step.</strong> With
+              <code>wait-for-verification: true</code> the outcome step only finishes once the
+              watch is over, and a result sent after that is refused too. To send results
+              <em>and</em> have the job wait for the verdict, report success without the wait,
+              send your results, then add the outcome step a second time at the end with
+              <code>outcome: SUCCEEDED</code> and <code>wait-for-verification: true</code> —
+              reporting the same outcome twice changes nothing.</li>
+            <li><strong>Re-running a step is safe.</strong> A result sent twice with the same
+              <code>step-key</code> is recorded once. Sending the same key with the opposite result
+              is refused, because the two reports contradict each other. Name a key after the
+              step, not the attempt: one release keeps at most 500 results from its pipeline.</li>
+            <li><strong>Failures count on their own.</strong> Failed results from the pipeline are
+              added up separately from AccessFlow's checks. When they reach <strong>Pipeline
+              failures to breach</strong> (step 4), the release is marked failed straight away and
+              its approvers and submitter are told. The sample step itself still succeeds and
+              reports the verdict in its <code>verification-status</code> output, so the job can go
+              on to roll back.</li>
+            <li><strong>Passing results never end the watch early.</strong> A release is only
+              marked as passed when the whole window has gone by.</li>
+            <li><strong>Nothing is rolled back for you.</strong> If the pipeline rolls back, report
+              <code>outcome: ROLLED_BACK</code>, as after any failed verification.</li>
+          </ul>
+          <p>
+            On the deployment's page each row of the samples table says where it came from —
+            <em>Scheduled check</em> for AccessFlow's own checks, <em>Pipeline</em> for a result
+            the pipeline sent, with its step key underneath. GitLab CI has the same step as the
+            <code>.accessflow_deployment_verification_sample</code> job, Azure Pipelines as the
+            <code>accessflow-deployment-verification-sample.yml</code> step template; both are
+            described in the <a href="/docs/iac/#iac-deployment-gate">CI gate reference</a>. An
+            environment that does not verify releases simply skips the step with a warning.
+          </p>
+          <h3 id="guide-deployment-migrations">Ship the migrations with the release</h3>
+          <p>
+            If a release needs a database change — a new column, a new index — let the pipeline
+            send each migration to AccessFlow as an ordinary query and hand the list to the
+            release. Every migration is reviewed on its own, the release waits until all of them
+            are approved, and AccessFlow runs them, in order, at the moment the release goes ahead.
+          </p>
+          <ol>
+            <li><strong>Give the environment its database.</strong> On the pipeline's
+              <strong>Environments</strong> tab, edit <code>production</code> and set
+              <strong>Database</strong> to the datasource it runs on. A release can only carry
+              migrations aimed at that datasource.</li>
+            <li><strong>Let the service account write there.</strong> Grant it permission to write
+              or change structure on that datasource, the same way you grant any user access.</li>
+            <li><strong>Submit each migration without running it.</strong> The
+              <code>run-query</code> step with <code>execute: "false"</code> waits until a reviewer
+              approves the query, then stops; it never runs it.</li>
+            <li><strong>Pass the ids to the gate.</strong> List them in the order they must run.</li>
+          </ol>
+          <div class="code-block">
+            <div class="code-block-head">
+              <span class="mono">.github/workflows/deploy.yml</span>
+              <button class="copy-btn" type="button" aria-label="Copy to clipboard">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1"/><path d="M3 11V3a1 1 0 0 1 1-1h8"/></svg>
+                <span data-copy-label>copy</span>
+              </button>
+            </div>
+<pre>- id: read
+  run: |
+    { echo <span class="c-str">"sql&lt;&lt;SQL_EOF"</span>; cat db/migrations/V42__add_retry_count.sql; echo; echo <span class="c-str">"SQL_EOF"</span>; } &gt;&gt;"$GITHUB_OUTPUT"
+- id: migration
+  uses: bablsoft/accessflow/.github/actions/run-query@v1
+  with:
+    endpoint: <span class="c-str">https://accessflow.example.com</span>
+    api-key: ${{ secrets.ACCESSFLOW_API_KEY }}
+    datasource-id: ${{ vars.PROD_DATASOURCE_ID }}
+    sql: ${{ steps.read.outputs.sql }}
+    execute: <span class="c-str">"false"</span>
+    timeout-seconds: <span class="c-str">"3600"</span>
+- id: gate
+  uses: bablsoft/accessflow/.github/actions/deployment-gate@v1
+  with:
+    <span class="c-com"># … the inputs from step 7 …</span>
+    query-request-ids: ${{ steps.migration.outputs.query-id }}
+    execute-linked-queries: <span class="c-str">"true"</span>
+</pre>
+          </div>
+          <ul>
+            <li><strong>Use one key for both.</strong> The release can only carry queries the
+              triggering key can see, so the simplest setup submits the migrations and triggers the
+              release with the same service account.</li>
+            <li><strong>Approving the release approves nothing else.</strong> Each migration keeps
+              its own review, under its datasource's review plan. The job keeps waiting, and logs
+              the ids it is waiting for, until every one is approved.</li>
+            <li><strong>A failed migration fails the release.</strong> AccessFlow stops at the first
+              migration that does not succeed, marks the release as failed and fails the job.
+              Migrations after it are not run; the ones before it stay applied, because nothing is
+              rolled back.</li>
+            <li><strong>Re-run failed jobs, not all jobs.</strong> Re-running every job submits new
+              queries under the same run, and AccessFlow refuses a release whose list of
+              migrations changed.</li>
+          </ul>
+          <p>
+            For a whole folder of migrations, copy
+            <a href="https://github.com/bablsoft/accessflow/blob/main/ci-templates/examples/github-migrations-workflow.yml">the
+            example migrations workflow</a>: it submits every <code>.sql</code> file under
+            <code>db/migrations/</code> in parallel and passes the ids to the gate in path
+            order, at most 50 per release. GitLab CI and Azure Pipelines take the same list — see
+            the <a href="/docs/iac/#iac-deployment-gate">CI gate reference</a>. On the release's
+            page, the <strong>Linked changes</strong> card shows each migration and how many are
+            ready.
+          </p>
+          <figure class="docs-figure">
+            <picture>
+              <source srcset="/images/docs/deployment-linked-changes-light.webp" media="(prefers-color-scheme: light)" />
+              <img src="/images/docs/deployment-linked-changes-dark.webp"
+                   alt="A deployment page with a Linked changes card reading 2 of 3 ready: two DDL migrations approved and an UPDATE still pending review, each with a link to its query, under a note that the release stays closed until the last one is approved or has run."
+                   loading="lazy" width="1440" height="900" />
+            </picture>
+            <figcaption>The <strong>Linked changes</strong> card — this release waits for its third migration.</figcaption>
+          </figure>
+          <h3>If the job fails instead</h3>
+          <ul>
+            <li><strong>The gate returns 404.</strong> The key cannot see that request — usually a
+              wrong pipeline id, or a key belonging to an account with no can-trigger grant.
+              AccessFlow answers 404 rather than 403 on purpose, so a key cannot probe for pipelines
+              it has no business knowing about.</li>
+            <li><strong>It waits and then times out.</strong> Nobody approved inside
+              <code>wait-timeout</code>, or a freeze window is holding the release. Check the
+              request at <code>/deployments</code> — a held release resumes on its own when the
+              window closes, with no re-approval.</li>
+            <li><strong>Approved, but still not releasing.</strong> Approval alone is not a green
+              light. The job branches on <em>releasable</em>, which also requires no active freeze
+              window and any scheduled time to have passed. If the environment requires a change
+              ticket, the waiting line includes <code>change_ticket=…</code>. A ticket key means the
+              release waits until AccessFlow hears that the ticket was approved — which only happens
+              through the ticketing system's callback, so set up
+              <a href="/docs/configuration/notifications/">bi-directional status sync</a> on the
+              channel. A rejected ticket blocks the release while it stays rejected, and with sync on it also rejects a deployment still awaiting review; then submit a new deployment.
+              <code>none linked yet</code> means no ticket was opened — check that a ServiceNow or
+              Jira channel carries the deployment trigger, or the release will never go out. The
+              deployment's page in AccessFlow shows the same thing: a <strong>Change ticket</strong>
+              card with the ticket's link, status and decision, and a banner that reads
+              <em>waiting for the change ticket</em>.</li>
+            <li><strong>The log says "rate limited (HTTP 429), retrying".</strong> Not a failure.
+              Every API key has a per-identity request cap (120 per minute by default; a service
+              account can be given its own), and the wrappers simply wait the number of seconds
+              the server asks for before trying again. A pipeline that hits this constantly is
+              polling too fast — lengthen the poll interval, or have an admin raise the account's
+              limit on its <strong>Limits</strong> tab.</li>
+            <li><strong>The outcome step fails with "Post-deployment verification FAILED".</strong> You
+              turned on <code>wait-for-verification</code> and one of the environment's
+              post-deployment checks failed too often; the message names the check. The release is
+              still running — AccessFlow does not roll back. If you roll back, report
+              <code>outcome: ROLLED_BACK</code>. If the step instead times out with the status still
+              <em>PENDING</em>, the checks never started, which means the success report was not
+              recorded.</li>
+            <li><strong>The sample step fails with "No verification window is open".</strong> The
+              result arrived when AccessFlow was not watching the release: either before the
+              outcome step reported success, or after the verdict was already in. Move the sample
+              step after the outcome step, and do not turn on <code>wait-for-verification</code> on
+              an outcome step that runs before it — that wait only ends once the watch is over.</li>
+          </ul>
+          <div class="docs-callout ok">
+            <strong>A real worked example.</strong> The AccessFlow public demo deploys itself
+            through its own gate. The workflow, the exact one-time setup it needed and the recovery
+            path when the instance is down are written up in
+            <a href="https://github.com/bablsoft/accessflow/blob/main/docs/09-deployment.md#the-public-demo-environment">docs/09-deployment.md
+            → The public demo environment</a>.
+          </div>
+          <p>
+            Once a few releases have gone out this way, <code>/deployment-versions</code> becomes
+            useful: it lists every environment you deploy to, the version each is running now, and
+            how far behind the newest release it has fallen — filterable by the tags you set in
+            step 4.
+          </p>
+          <h3 id="guide-deployment-simulation">Asking "would this release be held?" without a release</h3>
+          <p>
+            A deployment is blocked by the <em>gate</em>, not only by the decision — so knowing a
+            request would be approved does not tell you it would ship. The pipeline's
+            <em>Simulate</em> tab (or <code>POST /api/v1/admin/deployment-simulations</code>)
+            replays one hypothetical deployment through
+            the very evaluator and the very releasable function the CI job blocks on, and answers
+            stage by stage: the trigger grant, the freeze window, routing policies, the environment's
+            own policy, who could approve, the deferred-release moment and the gate's verdict. It
+            accepts an optional <code>at</code>, so "would a release this Friday evening be held?" is
+            answerable now rather than on Friday evening, and the tab puts the gate's releasable
+            verdict above the step-by-step trace. Nothing is created, nothing is notified,
+            nothing reaches the pipeline; it needs the same permission that manages pipelines and
+            every run is recorded in the audit log.
+          </p>
+          <p>
+            From here: <a href="/docs/configuration/review-workflows/#cfg-deployment-pipelines">deployment
+            pipelines</a> covers freeze windows, routing policies, break-glass and rollback reviews
+            in full.
+          </p>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="/#top" class="logo">
+            <span class="logo-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="2" y="3" width="20" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+                <rect x="2" y="15" width="20" height="6" rx="1" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+                <path d="M8 9v2M12 9v2M16 9v2" stroke="currentColor" stroke-width="1.6" />
+                <path d="M8 13v2M12 13v2M16 13v2" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </span>
+            accessflow
+          </a>
+          <p class="footer-tag">Open-source database &amp; API access governance. Self-hosted, AI-assisted, audit-ready.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="/features/">Features</a></li>
+            <li><a href="/features/database-access-governance/">Database governance</a></li>
+            <li><a href="/features/api-access-governance/">API governance</a></li>
+            <li><a href="/features/deployment-governance/">Deployment governance</a></li>
+            <li><a href="/connectors/">Connectors</a></li>
+            <li><a href="/use-cases/">Use cases</a></li>
+            <li><a href="/security/">Security</a></li>
+            <li><a href="/#how">How it works</a></li>
+            <li><a href="/roadmap/">Roadmap</a></li>
+            <li><a href="/changelog/">Changelog</a></li>
+            <li><a href="/ai-agents/">AI agents</a></li>
+            <li><a href="/#install">Quick start</a></li>
+            <li><a href="/#questions">Questions</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Compare</h3>
+          <ul>
+            <li><a href="/compare/">All comparisons</a></li>
+            <li><a href="/compare/accessflow-vs-bytebase/">vs Bytebase</a></li>
+            <li><a href="/compare/accessflow-vs-hoop-dev/">vs hoop.dev</a></li>
+            <li><a href="/compare/open-source-strongdm-alternative/">StrongDM alternative</a></li>
+            <li><a href="/compare/open-source-teleport-database-access-alternative/">Teleport alternative</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Docs</h3>
+          <ul>
+            <li><a href="/docs/">User documentation</a></li>
+            <li><a href="/docs/install/">Install &amp; first run</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/docs/configuration/auth/">Auth &amp; SSO</a></li>
+            <li><a href="/docs/workflows/">End-user workflows</a></li>
+            <li><a href="/docs/iac/">Infrastructure as Code</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/04-api-spec.md">REST API (GitHub)</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Community</h3>
+          <ul>
+            <li><a href="https://github.com/bablsoft/accessflow">GitHub</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/discussions">Discussions</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/issues">Issues</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/CLAUDE.md">Agent rulebook</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/LICENSE.md">Apache 2.0 license</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/security">Security policy</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/issues/new">Report an issue</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bar">
+        <span>© 2026 AccessFlow contributors · Apache 2.0</span>
+        <span class="footer-social">
+          <a href="https://x.com/AccessFlowIO" aria-label="AccessFlow on X" title="AccessFlow on X">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+          </a>
+        </span>
+        <span class="status"><span class="status-dot" aria-hidden="true"></span> v2.10 generally available</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

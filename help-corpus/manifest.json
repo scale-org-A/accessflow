@@ -1,0 +1,435 @@
+{
+  "schemaVersion": 1,
+  "corpusVersion": "d0ad3ee08213",
+  "generatedAt": "2026-12-29T20:00:31.353Z",
+  "sourceCommit": "c9c79daadebac38354a848f04ffb461259ee3f83",
+  "chunkCount": 692,
+  "sha256": "d0ad3ee08213e12ac69dd85fe3a3ed9cb5695f5a05397eabfd14e96975048d45",
+  "quickReferenceSha256": "5af2eb3411bbc2413c3c161c2b28cfc214da4b6c484cf82c4e40886a0fb892b1",
+  "sources": [
+    {
+      "path": "website/ai-agents/index.html",
+      "title": "Your agent doesn't need your database. It needs an answer",
+      "url": "https://accessflow.io/ai-agents/",
+      "section": "AI agents",
+      "chunks": 21,
+      "sha256": "35c278465b6cddb1d06d0d0c49e27c51f28ba0521ee4346f21e31f0a88d446db"
+    },
+    {
+      "path": "website/connectors/bigquery/index.html",
+      "title": "BigQuery access governance — every statement reviewed before it runs",
+      "url": "https://accessflow.io/connectors/bigquery/",
+      "section": "Connectors",
+      "chunks": 7,
+      "sha256": "d794d4fe870d593aa9d162cf7eeeb47a08c280ef655f1e4f6620e795193b394e"
+    },
+    {
+      "path": "website/connectors/cassandra/index.html",
+      "title": "Cassandra access governance — every CQL statement reviewed before it runs",
+      "url": "https://accessflow.io/connectors/cassandra/",
+      "section": "Connectors",
+      "chunks": 7,
+      "sha256": "eb349fd6006ee1ab29a7099a3e698879c0edaf15ad7ab78b9c4babbb94e4438d"
+    },
+    {
+      "path": "website/connectors/clickhouse/index.html",
+      "title": "ClickHouse access governance — every statement reviewed before it runs",
+      "url": "https://accessflow.io/connectors/clickhouse/",
+      "section": "Connectors",
+      "chunks": 7,
+      "sha256": "c1af94ca611f76e3c03143e9add0eafce57c1f2acf144056ee50df8c9bf8c144"
+    },
+    {
+      "path": "website/connectors/couchbase/index.html",
+      "title": "Couchbase access governance — every SQL++ statement reviewed before it runs",
+      "url": "https://accessflow.io/connectors/couchbase/",
+      "section": "Connectors",
+      "chunks": 7,
+      "sha256": "46d831881a4abc7d150898cd47369359fa1dfbea89581972b9acceb670af09a7"
+    },
+    {
+      "path": "website/connectors/databricks/index.html",
+      "title": "Databricks SQL access governance — every statement reviewed before it runs",
+      "url": "https://accessflow.io/connectors/databricks/",
+      "section": "Connectors",
+      "chunks": 7,
+      "sha256": "6bc610097f0522f05eb959f69c1f6835532922668e7f13b480f6e06e2a63e0a0"
+    },
+    {
+      "path": "website/connectors/dynamodb/index.html",
+      "title": "DynamoDB access governance — every PartiQL statement reviewed before it runs",
+      "url": "https://accessflow.io/connectors/dynamodb/",
+      "section": "Connectors",
+      "chunks": 7,
+      "sha256": "7c2c9625cc2cfbaa8ce0c6ad81a13a0b66bae1178264f087e4e9f487363f02ed"
+    },
+    {
+      "path": "website/connectors/elasticsearch/index.html",
+      "title": "Elasticsearch access governance — every query reviewed before it runs",
+      "url": "https://accessflow.io/connectors/elasticsearch/",
+      "section": "Connectors",
+      "chunks": 7,
+      "sha256": "5a4fef06e466decc7662ee86f6d38123bc4a59991bd35d29a0b5ea1be507443f"
+    },
+    {
+      "path": "website/connectors/index.html",
+      "title": "Database connectors — a growing catalog of SQL, NoSQL and data-warehouse engines",
+      "url": "https://accessflow.io/connectors/",
+      "section": "Connectors",
+      "chunks": 10,
+      "sha256": "e0173c5a920fa5e915922f4667a12d556aafe75a451fbc316ce813202dcfa511"
+    },
+    {
+      "path": "website/connectors/mariadb/index.html",
+      "title": "MariaDB access governance — every statement reviewed before it runs",
+      "url": "https://accessflow.io/connectors/mariadb/",
+      "section": "Connectors",
+      "chunks": 7,
+      "sha256": "b4f633ccbdc80a3f5961e1e57d2ecdceeb8d2079fb1e0fa7910276a97764869b"
+    },
+    {
+      "path": "website/connectors/mongodb/index.html",
+      "title": "MongoDB access governance — every command reviewed before it runs",
+      "url": "https://accessflow.io/connectors/mongodb/",
+      "section": "Connectors",
+      "chunks": 9,
+      "sha256": "1dd653513095a2dc03cce41e5842420e969f603c10eecdb9ca3f633cc3c467a0"
+    },
+    {
+      "path": "website/connectors/mssql/index.html",
+      "title": "Microsoft SQL Server access governance — every statement reviewed before it runs",
+      "url": "https://accessflow.io/connectors/mssql/",
+      "section": "Connectors",
+      "chunks": 8,
+      "sha256": "f74f2d57c05fbfbf9ecb8a41990ae3ccbee8dc8dcc02b9cb3fce09bcc4cdd538"
+    },
+    {
+      "path": "website/connectors/mysql/index.html",
+      "title": "MySQL access governance — every statement reviewed before it runs",
+      "url": "https://accessflow.io/connectors/mysql/",
+      "section": "Connectors",
+      "chunks": 7,
+      "sha256": "db752e7ca7b58a2b0f5944021770d1858d779c4dd200ce85d2fc3d397bb2eabb"
+    },
+    {
+      "path": "website/connectors/neo4j/index.html",
+      "title": "Neo4j access governance — every Cypher statement reviewed before it runs",
+      "url": "https://accessflow.io/connectors/neo4j/",
+      "section": "Connectors",
+      "chunks": 7,
+      "sha256": "12aa061ebd3d652b51317284cfecdc58028f66cd6731439517b8335ffcc62674"
+    },
+    {
+      "path": "website/connectors/opensearch/index.html",
+      "title": "OpenSearch access governance — every query reviewed before it runs",
+      "url": "https://accessflow.io/connectors/opensearch/",
+      "section": "Connectors",
+      "chunks": 8,
+      "sha256": "ace817ef17f43268ae85a8b2d31f46107ae368f0b472ed0248dca2f98e1118d4"
+    },
+    {
+      "path": "website/connectors/oracle/index.html",
+      "title": "Oracle Database access governance — every statement reviewed before it runs",
+      "url": "https://accessflow.io/connectors/oracle/",
+      "section": "Connectors",
+      "chunks": 7,
+      "sha256": "62dfc69913826d73eb671cd648a702c805c8c1b0ea0a74a0dea881aa9eecdedb"
+    },
+    {
+      "path": "website/connectors/postgresql/index.html",
+      "title": "PostgreSQL access governance — every statement reviewed before it runs",
+      "url": "https://accessflow.io/connectors/postgresql/",
+      "section": "Connectors",
+      "chunks": 7,
+      "sha256": "592bd968db6b4bbcaa31cd1fb6da55b296e5d5ef5474c1ad8a337e67516a3319"
+    },
+    {
+      "path": "website/connectors/redis/index.html",
+      "title": "Redis access governance — every command reviewed before it runs",
+      "url": "https://accessflow.io/connectors/redis/",
+      "section": "Connectors",
+      "chunks": 7,
+      "sha256": "d0399b770bf9c7585e0f132eb317f6e157fa7c8043ea1b1b202cf29c7891d687"
+    },
+    {
+      "path": "website/connectors/scylladb/index.html",
+      "title": "ScyllaDB access governance — every CQL statement reviewed before it runs",
+      "url": "https://accessflow.io/connectors/scylladb/",
+      "section": "Connectors",
+      "chunks": 8,
+      "sha256": "74c952f5085429493027bf05a99e3fcd842f25f082bb9943cb7c4456fd22a2a9"
+    },
+    {
+      "path": "website/connectors/snowflake/index.html",
+      "title": "Snowflake access governance — every statement reviewed before it runs",
+      "url": "https://accessflow.io/connectors/snowflake/",
+      "section": "Connectors",
+      "chunks": 7,
+      "sha256": "7e1331cc7e86e0df7b9d8f72d9bed41e0c2bfd4449690d9ced9b30e695e04473"
+    },
+    {
+      "path": "website/docs/configuration/ai/index.html",
+      "title": "AI configuration",
+      "url": "https://accessflow.io/docs/configuration/ai/",
+      "section": "Reference",
+      "chunks": 15,
+      "sha256": "e8ea9296e929624dc15976fcad62ff6011b755b0f4b496932741c6263c4fb7f4"
+    },
+    {
+      "path": "website/docs/configuration/audit-compliance/index.html",
+      "title": "Audit & compliance",
+      "url": "https://accessflow.io/docs/configuration/audit-compliance/",
+      "section": "Reference",
+      "chunks": 9,
+      "sha256": "0d04a96ae73bf1409f06d413ec8e4a9927defffe4fbf37127a7070ec419b9454"
+    },
+    {
+      "path": "website/docs/configuration/auth/index.html",
+      "title": "Authentication & SSO",
+      "url": "https://accessflow.io/docs/configuration/auth/",
+      "section": "Reference",
+      "chunks": 6,
+      "sha256": "7f91c9aa43015a75e3dcd26f7ab16549a0920152d15ea2f17388ee6038d2c0e3"
+    },
+    {
+      "path": "website/docs/configuration/connectors/index.html",
+      "title": "Connectors",
+      "url": "https://accessflow.io/docs/configuration/connectors/",
+      "section": "Reference",
+      "chunks": 17,
+      "sha256": "417b52b217be21bb50588d0b75830c14ad1fae644fdc0d430a2afe7f985a8a94"
+    },
+    {
+      "path": "website/docs/configuration/datasources/index.html",
+      "title": "Datasources",
+      "url": "https://accessflow.io/docs/configuration/datasources/",
+      "section": "Reference",
+      "chunks": 22,
+      "sha256": "b632bec4127edeef4207b1c9fa1ff7900e9a878b8a4d58faafb99cfd7a09c234"
+    },
+    {
+      "path": "website/docs/configuration/notifications/index.html",
+      "title": "Notifications",
+      "url": "https://accessflow.io/docs/configuration/notifications/",
+      "section": "Reference",
+      "chunks": 6,
+      "sha256": "cb3fe6ff3f33cefd6763241c5bb3a3c26c2c750c983fbf7a238c8f4b53c0107d"
+    },
+    {
+      "path": "website/docs/configuration/review-workflows/index.html",
+      "title": "Review workflows",
+      "url": "https://accessflow.io/docs/configuration/review-workflows/",
+      "section": "Reference",
+      "chunks": 34,
+      "sha256": "64045abef1864bc630d534072b3fe1edd0473fa8257172378338bd0f591f6f2c"
+    },
+    {
+      "path": "website/docs/configuration/users-roles/index.html",
+      "title": "Users, roles & organizations",
+      "url": "https://accessflow.io/docs/configuration/users-roles/",
+      "section": "Reference",
+      "chunks": 19,
+      "sha256": "9ce261267700bd7756ca1fd3358fa7535f14a7752b89707e4a848c2d71131bd5"
+    },
+    {
+      "path": "website/docs/guides/ai-analysis/index.html",
+      "title": "Turn on AI risk analysis",
+      "url": "https://accessflow.io/docs/guides/ai-analysis/",
+      "section": "Guides",
+      "chunks": 8,
+      "sha256": "87f59f7afe3de47b3efa801fdb6af7f303fd43fc6ab58630c22ab1a595578000"
+    },
+    {
+      "path": "website/docs/guides/api-governance/index.html",
+      "title": "Govern an outbound API call",
+      "url": "https://accessflow.io/docs/guides/api-governance/",
+      "section": "Guides",
+      "chunks": 12,
+      "sha256": "61a24be8267902b6a2f87008e9c90eabcf7816f54e79b8a29f45b824819f1b5a"
+    },
+    {
+      "path": "website/docs/guides/datasource/index.html",
+      "title": "Add your first datasource",
+      "url": "https://accessflow.io/docs/guides/datasource/",
+      "section": "Guides",
+      "chunks": 9,
+      "sha256": "b4759ff303868e3cee79b97c76933e109aa11439446cf9c6e2dd072e7133c930"
+    },
+    {
+      "path": "website/docs/guides/deployment-approval/index.html",
+      "title": "Gate a deployment pipeline",
+      "url": "https://accessflow.io/docs/guides/deployment-approval/",
+      "section": "Guides",
+      "chunks": 19,
+      "sha256": "9f1f8c1021472ef011133492387b60cc4765cc93c6aaa0f6dc1193604b590d42"
+    },
+    {
+      "path": "website/docs/guides/first-query/index.html",
+      "title": "Run your first governed query",
+      "url": "https://accessflow.io/docs/guides/first-query/",
+      "section": "Guides",
+      "chunks": 9,
+      "sha256": "0ab3be25b9953c919f6f695252bfd873a5d900be0db7ea416f489c5eb9b54917"
+    },
+    {
+      "path": "website/docs/guides/help-assistant/index.html",
+      "title": "Ask the in-app help assistant",
+      "url": "https://accessflow.io/docs/guides/help-assistant/",
+      "section": "Guides",
+      "chunks": 14,
+      "sha256": "6b0e02b1f71f5a8f81aac354ecbec538b84eb8af0309d8bf6c42aab57b1590b1"
+    },
+    {
+      "path": "website/docs/guides/index.html",
+      "title": "Guides",
+      "url": "https://accessflow.io/docs/guides/",
+      "section": "Guides",
+      "chunks": 3,
+      "sha256": "7574ac704573e434bbdc8faefed74d4dea78a688d1ae5f28bf716db465c5267b"
+    },
+    {
+      "path": "website/docs/guides/notifications/index.html",
+      "title": "Set up email and chat notifications",
+      "url": "https://accessflow.io/docs/guides/notifications/",
+      "section": "Guides",
+      "chunks": 7,
+      "sha256": "f8f7a912d58e50a39b05c322d211711fc89d4a7f9c620739ff10398bbfed7f7d"
+    },
+    {
+      "path": "website/docs/guides/sso/index.html",
+      "title": "Connect single sign-on",
+      "url": "https://accessflow.io/docs/guides/sso/",
+      "section": "Guides",
+      "chunks": 6,
+      "sha256": "0813c5a7d9d628e4cb99b12de38d3307a2de0cddaf741ba9dcf986f717b74a64"
+    },
+    {
+      "path": "website/docs/guides/team/index.html",
+      "title": "Invite your team and assign roles",
+      "url": "https://accessflow.io/docs/guides/team/",
+      "section": "Guides",
+      "chunks": 9,
+      "sha256": "f529067aabc6bbea2c353b83eef21c147d760ef8f5ca4692cd16fdbf9efb3f6e"
+    },
+    {
+      "path": "website/docs/guides/terraform/index.html",
+      "title": "Manage AccessFlow with Terraform",
+      "url": "https://accessflow.io/docs/guides/terraform/",
+      "section": "Guides",
+      "chunks": 8,
+      "sha256": "bcf1fbea136ddf700ab8d6c762737a1dcd9bd42546f838d27a53dc18e96498a5"
+    },
+    {
+      "path": "website/docs/iac/index.html",
+      "title": "Infrastructure as Code",
+      "url": "https://accessflow.io/docs/iac/",
+      "section": "Reference",
+      "chunks": 11,
+      "sha256": "c6ca39b5ec537ca5588162051aef48cc4089a99e0d38c7c72f47dc0043e511e9"
+    },
+    {
+      "path": "website/docs/index.html",
+      "title": "Run and configure AccessFlow",
+      "url": "https://accessflow.io/docs/",
+      "section": "Documentation",
+      "chunks": 15,
+      "sha256": "8afae8c0f1fbd661a6f5f003b98f7f0e3562ae50e44173d2a8185a08934369f5"
+    },
+    {
+      "path": "website/docs/install/index.html",
+      "title": "Install AccessFlow",
+      "url": "https://accessflow.io/docs/install/",
+      "section": "Documentation",
+      "chunks": 13,
+      "sha256": "d918237e90feecc773aebdf8fdcc312df83614cccadc6daa836013070d50afef"
+    },
+    {
+      "path": "website/docs/integrations/index.html",
+      "title": "Integrations & boundaries",
+      "url": "https://accessflow.io/docs/integrations/",
+      "section": "Reference",
+      "chunks": 12,
+      "sha256": "ebe410d70f133bdf454d33a61c1eaaa9d303060b95093451904e3ddaabbe55c4"
+    },
+    {
+      "path": "website/docs/workflows/index.html",
+      "title": "End-user workflows",
+      "url": "https://accessflow.io/docs/workflows/",
+      "section": "Reference",
+      "chunks": 15,
+      "sha256": "9c28dca7b66083b6a2a1149a21a66587e702b514b63e407916d034add52d3aa6"
+    },
+    {
+      "path": "website/features/api-access-governance/index.html",
+      "title": "API access governance for REST, SOAP, GraphQL and gRPC",
+      "url": "https://accessflow.io/features/api-access-governance/",
+      "section": "Features",
+      "chunks": 7,
+      "sha256": "2f9be3db5404931972365f1ea011dc7d459536e8476eb59ff7ca18dd4b9b6964"
+    },
+    {
+      "path": "website/features/database-access-governance/index.html",
+      "title": "Database access governance — every query reviewed before it runs",
+      "url": "https://accessflow.io/features/database-access-governance/",
+      "section": "Features",
+      "chunks": 18,
+      "sha256": "6125f33071e7e0c56ae4d1e909bce2715593d1ea61531ace2f995335dc0bd486"
+    },
+    {
+      "path": "website/features/deployment-governance/index.html",
+      "title": "Deployment approval governance — gate every CI/CD release",
+      "url": "https://accessflow.io/features/deployment-governance/",
+      "section": "Features",
+      "chunks": 12,
+      "sha256": "d1ccb50b4413bc2b2a9e6166ac9a77bb8b420f9128313513f0e1570d8f9f31df"
+    },
+    {
+      "path": "website/features/index.html",
+      "title": "Database access control, feature by feature — the middle ground between blanket access and a DBA ticket queue",
+      "url": "https://accessflow.io/features/",
+      "section": "Features",
+      "chunks": 17,
+      "sha256": "ee16bae4162f5198487c44a7b5556e99a27012e56520c3b24e2f6b27791a1748"
+    },
+    {
+      "path": "website/index.html",
+      "title": "Governed database, API & deployment access, built for engineers",
+      "url": "https://accessflow.io/",
+      "section": "Overview",
+      "chunks": 19,
+      "sha256": "91a0c09225983a63ba3813f0b07ef5792561d0dc80c3b566197a93ecb06de830"
+    },
+    {
+      "path": "website/security/index.html",
+      "title": "Where credentials live, and what the proxy can actually see",
+      "url": "https://accessflow.io/security/",
+      "section": "Security",
+      "chunks": 11,
+      "sha256": "d1fa079cde709e445c7625b337d8d677825074f89d456c97ca7bba4ae4f11208"
+    },
+    {
+      "path": "website/use-cases/index.html",
+      "title": "Seven access problems, one governed checkpoint",
+      "url": "https://accessflow.io/use-cases/",
+      "section": "Use cases",
+      "chunks": 8,
+      "sha256": "6ab688a294ec67a0f17ae66abccea695f89c5a630bbce323b87e476ae01bd833"
+    },
+    {
+      "path": "docs/09-deployment.md",
+      "title": "Deploying and configuring AccessFlow",
+      "url": "https://github.com/bablsoft/accessflow/blob/main/docs/09-deployment.md",
+      "section": "Deployment",
+      "chunks": 130,
+      "sha256": "ad0df3272a14c593c769ee74c04c01ebc61a9d046746de648c01c1b0cb0a80ea"
+    },
+    {
+      "path": "frontend/src/components/common/Sidebar.tsx",
+      "title": "Finding your way around the AccessFlow interface",
+      "url": "https://accessflow.io/docs/",
+      "section": "Navigation",
+      "chunks": 10,
+      "sha256": "825f2785e426e5747c8a87cae1e58b49fdbed62cf8104617c21fa3b7fa22eec5"
+    }
+  ]
+}

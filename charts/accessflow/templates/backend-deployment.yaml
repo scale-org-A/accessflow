@@ -1,0 +1,279 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "accessflow.backend.fullname" . }}
+  labels:
+    {{- include "accessflow.backend.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.backend.enabled }}
+  replicas: {{ .Values.replicaCount.backend }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "accessflow.backend.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "accessflow.backend.selectorLabels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/backend-configmap.yaml") . | sha256sum }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+        {{- with .Values.observability.metrics.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "accessflow.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      {{- if .Values.postgresql.enabled }}
+      # initContainer provisions the dedicated `accessflow_audit` Postgres role
+      # (issue #67) before the backend's Flyway boot runs V38, which transfers
+      # ownership of audit_log to that role. We run this as a backend initContainer
+      # rather than a bitnami `primary.initdb.scripts` entry because the bitnami
+      # init flow runs scripts under a md5-auth pg_hba.conf with quirky
+      # POSTGRES_DB vs POSTGRES_DATABASE env-var naming — the previous attempt
+      # crash-looped both ways (#228). Connecting as the postgres admin via the
+      # service from a separate pod side-steps both issues. The SQL is idempotent
+      # so re-runs (rolling updates, pod restarts) are harmless.
+      initContainers:
+        - name: audit-role-provisioner
+          # upstream postgres:18-alpine — ships psql + pg_isready, ~80 MB. The
+          # bitnami chart's own image tag ships as `latest` which we don't want
+          # to depend on for reproducibility.
+          image: docker.io/library/postgres:18-alpine
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 70
+          env:
+            - name: PGHOST
+              value: {{ printf "%s-postgresql" .Release.Name | quote }}
+            - name: PGPORT
+              value: "5432"
+            - name: PGUSER
+              value: postgres
+            - name: PGDATABASE
+              value: {{ .Values.postgresql.auth.database | quote }}
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "accessflow.db.passwordSecret" . }}
+                  key: postgres-password
+            - name: AUDIT_DB_USER
+              value: {{ include "accessflow.auditDb.username" . | quote }}
+            - name: AUDIT_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "accessflow.auditDb.passwordSecret" . }}
+                  key: {{ include "accessflow.auditDb.passwordSecretKey" . }}
+            - name: APP_DB_USER
+              value: {{ .Values.postgresql.auth.username | quote }}
+          command:
+            - /bin/bash
+            - -euo
+            - pipefail
+            - -c
+            - |
+              # Wait until postgres accepts TCP connections + auth. Hikari on the
+              # backend container will retry too, but failing here is more visible.
+              for attempt in $(seq 1 60); do
+                if pg_isready -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" >/dev/null 2>&1; then
+                  break
+                fi
+                echo "waiting for postgres (attempt $attempt/60)..."
+                sleep 2
+              done
+              psql -v ON_ERROR_STOP=1 -w <<-EOSQL
+                DO \$do\$
+                BEGIN
+                    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${AUDIT_DB_USER}') THEN
+                        EXECUTE format('CREATE ROLE %I LOGIN PASSWORD %L', '${AUDIT_DB_USER}', '${AUDIT_DB_PASSWORD}');
+                    ELSE
+                        EXECUTE format('ALTER ROLE %I WITH LOGIN PASSWORD %L', '${AUDIT_DB_USER}', '${AUDIT_DB_PASSWORD}');
+                    END IF;
+                END \$do\$;
+                GRANT CONNECT ON DATABASE "${PGDATABASE}" TO "${AUDIT_DB_USER}";
+                GRANT USAGE ON SCHEMA public TO "${AUDIT_DB_USER}";
+                -- The owner of a schema may DROP any table in it, whoever owns the table,
+                -- and the app role normally owns public (via pg_database_owner). Take the
+                -- schema over and leave the app role the CREATE it needs for Flyway, so it
+                -- cannot drop audit_log wholesale.
+                ALTER SCHEMA public OWNER TO CURRENT_USER;
+                GRANT USAGE, CREATE ON SCHEMA public TO "${APP_DB_USER}";
+                -- A role that may create a schema can put a relation named audit_log where
+                -- a bare name finds it first. The app role needs no schema of its own, so it
+                -- gets neither the database's ownership, which carries that right, nor the
+                -- right itself.
+                ALTER DATABASE "${PGDATABASE}" OWNER TO CURRENT_USER;
+                REVOKE CREATE ON DATABASE "${PGDATABASE}" FROM "${APP_DB_USER}";
+                -- The app role can only run V38's ALTER TABLE OWNER while it is a member of
+                -- the audit role, and while that role holds CREATE on the schema. A member
+                -- also holds every privilege of the owner (and can SET ROLE to it), so both
+                -- are granted only until V38 has handed audit_log over and revoked on every
+                -- start after that — which also repairs deployments provisioned before #1420.
+                -- V217 (running as the app role right after V38 on a fresh install) cannot
+                -- revoke its own membership, so it calls the release function created here,
+                -- which can do nothing else. The function has its own schema because Flyway
+                -- refuses to initialise a non-empty public schema.
+                -- (No backticks in this heredoc: the shell would run them.)
+                CREATE SCHEMA IF NOT EXISTS accessflow_provisioning;
+                GRANT USAGE ON SCHEMA accessflow_provisioning TO "${APP_DB_USER}";
+                DO \$do\$
+                DECLARE
+                    v38_applied BOOLEAN := FALSE;
+                    transferred BOOLEAN;
+                BEGIN
+                    IF to_regclass('public.flyway_schema_history') IS NOT NULL THEN
+                        EXECUTE 'SELECT EXISTS (SELECT 1 FROM public.flyway_schema_history WHERE version = ''38'' AND success)'
+                            INTO v38_applied;
+                    END IF;
+                    SELECT EXISTS (SELECT 1
+                                   FROM pg_class c
+                                   JOIN pg_namespace n ON n.oid = c.relnamespace
+                                   WHERE n.nspname = 'public'
+                                     AND c.relname = 'audit_log'
+                                     AND pg_get_userbyid(c.relowner) = '${AUDIT_DB_USER}')
+                    INTO transferred;
+                    IF v38_applied OR transferred THEN
+                        EXECUTE format('REVOKE %I FROM %I', '${AUDIT_DB_USER}', '${APP_DB_USER}');
+                        EXECUTE format('REVOKE CREATE ON SCHEMA public FROM %I', '${AUDIT_DB_USER}');
+                    ELSE
+                        EXECUTE format('GRANT %I TO %I', '${AUDIT_DB_USER}', '${APP_DB_USER}');
+                        EXECUTE format('GRANT CREATE ON SCHEMA public TO %I', '${AUDIT_DB_USER}');
+                    END IF;
+                    EXECUTE format(
+                        'CREATE OR REPLACE FUNCTION accessflow_provisioning.release_audit_membership() RETURNS void '
+                        'LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog '
+                        'AS \$fn\$ BEGIN REVOKE %1\$I FROM %2\$I; REVOKE CREATE ON SCHEMA public FROM %1\$I; END \$fn\$',
+                        '${AUDIT_DB_USER}', '${APP_DB_USER}');
+                END \$do\$;
+                REVOKE ALL ON FUNCTION accessflow_provisioning.release_audit_membership() FROM PUBLIC;
+                GRANT EXECUTE ON FUNCTION accessflow_provisioning.release_audit_membership() TO "${APP_DB_USER}";
+                -- AF-336: the pgvector `vector` extension required by V69 (vector_store table for
+                -- the RAG knowledge base). CREATE EXTENSION needs a superuser, so it runs here (as
+                -- the postgres admin) rather than from Flyway under the non-superuser app role. The
+                -- bundled bitnami/postgresql image ships pgvector; external Postgres must install it.
+                CREATE EXTENSION IF NOT EXISTS vector;
+              EOSQL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+      {{- end }}
+      containers:
+        - name: backend
+          image: "{{ .Values.image.backend.repository }}:{{ include "accessflow.image.tag" (dict "tier" .Values.image.backend "ctx" $) }}"
+          imagePullPolicy: {{ .Values.image.backend.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.backend.service.port }}
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: {{ include "accessflow.backend.fullname" . }}-env
+            {{- with .Values.backend.extraEnvFrom }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "accessflow.db.passwordSecret" . }}
+                  key: {{ include "accessflow.db.passwordSecretKey" . }}
+            # Dedicated audit-writer DB role (issue #67). Used by the audit module's
+            # auditDataSource bean to INSERT into audit_log; the general DB_USER has
+            # UPDATE/DELETE/TRUNCATE on audit_log revoked by V38.
+            - name: AUDIT_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "accessflow.auditDb.passwordSecret" . }}
+                  key: {{ include "accessflow.auditDb.passwordSecretKey" . }}
+            {{- if and (not .Values.redis.enabled) .Values.externalRedis.existingSecret }}
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.externalRedis.existingSecret }}
+                  key: {{ default "REDIS_URL" .Values.externalRedis.existingSecretUrlKey }}
+            {{- end }}
+            - name: ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "accessflow.encryptionKey.secretName" . }}
+                  key: {{ include "accessflow.encryptionKey.secretKey" . }}
+            - name: JWT_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "accessflow.jwtPrivateKey.secretName" . }}
+                  key: {{ include "accessflow.jwtPrivateKey.secretKey" . }}
+            {{- if .Values.config.auditHmac.existingSecret }}
+            - name: AUDIT_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.config.auditHmac.existingSecret }}
+                  key: {{ default "value" .Values.config.auditHmac.key }}
+            {{- end }}
+            {{- include "accessflow.bootstrap.envSecrets" . | nindent 12 }}
+          volumeMounts:
+            - name: driver-cache
+              mountPath: {{ .Values.driverCache.persistence.mountPath }}
+          startupProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            failureThreshold: {{ .Values.backend.startupProbe.failureThreshold }}
+            periodSeconds: {{ .Values.backend.startupProbe.periodSeconds }}
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            initialDelaySeconds: {{ .Values.backend.livenessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.backend.livenessProbe.periodSeconds }}
+            failureThreshold: {{ .Values.backend.livenessProbe.failureThreshold }}
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            initialDelaySeconds: {{ .Values.backend.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.backend.readinessProbe.periodSeconds }}
+            failureThreshold: {{ .Values.backend.readinessProbe.failureThreshold }}
+          resources:
+            {{- toYaml .Values.resources.backend | nindent 12 }}
+      volumes:
+        - name: driver-cache
+          {{- if .Values.driverCache.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "accessflow.backend.fullname" . }}-driver-cache
+          {{- else if .Values.driverCache.emptyDir.sizeLimit }}
+          # Ephemeral cache — on-demand drivers/engine plugins re-download on restart.
+          emptyDir:
+            sizeLimit: {{ .Values.driverCache.emptyDir.sizeLimit }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+      {{- with (default .Values.nodeSelector .Values.backend.nodeSelector) }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (default .Values.tolerations .Values.backend.tolerations) }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (default .Values.affinity .Values.backend.affinity) }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

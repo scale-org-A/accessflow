@@ -1,0 +1,60 @@
+services:
+  postgres:
+    # pgvector-enabled image — the `vector` extension (deploy/postgres-init/02-pgvector.sql) is
+    # required by the RAG knowledge base.
+    image: pgvector/pgvector:pg18
+    container_name: accessflow-dev-postgres
+    environment:
+      POSTGRES_DB: accessflow
+      POSTGRES_USER: accessflow
+      POSTGRES_PASSWORD: accessflow
+    ports:
+      - "5432:5432"
+    volumes:
+      # PG18+ keeps the cluster in a major-version subdirectory
+      # ($PGDATA=/var/lib/postgresql/18/docker), so the mount goes one level up — see
+      # docker-library/postgres#1259. Mounting /var/lib/postgresql/data instead leaves the
+      # volume unused and makes the image refuse to start.
+      - accessflow_dev_postgres_data:/var/lib/postgresql
+      # Provisions the accessflow_audit role that V38__audit_log_role_separation.sql
+      # transfers audit_log ownership to. Runs once on first init of the data volume.
+      - ../deploy/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U accessflow -d accessflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - accessflow-dev
+
+  redis:
+    image: redis:8-alpine
+    container_name: accessflow-dev-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - accessflow_dev_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - accessflow-dev
+
+  mailcrab:
+    image: marlonb/mailcrab:latest
+    container_name: accessflow-mailcrab
+    ports:
+      - "1025:1025"  # SMTP
+      - "1080:1080"  # Web UI http://localhost:8025
+    networks:
+      - accessflow-dev
+
+volumes:
+  accessflow_dev_postgres_data:
+  accessflow_dev_redis_data:
+
+networks:
+  accessflow-dev:
+    driver: bridge

@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Changelog — every release since v1.0 — AccessFlow</title>
+  <meta name="description" content="Every AccessFlow release since v1.0, newest first, with a stable link per version — what each milestone added across database, API and deployment governance." />
+
+  <link rel="canonical" href="https://accessflow.io/changelog/" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="bablsoft" />
+  <meta name="theme-color" content="#080A11" />
+  <meta name="color-scheme" content="dark light" />
+
+<script>
+    // Prevent FOUC: apply persisted theme before first paint.
+    (function () {
+      try {
+        var t = localStorage.getItem('accessflow.theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) { /* private mode — ignore */ }
+    })();
+  </script>
+
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="AccessFlow" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="Changelog — every release since v1.0 — AccessFlow" />
+  <meta property="og:description" content="What each AccessFlow release added, newest first — one stable link per version, from v1.0 onward. The page a self-hosted install's update hint opens." />
+  <meta property="og:url" content="https://accessflow.io/changelog/" />
+  <meta property="og:image" content="https://accessflow.io/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AccessFlow — governed database, API &amp; deployment access, built for engineers." />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Changelog — every release since v1.0 — AccessFlow" />
+  <meta name="twitter:description" content="What each AccessFlow release added, newest first — one stable link per version, from v1.0 onward. The page a self-hosted install's update hint opens." />
+  <meta name="twitter:image" content="https://accessflow.io/og-image.png" />
+
+  <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/app.js" defer></script>
+  <script src="/vendor/motion-15.0.2.min.js" defer></script>
+  <script src="/motion.js" defer></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://accessflow.io/changelog/#page",
+        "breadcrumb": { "@id": "https://accessflow.io/changelog/#breadcrumb" },
+        "name": "Changelog — every release since v1.0 — AccessFlow",
+        "headline": "AccessFlow changelog — every release, newest first",
+        "description": "What each AccessFlow release added, newest first — one stable link per version, from v1.0 onward. The page a self-hosted install's update hint opens.",
+        "inLanguage": "en",
+        "datePublished": "2026-09-03",
+        "dateModified": "2026-12-22",
+        "url": "https://accessflow.io/changelog/",
+        "image": "https://accessflow.io/og-image.png",
+        "isPartOf": { "@id": "https://accessflow.io/#website" },
+        "about": { "@id": "https://accessflow.io/#software" },
+        "author": { "@id": "https://accessflow.io/#org" },
+        "publisher": { "@id": "https://accessflow.io/#org" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://accessflow.io/changelog/#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "AccessFlow", "item": "https://accessflow.io/" },
+          { "@type": "ListItem", "position": 2, "name": "Changelog", "item": "https://accessflow.io/changelog/" }
+        ]
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://accessflow.io/#org",
+        "name": "bablsoft",
+        "alternateName": "bablsoft (maker of AccessFlow)",
+        "url": "https://accessflow.io/",
+        "logo": "https://accessflow.io/logo.png",
+        "description": "bablsoft builds AccessFlow, an open-source access proxy that puts AI review, human approval workflows and a tamper-evident audit log in front of databases, cloud data warehouses and outbound APIs.",
+        "sameAs": [
+          "https://github.com/bablsoft",
+          "https://github.com/bablsoft/accessflow",
+          "https://x.com/AccessFlowIO"
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://accessflow.io/#software",
+        "name": "AccessFlow",
+        "alternateName": ["AccessFlow by bablsoft", "bablsoft AccessFlow"],
+        "sameAs": ["https://github.com/bablsoft/accessflow"],
+        "url": "https://accessflow.io/",
+        "applicationCategory": "DeveloperApplication",
+        "publisher": { "@id": "https://accessflow.io/#org" }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://accessflow.io/#website",
+        "url": "https://accessflow.io/",
+        "name": "AccessFlow",
+        "publisher": { "@id": "https://accessflow.io/#org" },
+        "inLanguage": "en"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+<header class="nav">
+    <div class="wrap nav-inner">
+      <a href="/#top" class="logo">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="3" width="20" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+            <rect x="2" y="15" width="20" height="6" rx="1" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 9v2M12 9v2M16 9v2" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 13v2M12 13v2M16 13v2" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </span>
+        accessflow
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/features/">Features</a>
+        <a href="/connectors/">Connectors</a>
+        <a href="/use-cases/">Use cases</a>
+        <a href="/security/">Security</a>
+        <a href="/roadmap/">Roadmap</a>
+        <a href="/docs/">Docs</a>
+      </nav>
+      <details class="nav-mobile">
+        <summary aria-label="Open navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </summary>
+        <nav class="nav-mobile-panel" aria-label="Mobile primary">
+          <a href="/features/">Features</a>
+          <a href="/connectors/">Connectors</a>
+          <a href="/use-cases/">Use cases</a>
+          <a href="/security/">Security</a>
+          <a href="/roadmap/">Roadmap</a>
+          <a href="/docs/">Docs</a>
+          <div class="nav-mobile-divider" aria-hidden="true"></div>
+          <a href="/#install">Quick start</a>
+          <button class="theme-toggle nav-mobile-theme" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false">
+            <svg class="theme-toggle-icon theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <svg class="theme-toggle-icon theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span class="nav-mobile-theme-label">Switch theme</span>
+          </button>
+        </nav>
+      </details>
+      <div class="nav-right">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false" title="Toggle theme">
+          <svg class="theme-toggle-icon theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="theme-toggle-icon theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <a class="gh-stars" href="https://github.com/bablsoft/accessflow" aria-label="View on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true">
+            <path d="M12 2C6.5 2 2 6.6 2 12.3c0 4.5 2.9 8.4 7 9.7.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.7-1.4-2.3-.3-4.6-1.2-4.6-5.1 0-1.1.4-2 1-2.8-.1-.3-.5-1.3.1-2.7 0 0 .8-.3 2.8 1.1.8-.2 1.7-.3 2.5-.3.9 0 1.7.1 2.5.3 1.9-1.4 2.8-1.1 2.8-1.1.5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.8 0 3.9-2.3 4.8-4.6 5 .4.3.7 1 .7 1.9v2.8c0 .3.2.6.7.5 4.1-1.4 7-5.2 7-9.7C22 6.6 17.5 2 12 2z"/>
+          </svg>
+          bablsoft/accessflow
+        </a>
+        <a href="/#install" class="btn btn-ghost">Quick start</a>
+        <a href="/#install" class="btn btn-primary">
+          Get AccessFlow
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="docs-main">
+    <div class="wrap docs-layout">
+
+      <aside class="docs-sidebar" aria-label="Page table of contents">
+        <details class="docs-sidebar-mobile" open>
+          <summary>On this page</summary>
+          <nav class="docs-toc">
+            <p class="docs-toc-label">Releases</p>
+            <a href="#v2-10-0">v2.10.0</a>
+            <a href="#v2-9-0">v2.9.0</a>
+            <a href="#v2-8-0">v2.8.0</a>
+            <a href="#v2-7-0">v2.7.0</a>
+            <a href="#v2-6-0">v2.6.0</a>
+            <a href="#v2-5-0">v2.5.0</a>
+            <a href="#v2-4-0">v2.4.0</a>
+            <a href="#v2-3-0">v2.3.0</a>
+            <a href="#v2-2-0">v2.2.0</a>
+            <a href="#v2-1-0">v2.1.0</a>
+            <a href="#v2-0-0">v2.0.0</a>
+            <a href="#v1-4-0">v1.4.0</a>
+            <a href="#v1-3-0">v1.3.0</a>
+            <a href="#v1-2-0">v1.2.0</a>
+            <a href="#v1-1-0">v1.1.0</a>
+            <a href="#v1-0-0">v1.0.0</a>
+            <p class="docs-toc-label">Related</p>
+            <a href="/roadmap/">Roadmap</a>
+            <a href="/docs/install/">Install &amp; upgrade</a>
+            <a href="https://github.com/bablsoft/accessflow/releases">Releases on GitHub</a>
+          </nav>
+        </details>
+      </aside>
+
+      <article class="docs-content">
+
+        <header class="docs-hero docs-hero-product">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="/">AccessFlow</a></li>
+              <li><span aria-current="page">Changelog</span></li>
+            </ol>
+          </nav>
+          <span class="eyebrow">Changelog</span>
+          <h1>AccessFlow changelog — every release, newest first</h1>
+          <p>
+            One entry per stable release, each with a permanent link you can share or bookmark.
+            A self-hosted AccessFlow checks the small
+            <a class="prose-link" href="/version.json">version.json</a> file next to this page at most
+            once a day and, when a newer stable release exists, turns the version under the sidebar logo
+            into a link that lands on the matching entry below. Pre-release builds are listed on
+            <a class="prose-link" href="https://github.com/bablsoft/accessflow/releases">GitHub releases</a>
+            but never trigger that hint. Upgrade steps are in
+            <a class="prose-link" href="/docs/install/">Install &amp; first run</a>.
+          </p>
+          <div class="hero-cta">
+            <a href="/#install" class="btn btn-primary">
+              Get AccessFlow
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a href="/roadmap/" class="btn btn-ghost">What's planned next</a>
+          </div>
+        </header>
+
+        <section class="docs-section scroll-pad" id="v2-10-0">
+          <h2>v2.10.0 — Network zones and deployments that carry their changes: client-network datasource boundaries, linked query requests, connector mTLS and secret-store auth</h2>
+          <p class="changelog-meta">
+            Released <time datetime="2026-12-22">22 December 2026</time> ·
+            <a href="https://github.com/bablsoft/accessflow/releases/tag/v2.10.0">Release on GitHub</a>
+          </p>
+          <ul>
+            <li><strong>Network zones: what you reach depends on where you connect from.</strong> Where the development and production networks are kept apart but share one AccessFlow, an admin can now map ranges of client IP addresses to datasource environments — the development network to development and test, the operations network to staging and production. A datasource outside your zone behaves as if it does not exist: it is missing from lists, and opening it, a query on it or a review for it answers "not found", in the web app, through API keys and AI-agent tools, and in live updates. Running an approved query and break-glass access are bound the same way. Lists keep exact totals, and a report or export across the whole organization runs only from a network that reaches every datasource rather than coming back silently shortened. The client address is read from a forwarded header only when it comes through a proxy you listed as trusted, so it cannot be faked, and the settings page warns when a trusted range is too broad. Whether admins are bound is your choice, and taking someone's access away always works from any network. Zones are off by default and follow each datasource's environment label, not where the database really sits; dashboards, anomalies, access reviews, schema change sets, saved templates and the audit log are not restricted yet, so treat zones as a guard against mistakes and people on the wrong network rather than a wall. <a class="prose-link" href="/docs/configuration/users-roles/#cfg-network-zones">Set up network zones</a>.</li>
+            <li><strong>Ship a release together with its database changes.</strong> A deployment can now name the governed queries it depends on — typically the migrations its new code needs. Your CI job submits each migration as a normal query (the run-query step can now stop once it is approved instead of running it), then triggers the deployment with those queries in the order they should run. AccessFlow checks that you can see each one, that it changes data or schema, that it is still open and that it targets the environment's database. Every migration keeps its own review — approving the deployment never approves them — and the deployment gate stays closed until each one is approved or has run, break-glass included. The release-risk analysis reads the linked SQL and each query's earlier verdict. When the pipeline confirms the release it can ask AccessFlow to run the approved migrations in order; the first one that fails marks the deployment failed and stops, with nothing rolled back. The deployment page lists the linked changes, each query shows which deployment ships it, and every CI integration accepts the query ids, with a full migrations workflow example.</li>
+            <li><strong>Complete authentication for API connectors.</strong> Mutual TLS now works end to end: paste a client certificate and key, and the governed call, Test connection, the scheduled health check and a schema download from the same server all present it. A connector set to mutual TLS without a certificate refuses to call instead of calling without one. Any connector secret — an API key, a token, a password, an OAuth2 client secret or the TLS key — can point at HashiCorp Vault, AWS Secrets Manager or Azure Key Vault and is fetched from there whenever it is needed, never stored by AccessFlow, with each lookup audited. Secrets AccessFlow does store are tracked by age: past a maximum (90 days by default) they are tagged Stale and admins get one warning, and a Rotate credentials action replaces them in a single audited step. The client certificate is not sent to the OAuth2 token endpoint or on the gRPC health check, and certificate expiry is shown but not notified.</li>
+            <li><strong>See who approved, and who is still to approve.</strong> A query's approval timeline now names every reviewer as "Name (Role) — Status", with the role they held when they decided, their comment and the time, plus a Pending row for each approval still missing — a named person, or "any reviewer with this role". Review queue rows show progress at a glance ("Stage 2 of 3 · 1 of 2 approvals") and who has approved so far, and API requests, grouped requests and deployments get the same timeline. When a stage completes, the next stage's approvers are told at once, every decision appears live for the other reviewers and anyone with the query open, and the review queue's "Assigned to you" tab now really filters to your reviews.</li>
+            <li><strong>Fuller execution plans in dry runs.</strong> A dry run now keeps each engine's own plan details — index names, join types, startup cost, optimizer, I/O and CPU estimates and more — and on MySQL and MariaDB shows the real join structure instead of a flat list of tables, next to the server's own tabular plan. Filter values and row-security values are never copied into those details.</li>
+            <li><strong>More control over API connectors.</strong> Routing policies for API calls can now be created and edited in the web app, ordered by priority, with a misspelled condition refused instead of silently matching every call. A schema loaded from a URL can accept new versions by itself when they only add read operations — the settings explain which existing grants would cover the new operations at once. Access reviews can now include API connector grants, and point out grants that still name operations the API removed.</li>
+            <li><strong>Feed and secure post-deployment checks.</strong> While a release is being verified, the pipeline can report its own results — canary steps, smoke tests — into the same window; a step reported twice counts once, and enough failures fail the deployment straight away. A health or Prometheus check can now carry a bearer token or a secret header, stored encrypted, sent only over https and never shown again.</li>
+            <li><strong>Korean.</strong> The web app, and the language of AI review comments, are now available in Korean.</li>
+            <li><strong>Fixes worth knowing about.</strong> A query on a datasource with no review plan no longer waits forever: an admin who may override reviews decides it, and it times out after 24 hours by default. Auto-approved reads now work on a datasource with AI analysis turned off, unless its plan requires AI review. The weekly digest goes only to the person it summarizes, never to shared team channels. A connection URL can no longer contain a password or token — URLs saved before keep working, are shown masked and only to people who manage the datasource, and <a class="prose-link" href="https://github.com/bablsoft/accessflow/blob/main/docs/07-security.md#credentials-in-connection-urls-1520">a query to find them</a> is in the security docs. A query that ran but whose result could not be saved is recorded as failed and never run a second time, break-glass runs recover the same way, the Snowflake connection test works again, and API connectors present their client certificate more reliably.</li>
+          </ul>
+        </section>
+
+        <section class="docs-section scroll-pad" id="v2-9-0">
+          <h2>v2.9.0 — Connector operations &amp; post-deploy verification: API schema drift and health, rate limits &amp; budgets, a deployment verification gate, wider MySQL and MongoDB query support, a reworked web app</h2>
+          <p class="changelog-meta">
+            Released <time datetime="2026-12-03">3 December 2026</time> ·
+            <a href="https://github.com/bablsoft/accessflow/releases/tag/v2.9.0">Release on GitHub</a> ·
+            Patch release: <a href="https://github.com/bablsoft/accessflow/releases/tag/v2.9.1">v2.9.1</a>
+          </p>
+          <ul>
+            <li><strong>Know when an API changes or goes down.</strong> An API connector whose schema was loaded from a URL can re-read it on a schedule, and AccessFlow reports what changed against the operations you govern today: operations added or removed, an operation that switched between read and write, or a changed method or path — plus, for gRPC and Postman schemas, a changed request or response body, and for OpenAPI, a newly deprecated operation. Each removed operation shows how many access grants still name it. Nothing changes until an admin accepts the new version; findings can be dismissed, and a failed download is recorded without being reported as a change. Connectors can also be checked for reachability on a schedule: after a run of failed checks the connector is marked unhealthy and admins are alerted once per outage. Both live on the connector's settings page, as a Drift tab and a health badge with the recent checks.</li>
+            <li><strong>Rate limits and call budgets for API connectors.</strong> A connector can carry a per-minute and a per-day call limit, a per-person share of both, a price per call and a monthly budget — all optional, on a new Limits &amp; budget tab. A call over the limit is not failed: it stays approved and runs by itself as soon as the limit allows, and its requester can cancel it meanwhile. Break-glass calls are never held back. The one exception is a call inside a grouped request, which fails that step instead of waiting — leave headroom for groups that use the connector. Every call is priced into a daily usage report, which admins see for everyone and other users for their own calls. Reaching the budget never blocks a call: admins are told once a month.</li>
+            <li><strong>Check a release after it ships.</strong> A deployment environment can watch a release once the pipeline reports success: AccessFlow samples up to ten health endpoints or Prometheus queries on an interval for a set window. A check that cannot be answered counts as a failure, and a check that fails too often marks the deployment failed and notifies its approvers and the person who submitted it, while the pipeline's own success report is kept as evidence. AccessFlow never rolls back by itself, and a rollback reported afterwards is accepted. Check addresses can never point at the server itself or a cloud metadata endpoint, and operators can pin the hosts they may reach. The deployment page shows a Verification stage with every sample, and each CI integration can wait for the verdict and fail the job.</li>
+            <li><strong>More of MySQL, MariaDB and MongoDB.</strong> On MySQL and MariaDB, <code>SHOW TABLES</code>, <code>SHOW COLUMNS</code>, <code>SHOW INDEX</code>, <code>SHOW CREATE TABLE</code> and <code>DESCRIBE</code> now run as reads instead of being refused, under the same permissions and review rules as a <code>SELECT</code> on that table, and a table listing shows only the tables you may read. On MongoDB you can submit several write statements at once or a <code>bulkWrite</code>: they run in order, and if one fails the message says which writes stayed applied. Wrap them in a transaction to make them all-or-nothing (this needs a replica set or a sharded cluster); upserts, unordered writes and comments work too. If you have scheduled or recurring MongoDB queries, read <a class="prose-link" href="https://github.com/bablsoft/accessflow/blob/main/docs/05-backend.md#mongodb-engine">the upgrade note</a> first: a stored JSON <code>update</code> or <code>delete</code> command now runs every element instead of only the first, and a write option that was silently ignored before is now honoured or refused.</li>
+            <li><strong>A reworked web app.</strong> Every page now shares one look and one set of building blocks. Press Ctrl/Cmd+K to jump anywhere, pin the pages you use most, and follow breadcrumbs back. Every review queue gains a side preview, keyboard shortcuts and instant decisions. The query editor keeps your draft when you leave and has shortcuts for dry run and submit. Long forms warn before you lose unsaved changes, the datasource wizard has been rebuilt, and a failed connection test now says why — wrong password, SSL settings or an unreachable host.</li>
+          </ul>
+        </section>
+
+        <section class="docs-section scroll-pad" id="v2-8-0">
+          <h2>v2.8.0 — Deployments accountable end to end: change tickets, DORA/SLA metrics, API replay &amp; diff, custom SQL review rules</h2>
+          <p class="changelog-meta">
+            Released <time datetime="2026-11-04">4 November 2026</time> ·
+            <a href="https://github.com/bablsoft/accessflow/releases/tag/v2.8.0">Release on GitHub</a>
+          </p>
+          <ul>
+            <li><strong>Change tickets for deployments.</strong> An environment can now require an approved change ticket before anything is released to it. A ServiceNow or Jira channel opens one ticket per deployment when it reaches review or is approved automatically, and the ticket system's signed status updates are recorded against it — with two-way sync switched on, approving or rejecting the ticket approves or rejects the deployment too, credited to the ticketing system in the audit log. The deployment gate stays closed on that environment until a linked ticket is approved and none is rejected; break-glass can bypass it, and that is recorded. The deployment page shows the ticket and its status, and the deployment list gains a ticket column. AccessFlow never writes back to the ticket, and because a ticket's approver cannot be matched to an AccessFlow user, leaving two-way sync off is how you stop someone approving their own change.</li>
+            <li><strong>DORA metrics and approval deadlines for deployments.</strong> Deployment frequency, lead time (measured from the commit when the pipeline sends its time, otherwise from submission), change failure rate, time to restore, approval wait time, timeout rate and break-glass count — per pipeline and per environment, over any period up to a year. They are worked out on demand from the deployment history, shown on a new deployment metrics page and on each pipeline's Metrics tab, and exportable as a signed compliance report from the auditor page. Deployment reviews that sit idle are now escalated to admins, and reviewers who have not decided get reminders, on the same schedule as query reviews — so the PagerDuty alert for a stalled review now covers deployments too.</li>
+            <li><strong>Replay an API call and compare its response.</strong> A finished API call can be sent again as a brand-new request that goes through analysis, routing and review again, checked against today's permissions and operations — overrides the requester may no longer set are dropped, and credentials are never copied. Its response can also be compared with the previous run of the same call, showing which fields were added, removed or changed, along with status, timing and size differences. The comparison uses the stored, masked responses, never calls the API again and never reveals a masked value.</li>
+            <li><strong>SQL review rules your team writes itself.</strong> Admins can add rules of their own next to the eighteen built-in ones, without code: a rule is a set of conditions on the parsed query — what kind of statement it is, which tables, columns and functions it touches, whether it lacks a filter, a row limit or an ordering, and more — or a pattern matched against its text, with a message that names what it found. Each rule is tried against sample SQL before it is switched on, then set per environment exactly like a built-in, so a blocking finding sends the query to a reviewer and never rejects it. Up to 50 per organisation, every change audited, and manageable from Terraform.</li>
+          </ul>
+        </section>
+
+        <section class="docs-section scroll-pad" id="v2-7-0">
+          <h2>v2.7.0 — Identities for machines, finer data-access controls, and governed schema changes</h2>
+          <p class="changelog-meta">
+            Released <time datetime="2026-10-01">1 October 2026</time> ·
+            <a href="https://github.com/bablsoft/accessflow/releases/tag/v2.7.0">Release on GitHub</a>
+          </p>
+          <ul>
+            <li><strong>Governed schema changes.</strong> Write a set of schema statements once, under a deployment pipeline, and promote it environment by environment — development, then staging, then production. An environment only ever receives a change that already applied cleanly in every environment below it. Each statement is parsed for the target database's dialect before it can be saved: data reads and writes are refused, and a blocking SQL review rule refuses the save. The statement list locks the moment it is first promoted — unlocking only if every promotion failed or was cancelled — so "applied to staging" still means the same text when production is asked. Promoting needs the right to change that database's structure for everyone, admins included, is refused inside a freeze window, and goes through the same review as any other request. There is no automatic rollback — a failure part-way leaves the environment marked partially applied, and a new change set is the remedy. An opt-in scheduled scan compares each environment's tables, columns and foreign keys with where they should be and reports drift for an admin to acknowledge; it never changes anything.</li>
+            <li><strong>Service accounts for pipelines and agents.</strong> CI jobs, Terraform runs and AI agents get identities of their own instead of borrowing a person's key. A service account can never sign in to the web app; it works only through API keys an admin issues — shown once, rotated with a grace period so running jobs keep working, revoked instantly. An account created from the admin page starts read-only (one declared in configuration should always name its role), can be limited to a list of AI-agent tools, and has its own request limits; every API key is now rate-limited per identity, and the bundled CI steps and the Terraform provider wait and retry when they hit the limit. An agent can say which person it is acting for, once that person has agreed: its permissions stay its own, the person is recorded on the request and in the audit log, and they can no longer approve that request themselves.</li>
+            <li><strong>Saying no as precisely as yes.</strong> An access grant can now deny specific schemas and tables — including ones created later — and that always wins over what it allows. It can refuse any query that touches a named column, even through <code>SELECT *</code>, rather than masking it, and refuse query shapes such as joins, subqueries or aggregates, which routing can also send to a reviewer instead. Row limits can be set per table, for everyone or for chosen people, roles or groups, and only ever tighten the limits already in place. Masking gains new strategies — keep the first characters, a constant, an empty value, regex replace, number bucketing and date generalisation — each checked on save and falling back to a full mask on a value it cannot handle. And the schema browser now shows each person only the tables they are allowed to query.</li>
+            <li><strong>Cost and volume budgets.</strong> On BigQuery, Snowflake and Databricks, where a ten-row result can scan a terabyte, a query whose estimated scan exceeds the cap you set is refused before it runs, and checked again just before execution. Per-person data budgets bound how many rows or how much data each user can read from a datasource over a rolling window: results are trimmed to what is left, and once the allowance is used up new reads are refused or sent for review. Everyone sees their remaining allowance in the editor, and heavy readers can be routed to a reviewer before they hit the limit.</li>
+            <li><strong>Your own policy service in the loop.</strong> For rules that routing conditions cannot express, AccessFlow can ask your own policy service — Open Policy Agent or an in-house API — over signed HTTPS. It may let a query through to the normal path, escalate it, require more approvals or reject it, but it can never approve one, and any failure sends the query to a person. The SQL is shared only if you opt in, and the service's address is checked so it cannot point inside your private network.</li>
+            <li><strong>What can this person do, right now?</strong> One read-only view shows everything a user can do on a datasource — capabilities, allowed and denied objects, masked columns, row filters and the row limit that applies — and names the grant, group or policy behind each. The decision traces for queries, API calls and deployments get their own pages, next to the answer to who can reach a table, and recertification evidence now records each grant's effective row limit.</li>
+            <li><strong>Clearer records of what ran.</strong> An executed query now keeps the statement as it actually ran — row filters and hidden-row rules included, with the values bound into it shown only as placeholders — with a toggle to compare it with what was submitted. Requests and audit entries can name the application that sent them, trusted when it comes from the API key and marked untrusted when the caller supplied it, and the audit log and query list filter on it.</li>
+            <li><strong>A monitor for background jobs.</strong> Platform admins get a page listing every scheduled job in the running install — how often it runs, when it last ran, how long it took, whether it failed and how many times in a row — with each job's run history a click away.</li>
+            <li><strong>Four more SQL review rules.</strong> New checks for schema changes that hurt in production, such as adding a required column with no default or building an index in a way that locks the table, each applying only to the databases where it matters and warning by default.</li>
+          </ul>
+        </section>
+
+        <section class="docs-section scroll-pad" id="v2-6-0">
+          <h2>v2.6.0 — Answering from what AccessFlow already knows</h2>
+          <p class="changelog-meta">
+            Released <time datetime="2026-09-15">15 September 2026</time> ·
+            <a href="https://github.com/bablsoft/accessflow/releases/tag/v2.6.0">Release on GitHub</a>
+          </p>
+          <ul>
+            <li><strong>Suggested queries in the editor.</strong> A third tab in the editor's right rail offers whole draft queries mined from your organisation's own approved history on that datasource, each with the evidence behind it — how often it was approved, by how many people, how recently. Ranking is a local heuristic, so there is no provider call, no cost, and it keeps working with AI switched off. Every suggestion is filtered against what you are actually allowed to run, break-glass and recurring runs never enter the corpus, and applying one only fills the editor: the draft is then analysed, routed and reviewed like any other query.</li>
+            <li><strong>An explainer for "why".</strong> Describe a hypothetical request and AccessFlow replays it through the very evaluators that decide real ones — the datasource and quota gates, the merged permission with each contributing grant named, every routing policy in priority order including the near misses, the grant fast path, the review plan, who could review it, and the row-security and masking that would apply — returning a stage-by-stage trace with the outcome. Nothing is written, run, published or sent to an AI provider, and what a hypothetical request cannot know is named rather than guessed. With it comes the reverse index: <em>who can write to this table</em>, one row per person, naming every source of the access — including the query-admin role that bypasses per-datasource permissions and appeared on no screen before.</li>
+            <li><strong>The same trace for API calls and deployments.</strong> A hypothetical governed API call can be traced through the connector gate, the read/write classification, the schema catalog, the effective permission, routing, the review requirement and the masking that would rewrite the response — without ever contacting the API. A hypothetical deployment reports the trigger grant, the freeze window, routing, the environment's own policy, the approvers, the deferred-release moment and the gate's own verdict, computed by the very function the CI job blocks on — and it takes an optional point in time, so "would a release this Friday evening be held?" is answerable today.</li>
+            <li><strong>Deterministic SQL review rules.</strong> A catalog of fourteen named checks — a <code>DELETE</code> or <code>UPDATE</code> with no <code>WHERE</code>, an always-true <code>WHERE</code>, <code>SELECT *</code>, unbounded or full-sort reads, cross joins, leading-wildcard <code>LIKE</code>, <code>DROP</code> / <code>TRUNCATE</code> / any DDL, banned functions, protected tables by pattern, and DML outside a transaction — each set to <em>off</em>, <em>warn</em> or <em>block</em> per environment. Tag a datasource development, test, staging or production, bind one ruleset per environment, and keep an organisation-wide default for the rest. Findings appear in the editor as you type and again on the query detail, the review queue, the break-glass retro-review and grouped requests. <strong>Block escalates, it never rejects:</strong> a blocking finding switches off every path that would have approved the query without a person and sends it to a reviewer, while a routing auto-reject still rejects.</li>
+            <li><strong>A privileged-access report.</strong> Everyone who can reach data without appearing in any permission table: holders of the query-admin permission — the built-in admin role or a custom role carrying it — and every break-glass grantee, direct or through a group. One row per person, with the role that carries the bypass, each break-glass datasource and its expiry, and how many queries — and how many break-glass runs — that person has actually submitted and when last. Readable by admins and auditors, recorded in the audit log on every read, and advisory only.</li>
+            <li><strong>An in-app help assistant.</strong> A launcher in the app shell opens a chat panel that answers "how do I submit a query for review?" or "how do I connect Snowflake?" from AccessFlow's own documentation, bundled with the running build so an install never describes a version it is not running, and cites the sections it used. An admin enables it and binds it to an AI configuration like any other AI-backed feature; where retrieval cannot be configured, a bundled quick-reference block answers instead. It is a documentation reader, not a data surface — no tools, no actions, and never a query, result, schema or audit row in the prompt. Conversations are private, retention-pruned, rate-limited per user and counted against the monthly AI token budget; remote corpus refresh is opt-in and off by default, and air-gapped installs can pin the corpus to what shipped.</li>
+            <li><strong>Policy simulator.</strong> Every routing, masking and row-security form has a <em>Simulate</em> button that replays a chosen window of your own past traffic twice — once under the current rules, once with the draft applied — and reports the difference: how many past queries would change outcome, which users would be affected, and which query shapes a row predicate would newly filter, deny or reject. Strictly a preview: nothing is saved, nothing is re-run, AccessFlow never connects to your database, and a shape an engine cannot classify offline is reported as unclassifiable rather than assumed safe.</li>
+            <li><strong>Onboarding by governance domain.</strong> The first-run wizard asks which of the three governed request kinds you intend to use — database access is always on; outbound API calls and CI/CD deployments are opt-in — and the answer shapes the dashboard checklist, the sidebar and the review hub, so an organisation that only governs databases never sees API or deployment navigation. It is visibility, not entitlement: every route and permission is unchanged, deep links keep working, and an admin can switch a domain on later. The dashboard also gains deployment widgets — pending deployment reviews, your recent deployments, and an environment version and drift tile.</li>
+            <li><strong>Sensitive-data discovery, hardened.</strong> The scanner now looks inside nested document and map values on MongoDB, Elasticsearch, DynamoDB and Neo4j, reporting findings under a dot-path field name so a confirmed tag lands on exactly the nested field the masker already understands. A pending finding that a scan of its table stops re-detecting is retired as stale and audited — never a finding on a table the run did not sample — and the "a scan is already running" guard is now cluster-wide, so two replicas can no longer sample the same datasource at once.</li>
+            <li><strong>Warehouse connectors.</strong> Snowflake key-pair authentication accepts a passphrase-protected private key, which Snowflake's own tooling generates by default. Databricks result sets larger than the inline limit are fetched through the API's external-links mode and streamed up to the proxy's own row and byte caps, with the temporary links never stored.</li>
+            <li><strong>Voyage AI embeddings.</strong> A first-class embedding provider for the RAG knowledge base and the help assistant, with a prefilled endpoint and model and an impossible vector dimension refused at configuration time rather than at ingest.</li>
+            <li><strong>Interface refinements.</strong> A permission created from an approved just-in-time access request now records which request produced it, so the explainer can say with certainty whether queries under that grant also skip review; help-assistant answers render as formatted text; and the datasource settings page adapts its credential fields to the engine.</li>
+          </ul>
+        </section>
+
+        <section class="docs-section scroll-pad" id="v2-5-0">
+          <h2>v2.5.0 — Deployment version tracking and drift</h2>
+          <p class="changelog-meta">
+            Released <time datetime="2026-09-04">4 September 2026</time> ·
+            <a href="https://github.com/bablsoft/accessflow/releases/tag/v2.5.0">Release on GitHub</a>
+          </p>
+          <ul>
+            <li><strong>AccessFlow now tracks which version is running where.</strong> Every environment records the release it last deployed and the one it was running before, updated as part of the deploy itself, so the record cannot drift from what actually happened.</li>
+            <li><strong>A version matrix across every pipeline.</strong> One row per environment: the version live on it now, the previous one, when it got there, and how that deploy ended. Each environment also keeps its own history, newest first.</li>
+            <li><strong>Drift, counted two ways.</strong> A row says how many newer releases have gone out since it last moved and how many days have passed, measured against the newest release that succeeded on that pipeline. It is a plain comparison, not an attempt to parse your version numbers, so it works whether you ship <code>2.4.1</code>, a date or a commit hash — and it is computed when you look, with nothing scheduled and nothing alerted on.</li>
+            <li><strong>Environment tags.</strong> Environments carry up to ten short labels of your choosing — a customer, a region, a tier — and the matrix filters on them, which turns one application deployed for many customers into a single readable view.</li>
+            <li><strong>Rollbacks restore the record.</strong> A failed or rolled-back deploy puts the environment back on the version it was actually running, rather than leaving a version on screen that is no longer live. Drift badges appear on the deployment list and detail pages for the deploy currently live on its environment.</li>
+            <li><strong>An update hint for self-hosted installs.</strong> Every signed-in user sees the running version under the sidebar logo, and when a newer stable release exists it becomes a link straight to that release's entry on this page. The check is a single unauthenticated request for a small file, made at most once a day and off the request path — nothing about your install is sent, and <code>ACCESSFLOW_UPDATES_ENABLED=false</code> switches it off entirely for air-gapped deployments.</li>
+            <li><strong>Interface refinements.</strong> Query, API-call and deployment reviews now share one review queue with the rollback worklist beside them; reviewers can approve or reject straight from a deployment's own page; the sidebar is grouped by domain with collapsible sections; a pipeline id can be copied without reading it out of the address bar; and API keys can be given an expiry when they are created.</li>
+          </ul>
+        </section>
+
+        <section class="docs-section scroll-pad" id="v2-4-0">
+          <h2>v2.4.0 — Deployment approval governance</h2>
+          <p class="changelog-meta">
+            Released <time datetime="2026-08-27">27 August 2026</time> ·
+            <a href="https://github.com/bablsoft/accessflow/releases/tag/v2.4.0">Release on GitHub</a>
+          </p>
+          <ul>
+            <li><strong>Deployments are now a governed request</strong>, alongside queries and API calls. A CI/CD job asks AccessFlow for permission to release, an AI analysis scores the release metadata, reviewers decide in the web UI, and the pipeline blocks on a gate that only opens for an approved request.</li>
+            <li><strong>Pipelines and environments.</strong> Admins define pipelines for GitHub Actions, GitLab CI, Azure Pipelines, Jenkins, CircleCI, Bitbucket Pipelines or any generic runner, with ordered per-environment policies: required approvals, review-plan overrides and break-glass opt-in. Trigger and break-glass rights are granted per user or per group.</li>
+            <li><strong>Fail-closed release gate.</strong> The gate answers "not releasable" by default and opens only for an approved request with no active freeze window and a scheduled time that has passed. Any error or unknown request keeps the gate shut.</li>
+            <li><strong>Freeze windows</strong> — one-off or weekly recurring, org-wide, per pipeline or per environment — either hold releases or reject them at submission, and hold when a definition cannot be evaluated.</li>
+            <li><strong>Audited break-glass deployments</strong> need both an explicit grant and an environment that allows them, with no admin bypass and a mandatory retrospective review.</li>
+            <li><strong>Outcome reporting.</strong> After the deploy, the pipeline confirms execution and reports success, failure or rollback; a rollback on a review-required environment opens a follow-up review the submitter can never close.</li>
+            <li><strong>Native CI steps</strong> for GitHub Actions, GitLab CI and Azure Pipelines, plus a plain-curl walkthrough; notifications for every transition; an audit row for each state change; and a full web UI with a deployment list, detail page, reviewer queue, rollback worklist and pipeline administration with a copy-paste CI setup panel.</li>
+          </ul>
+        </section>
+
+        <section class="docs-section scroll-pad" id="v2-3-0">
+          <h2>v2.3.0 — Data-aware governance and reviewer intelligence</h2>
+          <p class="changelog-meta">
+            Released <time datetime="2026-08-21">21 August 2026</time> ·
+            <a href="https://github.com/bablsoft/accessflow/releases/tag/v2.3.0">Release on GitHub</a>
+          </p>
+          <ul>
+            <li><strong>Automated sensitive-data discovery.</strong> An opt-in per-datasource scanner samples column data through the governed sampling path, detects e-mail addresses, card numbers, national IDs, IBANs and phone numbers locally (optionally with the org's AI provider) and proposes classification tags an admin confirms or dismisses.</li>
+            <li><strong>Approval-outcome prediction.</strong> A per-organization model trained only on that org's own human review decisions shows reviewers how likely a query is to be approved. Advisory only — it never routes or decides.</li>
+            <li><strong>Recurring approved queries with result subscriptions.</strong> Approve a query, its cadence and its expiry once; each occurrence then runs through the full proxy pipeline and delivers results by e-mail or chat. Submitters and reviewers can stop a series at any time.</li>
+            <li><strong>Least-privilege intelligence.</strong> Standing grants are scored as never used, stale, over-scoped or active from real usage, surfaced in recertification worklists and a new over-provisioned-access report. Nothing is revoked automatically.</li>
+            <li><strong>Reviewer delegation and escalation.</strong> Out-of-office delegates with full attribution on every decision, plus optional escalation and nudge reminders for idle reviews.</li>
+            <li><strong>Result-export governance and DLP.</strong> Per-datasource export policies allow, watermark, cap or deny result downloads; every export is signed and audited.</li>
+            <li><strong>SIEM and WORM audit streaming</strong> to Splunk HEC, syslog/CEF, signed HTTPS batches and S3 Object Lock. Streaming is additive: the tamper-evident audit log remains the record.</li>
+            <li><strong>SCIM 2.0 provisioning.</strong> Okta, Entra ID, Keycloak and other identity providers create, update and deactivate users and groups over SCIM, so offboarding in the IdP revokes access here immediately.</li>
+          </ul>
+        </section>
+
+        <section class="docs-section scroll-pad" id="v2-2-0">
+          <h2>v2.2.0 — Enterprise operations</h2>
+          <p class="changelog-meta">
+            Released <time datetime="2026-07-20">20 July 2026</time> ·
+            <a href="https://github.com/bablsoft/accessflow/releases/tag/v2.2.0">Release on GitHub</a>
+          </p>
+          <ul>
+            <li><strong>External secrets managers.</strong> Datasource credentials resolve from HashiCorp Vault, AWS Secrets Manager or Azure Key Vault at connection time, with local encryption as the fallback and every resolve audited.</li>
+            <li><strong>High-volume proxy performance.</strong> Opt-in Redis-backed result caching for reads, batched inserts inside transaction envelopes, and multi-replica read load balancing with per-node health checks and primary failover.</li>
+            <li><strong>Backup, restore and disaster recovery.</strong> Helm backup and restore jobs, post-restore audit-chain verification, an AI provider fallback pool so analysis degrades to a local model when the primary is unreachable, and a documented runbook.</li>
+            <li><strong>ServiceNow and Jira ticketing.</strong> Tickets open automatically when a query is rejected, escalated or times out, link back to the request, and can sync a ticket resolution onto the pending decision.</li>
+          </ul>
+        </section>
+
+        <section class="docs-section scroll-pad" id="v2-1-0">
+          <h2>v2.1.0 — API access governance, data lifecycle and reviewer productivity</h2>
+          <p class="changelog-meta">
+            Released <time datetime="2026-07-03">3 July 2026</time> ·
+            <a href="https://github.com/bablsoft/accessflow/releases/tag/v2.1.0">Release on GitHub</a> ·
+            Patch release: <a href="https://github.com/bablsoft/accessflow/releases/tag/v2.1.1">v2.1.1</a>
+          </p>
+          <ul>
+            <li><strong>API access governance.</strong> The same submit → AI risk → review → execute pipeline now governs outbound REST, SOAP, GraphQL and gRPC calls: a connector catalog with schema ingestion, a schema-guided request builder, response masking, break-glass and text-to-API drafting.</li>
+            <li><strong>Masking, data classification and dynamic variables for API connectors</strong> — field, JSON-path, XML-path and regex masking with reveal scoping, classification tags that raise AI risk, and per-call computed values (signatures, nonces, timestamps) that are never persisted.</li>
+            <li><strong>Request chaining and grouping.</strong> Bundle ordered query and API-call members into one request with a single aggregated review.</li>
+            <li><strong>AI optimization and index recommendations</strong>, applied as a draft that goes through the normal review, and a <strong>dry-run sandbox</strong> that previews the execution plan and estimated impact without changing data — including scan-cost signals on cloud warehouses.</li>
+            <li><strong>Saved-query version history and diffing</strong>, <strong>real-time collaborative editing</strong> of a query in review, and <strong>immutable query snapshots with replay</strong> into a test datasource.</li>
+            <li><strong>Mobile-friendly approvals</strong> as an installable app with one-tap push, guarded by step-up authentication.</li>
+            <li><strong>Multi-model AI orchestration</strong> with voting strategies and pre-call guardrails, per-model cost and latency tracked.</li>
+            <li><strong>Data lifecycle manager</strong> with retention policies, right-to-erasure requests and proxy-enforced pseudonymization; <strong>access recertification campaigns</strong> with CSV evidence; <strong>group-based access grants</strong>; and a <strong>personalized dashboard</strong> with an optional weekly digest.</li>
+          </ul>
+        </section>
+
+        <section class="docs-section scroll-pad" id="v2-0-0">
+          <h2>v2.0.0 — Beyond relational databases</h2>
+          <p class="changelog-meta">
+            Released <time datetime="2026-06-24">24 June 2026</time> ·
+            <a href="https://github.com/bablsoft/accessflow/releases/tag/v2.0.0">Release on GitHub</a>
+          </p>
+          <ul>
+            <li><strong>MongoDB, Couchbase and Redis governance</strong> through on-demand engine plugins: classification onto the standard approval workflow, row-level security, field masking and schema introspection for document and key-value stores.</li>
+            <li><strong>Text-to-query for NoSQL.</strong> A natural-language prompt drafts the engine's native query, still submitted through the full review pipeline.</li>
+            <li><strong>Behavioral anomaly detection.</strong> Rolling per-user baselines built from audit metadata flag out-of-pattern activity, escalate the user's next query and fan out notifications.</li>
+            <li><strong>Break-glass emergency access</strong> with instant admin fan-out, a prominent audit row and a mandatory retrospective review.</li>
+            <li><strong>Multi-tenant organizations with per-org quotas</strong>, a platform-admin console and a disable switch that blocks an org immediately.</li>
+            <li><strong>Data classification tagging</strong> for tables and columns; tagging derives masking and raises AI risk.</li>
+            <li><strong>Compliance reports and signed exports</strong> over the forensic query record, with a dedicated read-only auditor role.</li>
+            <li><strong>Terraform / OpenTofu provider and CI templates</strong> for declarative configuration, and <strong>OpenTelemetry tracing</strong> with Prometheus metrics and ready-made Grafana dashboards.</li>
+            <li><strong>Expanded MCP agent toolset</strong> — parse-only validation, governed column samples and the caller's own audit trail.</li>
+          </ul>
+        </section>
+
+        <section class="docs-section scroll-pad" id="v1-4-0">
+          <h2>v1.4.0 — AI enhancements</h2>
+          <p class="changelog-meta">
+            Released <time datetime="2026-06-08">8 June 2026</time> ·
+            <a href="https://github.com/bablsoft/accessflow/releases/tag/v1.4.0">Release on GitHub</a> ·
+            Patch release: <a href="https://github.com/bablsoft/accessflow/releases/tag/v1.4.1">v1.4.1</a>
+          </p>
+          <ul>
+            <li><strong>OpenAI-compatible and Hugging Face providers.</strong> Point the OpenAI adapter at any compatible endpoint, or use the Hugging Face inference router out of the box.</li>
+            <li><strong>Editable analyzer prompts</strong> per AI configuration, with the default template shown in the admin UI.</li>
+            <li><strong>Langfuse integration</strong> for per-org call tracing and managed prompts.</li>
+            <li><strong>Text-to-SQL</strong> — draft SQL from a plain-language prompt, still reviewed like any other query.</li>
+            <li><strong>RAG knowledge base.</strong> Attach documents to an AI configuration so risk analysis and drafting can cite your own schema notes and policies.</li>
+          </ul>
+        </section>
+
+        <section class="docs-section scroll-pad" id="v1-3-0">
+          <h2>v1.3.0 — Fine-grained access control and data protection</h2>
+          <p class="changelog-meta">
+            Released <time datetime="2026-06-03">3 June 2026</time> ·
+            <a href="https://github.com/bablsoft/accessflow/releases/tag/v1.3.0">Release on GitHub</a>
+          </p>
+          <ul>
+            <li><strong>Just-in-time access requests.</strong> Users request temporary, scoped access that is granted on approval and revoked automatically on expiry.</li>
+            <li><strong>Policy-as-code routing.</strong> Attribute-based rules auto-approve, auto-reject, require extra approvers or escalate based on query type, tables, AI risk, role, group and time of day — and on client context such as source network and CI origin, failing closed when context is missing.</li>
+            <li><strong>Row-level security policies</strong> injected at the query layer so each user sees only the rows they are authorized for.</li>
+            <li><strong>Dynamic data masking</strong> per column — full, partial, hash, e-mail and format-preserving strategies with role- and group-based reveal.</li>
+          </ul>
+        </section>
+
+        <section class="docs-section scroll-pad" id="v1-2-0">
+          <h2>v1.2.0 — Integrations and reviewer experience</h2>
+          <p class="changelog-meta">
+            Released <time datetime="2026-05-29">29 May 2026</time> ·
+            <a href="https://github.com/bablsoft/accessflow/releases/tag/v1.2.0">Release on GitHub</a>
+          </p>
+          <ul>
+            <li><strong>Reviewer groups and scoping</strong> — user groups, per-datasource reviewer assignment and SSO group mapping so teams only see the queues they own.</li>
+            <li><strong>Read-replica routing</strong> sends reads to a replica and keeps writes on the primary.</li>
+            <li><strong>Query result diffing</strong> between repeated runs of the same query.</li>
+            <li><strong>Approve or reject from Slack</strong> via an interactive Slack app, and a <strong>PagerDuty channel</strong> for critical-risk and review-timeout events.</li>
+            <li><strong>Query templates library</strong> shared across the team, and a <strong>datasource health dashboard</strong> with pool statistics, query volume and latency.</li>
+          </ul>
+        </section>
+
+        <section class="docs-section scroll-pad" id="v1-1-0">
+          <h2>v1.1.0 — Productivity and operations polish</h2>
+          <p class="changelog-meta">
+            Released <time datetime="2026-05-27">27 May 2026</time> ·
+            <a href="https://github.com/bablsoft/accessflow/releases/tag/v1.1.0">Release on GitHub</a>
+          </p>
+          <ul>
+            <li><strong>Database drivers download on demand</strong> the first time an engine is used, instead of every driver shipping inside the application.</li>
+            <li><strong>Datasource creation wizard</strong> with engine logos and prefilled defaults.</li>
+            <li><strong>Query scheduling</strong> and <strong>bulk approvals</strong>.</li>
+            <li><strong>AI analysis history dashboard</strong> with risk trends and most-flagged query types.</li>
+            <li><strong>Schema explorer ER view</strong> and a searchable object tree with masking-aware sample previews.</li>
+            <li><strong>Review plan templates</strong>, <strong>audit log CSV export</strong> and an <strong>e-mail invitation flow</strong> for new users.</li>
+          </ul>
+        </section>
+
+        <section class="docs-section scroll-pad" id="v1-0-0">
+          <h2>v1.0.0 — General availability</h2>
+          <p class="changelog-meta">
+            Released <time datetime="2026-05-26">26 May 2026</time> ·
+            <a href="https://github.com/bablsoft/accessflow/releases/tag/v1.0.0">Release on GitHub</a> ·
+            Patch release: <a href="https://github.com/bablsoft/accessflow/releases/tag/v1.0.1">v1.0.1</a>
+          </p>
+          <p>The core platform — everything a team needs to govern database access end to end.</p>
+          <h3>Proxy and execution</h3>
+          <ul>
+            <li>Full SQL proxy for PostgreSQL, MySQL, MariaDB, Oracle and Microsoft SQL Server, plus admin-uploaded JDBC drivers for any other relational engine.</li>
+            <li>Parser-based validation and classification, schema and table allow-listing, row caps, and DDL blocked by default — over reusable connections per datasource, so a governed query never waits on a fresh handshake.</li>
+          </ul>
+          <h3>SQL editor</h3>
+          <ul>
+            <li>Dialect-aware highlighting, schema autocomplete, a formatter and a live AI hint panel.</li>
+          </ul>
+          <h3>Review workflows</h3>
+          <ul>
+            <li>Per-datasource review plans, multi-stage approval chains, an AI review before human approval, auto-approve for reads, approval timeouts and submitter cancellation.</li>
+          </ul>
+          <h3>AI query analysis</h3>
+          <ul>
+            <li>OpenAI, Anthropic and Ollama adapters with risk scoring, missing-index detection, anti-pattern flags and syntax suggestions.</li>
+          </ul>
+          <h3>Access control, audit and notifications</h3>
+          <ul>
+            <li>Role-based access with per-user datasource permissions, time-limited grants and schema/table scoping.</li>
+            <li>An append-only audit log with full event coverage and a searchable UI.</li>
+            <li>E-mail, Slack and signed webhook notifications with retries.</li>
+          </ul>
+          <h3>Deployment and authentication</h3>
+          <ul>
+            <li>Docker Compose, a Helm 3 chart with autoscaling and health probes.</li>
+            <li>JWT sign-in with refresh-token rotation, SAML 2.0 single sign-on with auto-provisioning and attribute mapping, and OAuth 2.0 / OIDC sign-in with built-in provider templates.</li>
+          </ul>
+        </section>
+
+      </article>
+    </div>
+  </main>
+
+<footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="/#top" class="logo">
+            <span class="logo-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="2" y="3" width="20" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+                <rect x="2" y="15" width="20" height="6" rx="1" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+                <path d="M8 9v2M12 9v2M16 9v2" stroke="currentColor" stroke-width="1.6" />
+                <path d="M8 13v2M12 13v2M16 13v2" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </span>
+            accessflow
+          </a>
+          <p class="footer-tag">Open-source database &amp; API access governance. Self-hosted, AI-assisted, audit-ready.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="/features/">Features</a></li>
+            <li><a href="/features/database-access-governance/">Database governance</a></li>
+            <li><a href="/features/api-access-governance/">API governance</a></li>
+            <li><a href="/features/deployment-governance/">Deployment governance</a></li>
+            <li><a href="/connectors/">Connectors</a></li>
+            <li><a href="/use-cases/">Use cases</a></li>
+            <li><a href="/security/">Security</a></li>
+            <li><a href="/#how">How it works</a></li>
+            <li><a href="/roadmap/">Roadmap</a></li>
+            <li><a href="/changelog/">Changelog</a></li>
+            <li><a href="/ai-agents/">AI agents</a></li>
+            <li><a href="/#install">Quick start</a></li>
+            <li><a href="/#questions">Questions</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Compare</h3>
+          <ul>
+            <li><a href="/compare/">All comparisons</a></li>
+            <li><a href="/compare/accessflow-vs-bytebase/">vs Bytebase</a></li>
+            <li><a href="/compare/accessflow-vs-hoop-dev/">vs hoop.dev</a></li>
+            <li><a href="/compare/open-source-strongdm-alternative/">StrongDM alternative</a></li>
+            <li><a href="/compare/open-source-teleport-database-access-alternative/">Teleport alternative</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Docs</h3>
+          <ul>
+            <li><a href="/docs/">User documentation</a></li>
+            <li><a href="/docs/install/">Install &amp; first run</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/docs/configuration/auth/">Auth &amp; SSO</a></li>
+            <li><a href="/docs/workflows/">End-user workflows</a></li>
+            <li><a href="/docs/iac/">Infrastructure as Code</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/04-api-spec.md">REST API (GitHub)</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Community</h3>
+          <ul>
+            <li><a href="https://github.com/bablsoft/accessflow">GitHub</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/discussions">Discussions</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/issues">Issues</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/CLAUDE.md">Agent rulebook</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/LICENSE.md">Apache 2.0 license</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/security">Security policy</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/issues/new">Report an issue</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bar">
+        <span>© 2026 AccessFlow contributors · Apache 2.0</span>
+        <span class="footer-social">
+          <a href="https://x.com/AccessFlowIO" aria-label="AccessFlow on X" title="AccessFlow on X">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+          </a>
+        </span>
+        <span class="status"><span class="status-dot" aria-hidden="true"></span> v2.10 generally available</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "snowflake",
+  "name": "Snowflake",
+  "dbType": "SNOWFLAKE",
+  "category": "WAREHOUSE",
+  "vendor": "Snowflake Inc.",
+  "description": "Cloud data warehouse queried with Snowflake SQL. The AccessFlow Snowflake engine installs on demand; it authenticates with a password or key-pair JWT (PKCS#8 private key, encrypted or not), opens billed warehouse sessions per request only, and splices row security into the WHERE clause.",
+  "documentationUrl": "https://docs.snowflake.com/en/sql-reference",
+  "logo": "logo.svg",
+  "defaultPort": 443,
+  "defaultSslMode": "REQUIRE",
+  "bundled": false,
+  "driver": {
+    "type": "url",
+    "url": "https://bablsoft.github.io/accessflow/engines/accessflow-engine-snowflake-1.0.17-all.jar",
+    "fileName": "accessflow-engine-snowflake-1.0.17-all.jar",
+    "sha256": "e729de354405525988f74652da8eadafc759eb5153ed332056dd180e93782069"
+  }
+}

@@ -1,0 +1,116 @@
+.qd-grid {
+  flex: 1;
+  overflow: auto;
+  padding: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 24px;
+  align-content: start;
+}
+
+.qd-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.qd-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .qd-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+    gap: 16px;
+  }
+}
+
+/* The review decision sits at the top of the side column so it is on screen without scrolling
+   past the results. */
+.qd-decision {
+  background: var(--bg-elev);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-4);
+}
+.qd-decision-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.qd-notices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.qd-notice {
+  padding: var(--sp-3) 14px;
+}
+.qd-notice + .qd-notice {
+  border-top: 1px solid var(--border);
+}
+.qd-notice-title {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.qd-notice-body {
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+  overflow-wrap: anywhere;
+}
+.qd-notice-action {
+  margin-top: var(--sp-2);
+}
+
+.qd-outcome {
+  padding: var(--sp-3) 14px;
+  overflow-wrap: anywhere;
+}
+.qd-outcome-headline {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.qd-outcome-reason {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+.qd-outcome-factors {
+  margin: var(--sp-2) 0 0;
+  padding-left: var(--sp-4);
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+.qd-outcome-factors li + li {
+  margin-top: var(--sp-1);
+}
+.qd-outcome-link.ant-btn {
+  height: auto;
+  padding: 0;
+  font-size: inherit;
+}
+
+.qd-scroll-target {
+  scroll-margin-top: var(--sp-4);
+}
+
+/* Type, risk and — for an executed read — the run's numbers, above both columns. */
+.qd-summary {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  font-size: var(--text-xs);
+}
+.qd-summary-fact {
+  white-space: nowrap;
+}

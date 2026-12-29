@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "mysql",
+  "name": "MySQL",
+  "dbType": "MYSQL",
+  "vendor": "Oracle Corporation",
+  "description": "The world's most popular open-source relational database.",
+  "documentationUrl": "https://dev.mysql.com/doc/connector-j/en/",
+  "logo": "logo.svg",
+  "defaultPort": 3306,
+  "defaultSslMode": "REQUIRE",
+  "jdbcUrlTemplate": "jdbc:mysql://{host}:{port}/{database_name}",
+  "driverClassName": "com.mysql.cj.jdbc.Driver",
+  "bundled": false,
+  "driver": {
+    "type": "maven",
+    "groupId": "com.mysql",
+    "artifactId": "mysql-connector-j",
+    "version": "26.10.0",
+    "sha256": "cef70caf532833c9ab8f41f74773ce22c08bf503fad215c9c2ee1e9db87e759e"
+  }
+}

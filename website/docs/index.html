@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AccessFlow documentation — install, configure and operate</title>
+  <meta name="description" content="Operator and admin documentation for AccessFlow — install it, complete first-run setup, and configure every entity in the review pipeline." />
+
+  <link rel="canonical" href="https://accessflow.io/docs/" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="bablsoft" />
+  <meta name="theme-color" content="#080A11" />
+  <meta name="color-scheme" content="dark light" />
+
+  <script>
+    // Prevent FOUC: apply persisted theme before first paint.
+    (function () {
+      try {
+        var t = localStorage.getItem('accessflow.theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) { /* private mode — ignore */ }
+    })();
+  </script>
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="AccessFlow" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="AccessFlow documentation — install, configure and operate" />
+  <meta property="og:description" content="Operator and admin documentation for AccessFlow — install it, complete first-run setup, and configure every entity in the review pipeline." />
+  <meta property="og:url" content="https://accessflow.io/docs/" />
+  <meta property="og:image" content="https://accessflow.io/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AccessFlow — governed database, API &amp; deployment access, built for engineers." />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AccessFlow documentation — install, configure and operate" />
+  <meta name="twitter:description" content="Operator and admin documentation for AccessFlow — install it, complete first-run setup, and configure every entity in the review pipeline." />
+  <meta name="twitter:image" content="https://accessflow.io/og-image.png" />
+  <meta name="twitter:image:alt" content="AccessFlow — governed database, API &amp; deployment access, built for engineers." />
+
+  <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/app.js" defer></script>
+  <script src="/vendor/motion-15.0.2.min.js" defer></script>
+  <script src="/motion.js" defer></script>
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://accessflow.io/docs/#article",
+      "breadcrumb": { "@id": "https://accessflow.io/docs/#breadcrumb" },
+      "headline": "Run and configure AccessFlow",
+      "name": "AccessFlow documentation — install, configure and operate",
+      "description": "Operator and admin documentation for AccessFlow \u2014 install it, complete first-run setup, and configure every entity in the review pipeline.",
+      "inLanguage": "en",
+      "articleSection": "Documentation",
+      "datePublished": "2026-05-14",
+      "dateModified": "2026-12-18",
+      "url": "https://accessflow.io/docs/",
+      "mainEntityOfPage": "https://accessflow.io/docs/",
+      "image": "https://accessflow.io/og-image.png",
+      "isPartOf": {
+        "@id": "https://accessflow.io/#website"
+      },
+      "about": {
+        "@id": "https://accessflow.io/#software"
+      },
+      "author": {
+        "@id": "https://accessflow.io/#org"
+      },
+      "publisher": {
+        "@id": "https://accessflow.io/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://accessflow.io/docs/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AccessFlow",
+          "item": "https://accessflow.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Documentation",
+          "item": "https://accessflow.io/docs/"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://accessflow.io/#org",
+      "name": "bablsoft",
+      "alternateName": "bablsoft (maker of AccessFlow)",
+      "url": "https://accessflow.io/",
+      "logo": "https://accessflow.io/logo.png",
+      "description": "bablsoft builds AccessFlow, an open-source access proxy that puts AI review, human approval workflows and a tamper-evident audit log in front of databases, cloud data warehouses and outbound APIs.",
+      "sameAs": [
+        "https://github.com/bablsoft",
+        "https://github.com/bablsoft/accessflow",
+        "https://x.com/AccessFlowIO"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://accessflow.io/#software",
+      "name": "AccessFlow",
+      "alternateName": ["AccessFlow by bablsoft", "bablsoft AccessFlow"],
+      "sameAs": ["https://github.com/bablsoft/accessflow"],
+      "url": "https://accessflow.io/",
+      "applicationCategory": "DeveloperApplication",
+      "publisher": { "@id": "https://accessflow.io/#org" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://accessflow.io/#website",
+      "url": "https://accessflow.io/",
+      "name": "AccessFlow",
+      "publisher": { "@id": "https://accessflow.io/#org" },
+      "inLanguage": "en"
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+
+<header class="nav">
+    <div class="wrap nav-inner">
+      <a href="/#top" class="logo">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="3" width="20" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+            <rect x="2" y="15" width="20" height="6" rx="1" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 9v2M12 9v2M16 9v2" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 13v2M12 13v2M16 13v2" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </span>
+        accessflow
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/features/">Features</a>
+        <a href="/connectors/">Connectors</a>
+        <a href="/use-cases/">Use cases</a>
+        <a href="/security/">Security</a>
+        <a href="/roadmap/">Roadmap</a>
+        <a href="/docs/" aria-current="page" class="nav-link-active">Docs</a>
+      </nav>
+      <details class="nav-mobile">
+        <summary aria-label="Open navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </summary>
+        <nav class="nav-mobile-panel" aria-label="Mobile primary">
+          <a href="/features/">Features</a>
+          <a href="/connectors/">Connectors</a>
+          <a href="/use-cases/">Use cases</a>
+          <a href="/security/">Security</a>
+          <a href="/roadmap/">Roadmap</a>
+          <a href="/docs/" aria-current="page" class="nav-link-active">Docs</a>
+          <div class="nav-mobile-divider" aria-hidden="true"></div>
+          <a href="/#install">Quick start</a>
+          <button class="theme-toggle nav-mobile-theme" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false">
+            <svg class="theme-toggle-icon theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <svg class="theme-toggle-icon theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span class="nav-mobile-theme-label">Switch theme</span>
+          </button>
+        </nav>
+      </details>
+      <div class="nav-right">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false" title="Toggle theme">
+          <svg class="theme-toggle-icon theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="theme-toggle-icon theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <a class="gh-stars" href="https://github.com/bablsoft/accessflow" aria-label="View on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true">
+            <path d="M12 2C6.5 2 2 6.6 2 12.3c0 4.5 2.9 8.4 7 9.7.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.7-1.4-2.3-.3-4.6-1.2-4.6-5.1 0-1.1.4-2 1-2.8-.1-.3-.5-1.3.1-2.7 0 0 .8-.3 2.8 1.1.8-.2 1.7-.3 2.5-.3.9 0 1.7.1 2.5.3 1.9-1.4 2.8-1.1 2.8-1.1.5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.8 0 3.9-2.3 4.8-4.6 5 .4.3.7 1 .7 1.9v2.8c0 .3.2.6.7.5 4.1-1.4 7-5.2 7-9.7C22 6.6 17.5 2 12 2z"/>
+          </svg>
+          bablsoft/accessflow
+        </a>
+        <a href="/#install" class="btn btn-ghost">Quick start</a>
+        <a href="/#install" class="btn btn-primary">
+          Get AccessFlow
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="docs-main">
+    <div class="wrap docs-layout">
+
+      <aside class="docs-sidebar" aria-label="Documentation table of contents">
+        <details class="docs-sidebar-mobile" open>
+          <summary>On this page</summary>
+          <nav class="docs-toc">
+            <p class="docs-toc-label">Overview</p>
+            <a href="#getting-started">Read this first</a>
+            <a href="#chapters">Every chapter</a>
+            <a href="#further-reading">Further reading</a>
+            <p class="docs-toc-label">Documentation</p>
+            <a href="/docs/" class="docs-toc-current" aria-current="page">Overview</a>
+            <a href="/docs/install/">Install & first run</a>
+            <p class="docs-toc-label">Guides</p>
+            <a href="/docs/guides/">All guides</a>
+            <a href="/docs/guides/first-query/">Run your first query</a>
+            <a href="/docs/guides/datasource/">Add a datasource</a>
+            <a href="/docs/guides/notifications/">Send notifications</a>
+            <a href="/docs/guides/team/">Invite your team</a>
+            <a href="/docs/guides/sso/">Connect SSO</a>
+            <a href="/docs/guides/ai-analysis/">Turn on AI analysis</a>
+            <a href="/docs/guides/api-governance/">Govern an API call</a>
+            <a href="/docs/guides/deployment-approval/">Gate a CI/CD pipeline</a>
+            <a href="/docs/guides/terraform/">Automate with Terraform</a>
+            <a href="/docs/guides/help-assistant/">Ask the help assistant</a>
+            <p class="docs-toc-label">Reference</p>
+            <a href="/docs/configuration/users-roles/">Users & roles</a>
+            <a href="/docs/configuration/datasources/">Datasources</a>
+            <a href="/docs/configuration/connectors/">Connectors</a>
+            <a href="/docs/configuration/review-workflows/">Review workflows</a>
+            <a href="/docs/configuration/ai/">AI</a>
+            <a href="/docs/configuration/auth/">Auth & SSO</a>
+            <a href="/docs/configuration/notifications/">Notifications</a>
+            <a href="/docs/configuration/audit-compliance/">Audit & compliance</a>
+            <a href="/docs/workflows/">End-user workflows</a>
+            <a href="/docs/iac/">Infrastructure as Code</a>
+            <a href="/docs/integrations/">Integrations &amp; boundaries</a>
+          </nav>
+        </details>
+      </aside>
+
+      <article class="docs-content">
+
+        <header class="docs-hero">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="/">AccessFlow</a></li>
+              <li><span aria-current="page">Documentation</span></li>
+            </ol>
+          </nav>
+          <span class="eyebrow">Documentation</span>
+          <h1>Run and configure AccessFlow.</h1>
+          <p class="docs-updated">Last updated <time datetime="2026-12-18">18 December 2026</time></p>
+        </header>
+
+<section id="getting-started" class="docs-section">
+          <h2>Read this first</h2>
+
+          <h3 id="what-is-accessflow">What is AccessFlow?</h3>
+          <p>
+            AccessFlow is a self-hosted query proxy. Your team connects to AccessFlow instead of
+            connecting to the database directly. Every statement is parsed, classified, optionally
+            AI-reviewed, and routed through a configurable human-approval workflow before it touches
+            the database — and customer-database credentials never leave the proxy.
+          </p>
+          <p>
+            The engines it proxies are PostgreSQL, MySQL, MariaDB, Oracle, and Microsoft SQL Server
+            (or any other JDBC-compatible engine, via an admin-uploaded driver); the NoSQL document
+            engines MongoDB and Couchbase; the NoSQL key-value engines Redis and Amazon DynamoDB;
+            the NoSQL wide-column engines Apache Cassandra and ScyllaDB; the NoSQL search engines
+            Elasticsearch and OpenSearch; the NoSQL graph engine Neo4j; and the cloud data
+            warehouses Snowflake, Google BigQuery, and Databricks SQL.
+          </p>
+          <p>
+            This guide is split into three parts: <a href="/docs/install/#running">running</a> AccessFlow (pick
+            one of three deployment modes), <a href="/docs/install/#first-run">first-time setup</a> (browser
+            wizard or GitOps env vars), and <a href="/docs/configuration/users-roles/">configuration</a> (every
+            entity an admin manages through the UI or REST API).
+          </p>
+          <p>
+            The same review, approval, and audit machinery governs two further request surfaces:
+            outbound <a href="/docs/configuration/connectors/#cfg-api-connectors">API calls</a>
+            (REST, SOAP, GraphQL, gRPC) and
+            <a href="/docs/configuration/review-workflows/#cfg-deployment-pipelines">CI/CD
+            deployments</a> — where a pipeline triggers a governed release request with an API key
+            and blocks on a fail-closed
+            <a href="/docs/iac/#iac-deployment-gate">deployment gate</a> until every required
+            approval is granted, with freeze windows, audited break-glass, and post-deploy outcome
+            reporting.
+          </p>
+
+          <div class="docs-callout info">
+            <strong>Versions referenced.</strong> Internal store is PostgreSQL 18; cache is
+            Redis 8 (used for token revocation and scheduler locks). The backend service and
+            the React-based admin SPA are both shipped as container images — see
+            <a href="/#install">the Install section</a> on the homepage for the
+            canonical pinned versions, and the <a href="/docs/install/#run-manual">Manual / from source</a>
+            section below for build-time toolchain requirements.
+          </div>
+          <div class="docs-callout">
+            <strong>Sizing.</strong> Two reference points:
+            <ul>
+              <li><strong>Evaluation</strong> — 2 vCPU · 4 GB RAM · 10 GB SSD on a single host. Fits the Docker Compose demo (backend + frontend + Postgres + Redis) with headroom.</li>
+              <li><strong>Production</strong> — backend is stateless: run two or more replicas of (2 vCPU · 2 GB RAM) behind any L7 load balancer. Internal Postgres needs roughly 2 vCPU · 4 GB RAM · 50 GB SSD (audit log dominates disk growth — provision higher IOPS for high-volume orgs). Redis needs ~1 vCPU · 1 GB RAM. Frontend is static — front it with a CDN or any nginx pod.</li>
+            </ul>
+            Numbers are starting points for an org of roughly fifty reviewers and a few hundred daily queries. Scale backend replicas first when you outgrow them.
+          </div>
+        </section>
+
+        <section id="chapters" class="docs-section">
+          <h2>Every chapter</h2>
+          <p>The reference chapters stand alone and can be read in any order. The <a href="/docs/guides/">Guides</a> are ordered — start with running your first query.</p>
+          <div class="docs-grid">
+            <a href="/docs/install/" class="doc-card">
+              <span class="doc-num">01</span>
+              <h3>Install & first run</h3>
+              <p>Run AccessFlow with Docker Compose, Kubernetes and Helm, or from source, then complete first-time setup with the browser wizard or GitOps bootstrap.</p>
+            </a>
+            <a href="/docs/guides/" class="doc-card">
+              <span class="doc-num">02</span>
+              <h3>Guides</h3>
+              <p>Step-by-step manuals for setting up AccessFlow — your first governed query, datasources, notifications, users, SSO, AI analysis, API and deployment governance, Terraform, and the in-app help assistant that answers questions about all of it.</p>
+            </a>
+            <a href="/docs/configuration/users-roles/" class="doc-card">
+              <span class="doc-num">03</span>
+              <h3>Users & roles</h3>
+              <p>Configure AccessFlow organizations, quotas, users, RBAC roles, groups and service accounts, network zones, and grant just-in-time or break-glass access.</p>
+            </a>
+            <a href="/docs/configuration/datasources/" class="doc-card">
+              <span class="doc-num">04</span>
+              <h3>Datasources</h3>
+              <p>Add governed datasources to AccessFlow, tag sensitive columns, apply masking, row-level security, and result-export policies, upload JDBC drivers, and watch pool health.</p>
+            </a>
+            <a href="/docs/configuration/connectors/" class="doc-card">
+              <span class="doc-num">05</span>
+              <h3>Connectors</h3>
+              <p>Install SQL, NoSQL and data-warehouse engine connectors from the AccessFlow catalog, and register outbound REST, SOAP, GraphQL and gRPC API connectors.</p>
+            </a>
+            <a href="/docs/configuration/review-workflows/" class="doc-card">
+              <span class="doc-num">06</span>
+              <h3>Review workflows</h3>
+              <p>Build multi-stage approval chains with AccessFlow review plans, automate decisions with routing policies and SQL review rules, and run access recertification campaigns.</p>
+            </a>
+            <a href="/docs/configuration/ai/" class="doc-card">
+              <span class="doc-num">07</span>
+              <h3>AI</h3>
+              <p>Configure AI providers for AccessFlow query risk analysis, add a RAG knowledge base, trace prompts with Langfuse, and enable behavioural anomaly detection.</p>
+            </a>
+            <a href="/docs/configuration/auth/" class="doc-card">
+              <span class="doc-num">08</span>
+              <h3>Auth & SSO</h3>
+              <p>Connect AccessFlow to your identity provider with OAuth 2.0 / OIDC or SAML 2.0 single sign-on — Google, GitHub, Microsoft, GitLab, Okta, Keycloak and more.</p>
+            </a>
+            <a href="/docs/configuration/notifications/" class="doc-card">
+              <span class="doc-num">09</span>
+              <h3>Notifications</h3>
+              <p>Route AccessFlow review and audit events to email, Slack, Discord, Telegram, Teams, PagerDuty, ServiceNow, Jira and signed webhooks, and configure system SMTP.</p>
+            </a>
+            <a href="/docs/configuration/audit-compliance/" class="doc-card">
+              <span class="doc-num">10</span>
+              <h3>Audit & compliance</h3>
+              <p>Read the AccessFlow tamper-evident audit log, generate signed compliance exports, run retention and right-to-erasure policies, and use the personalized dashboard.</p>
+            </a>
+            <a href="/docs/workflows/" class="doc-card">
+              <span class="doc-num">11</span>
+              <h3>End-user workflows</h3>
+              <p>How analysts submit queries and API calls in AccessFlow, draft SQL from natural language, schedule one-off or recurring runs, and how reviewers approve or reject them.</p>
+            </a>
+            <a href="/docs/iac/" class="doc-card">
+              <span class="doc-num">12</span>
+              <h3>Infrastructure as Code</h3>
+              <p>Manage AccessFlow declaratively with the Terraform / OpenTofu provider, service-account API keys, and the reusable GitHub Actions and GitLab CI templates.</p>
+            </a>
+            <a href="/docs/integrations/" class="doc-card">
+              <span class="doc-num">13</span>
+              <h3>Integrations &amp; boundaries</h3>
+              <p>Every way into AccessFlow — web UI, REST API, MCP, Terraform, CI — and what it is not: no ODBC/JDBC/ADO.NET driver, no database wire protocol, no SaaS.</p>
+            </a>
+          </div>
+        </section>
+
+<section id="further-reading" class="docs-section">
+          <h2>Further reading</h2>
+          <p>
+            This page covers what an operator needs to run and configure AccessFlow. For deeper
+            internals — module boundaries, the proxy engine, the audit log's HMAC chain, the full
+            REST + WebSocket spec — see the engineering chapters in
+            <a href="https://github.com/bablsoft/accessflow/tree/main/docs">the docs/ folder on
+            GitHub</a>:
+          </p>
+          <ul class="docs-link-list">
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/02-architecture.md">02 · Architecture</a> — subsystems, technology stack, request flow.</li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/04-api-spec.md">04 · REST API</a> — every endpoint, request body, and WebSocket event.</li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/05-backend.md">05 · Backend</a> — proxy engine, workflow state machine, AI analyzer internals.</li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/07-security.md">07 · Security</a> — auth, authorization matrix, encryption, audit integrity.</li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/08-notifications.md">08 · Notifications</a> — event types, channel configs, signed webhook payloads.</li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/09-deployment.md">09 · Deployment</a> — full env-var reference, Helm values, Bootstrap GitOps tree.</li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/16-iac.md">16 · Infrastructure as Code</a> — Terraform/OpenTofu provider, CI Actions, registry publishing.</li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/17-api-governance.md">17 · API Access Governance</a> — connectors, schema ingestion, masking, dynamic variables.</li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/18-deployment-governance.md">18 · Deployment governance</a> — pipelines, the fail-closed gate, freeze windows, outcome reporting.</li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/19-sql-review.md">19 · SQL review rules</a> — the rule catalog, per-environment severities, why a block escalates and never rejects.</li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/20-schema-change-governance.md">20 · Schema change governance</a> — change sets promoted environment by environment, the save-time checks, no rollback, and what drift detection can and cannot see.</li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/22-service-accounts.md">22 · Service accounts</a> — identities for pipelines and AI agents: keys, rotation, tool limits, rate limits, acting for a person.</li>
+          </ul>
+        </section>
+
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="/#top" class="logo">
+            <span class="logo-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="2" y="3" width="20" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+                <rect x="2" y="15" width="20" height="6" rx="1" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+                <path d="M8 9v2M12 9v2M16 9v2" stroke="currentColor" stroke-width="1.6" />
+                <path d="M8 13v2M12 13v2M16 13v2" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </span>
+            accessflow
+          </a>
+          <p class="footer-tag">Open-source database &amp; API access governance. Self-hosted, AI-assisted, audit-ready.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="/features/">Features</a></li>
+            <li><a href="/features/database-access-governance/">Database governance</a></li>
+            <li><a href="/features/api-access-governance/">API governance</a></li>
+            <li><a href="/features/deployment-governance/">Deployment governance</a></li>
+            <li><a href="/connectors/">Connectors</a></li>
+            <li><a href="/use-cases/">Use cases</a></li>
+            <li><a href="/security/">Security</a></li>
+            <li><a href="/#how">How it works</a></li>
+            <li><a href="/roadmap/">Roadmap</a></li>
+            <li><a href="/changelog/">Changelog</a></li>
+            <li><a href="/ai-agents/">AI agents</a></li>
+            <li><a href="/#install">Quick start</a></li>
+            <li><a href="/#questions">Questions</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Compare</h3>
+          <ul>
+            <li><a href="/compare/">All comparisons</a></li>
+            <li><a href="/compare/accessflow-vs-bytebase/">vs Bytebase</a></li>
+            <li><a href="/compare/accessflow-vs-hoop-dev/">vs hoop.dev</a></li>
+            <li><a href="/compare/open-source-strongdm-alternative/">StrongDM alternative</a></li>
+            <li><a href="/compare/open-source-teleport-database-access-alternative/">Teleport alternative</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Docs</h3>
+          <ul>
+            <li><a href="/docs/">User documentation</a></li>
+            <li><a href="/docs/install/">Install &amp; first run</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/docs/configuration/auth/">Auth &amp; SSO</a></li>
+            <li><a href="/docs/workflows/">End-user workflows</a></li>
+            <li><a href="/docs/iac/">Infrastructure as Code</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/04-api-spec.md">REST API (GitHub)</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Community</h3>
+          <ul>
+            <li><a href="https://github.com/bablsoft/accessflow">GitHub</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/discussions">Discussions</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/issues">Issues</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/CLAUDE.md">Agent rulebook</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/LICENSE.md">Apache 2.0 license</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/security">Security policy</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/issues/new">Report an issue</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bar">
+        <span>© 2026 AccessFlow contributors · Apache 2.0</span>
+        <span class="footer-social">
+          <a href="https://x.com/AccessFlowIO" aria-label="AccessFlow on X" title="AccessFlow on X">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+          </a>
+        </span>
+        <span class="status"><span class="status-dot" aria-hidden="true"></span> v2.10 generally available</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

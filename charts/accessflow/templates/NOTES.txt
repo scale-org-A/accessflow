@@ -1,0 +1,110 @@
+AccessFlow {{ .Chart.AppVersion }} has been installed as release "{{ .Release.Name }}" in namespace "{{ .Release.Namespace }}".
+
+{{- if and .Values.ingress.enabled .Values.route.enabled }}
+
+WARNING: ingress.enabled and route.enabled are both true, so this release publishes
+AccessFlow twice — once through the Ingress and once through the Gateway API
+HTTPRoute. Set ingress.enabled=false if you meant to migrate to Gateway API.
+{{- end }}
+
+{{- if .Values.ingress.enabled }}
+
+Visit the application at:
+{{- range .Values.ingress.hosts }}
+{{- $scheme := "http" }}
+{{- if $.Values.ingress.tls.enabled }}{{ $scheme = "https" }}{{ end }}
+  {{ $scheme }}://{{ .host }}/
+{{- end }}
+{{- if not .Values.ingress.tls.enabled }}
+
+TLS is disabled on the Ingress. To enable HTTPS, set ingress.tls.enabled=true
+and either supply a Secret via ingress.tls.secretName or add a cert-manager
+annotation under ingress.annotations.
+{{- end }}
+
+{{- else if .Values.route.enabled }}
+
+Visit the application through the Gateway this HTTPRoute is attached to:
+{{- range .Values.route.parentRefs }}
+  Gateway "{{ .name }}"{{ with .namespace }} in namespace "{{ . }}"{{ end }}{{ with .sectionName }}, listener "{{ . }}"{{ end }}
+{{- end }}
+{{- if .Values.route.hostnames }}
+{{- range .Values.route.hostnames }}
+  https://{{ . }}/
+{{- end }}
+{{- else }}
+
+  route.hostnames is empty, so this route matches EVERY hostname on the parent
+  Gateway's listeners, and its "/" rule absorbs any hostname no other route claims.
+  Set route.hostnames to scope it to the hosts you own.
+{{- end }}
+
+TLS is configured on the Gateway listener, not on the HTTPRoute — this chart cannot
+set it. Make sure the listener you attached to terminates HTTPS: /ws carries an
+access token in the query string and must not traverse a plaintext listener.
+
+{{- else }}
+
+Neither ingress.enabled nor route.enabled is set. Use kubectl port-forward to reach
+the services locally:
+
+  # Frontend (UI)
+  kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "accessflow.frontend.fullname" . }} 8080:{{ .Values.frontend.service.port }}
+
+  # Backend (API + WS)
+  kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "accessflow.backend.fullname" . }} 8081:{{ .Values.backend.service.port }}
+
+Then open http://localhost:8080
+{{- end }}
+
+Backend health endpoints (port {{ .Values.backend.service.port }}):
+  /actuator/health           — overall liveness + readiness
+  /actuator/health/liveness  — Kubernetes liveness probe target
+  /actuator/health/readiness — Kubernetes readiness probe target
+  /actuator/info             — build version metadata
+
+Secrets in use by this release:
+{{- if .Values.config.encryptionKey.existingSecret }}
+  - encryption key      →  Secret "{{ .Values.config.encryptionKey.existingSecret }}" (key: {{ default "value" .Values.config.encryptionKey.key }}) — externally managed
+{{- else }}
+  - encryption key      →  Secret "{{ include "accessflow.secrets.fullname" . }}" (key: ENCRYPTION_KEY) — auto-generated and preserved across upgrades
+{{- end }}
+{{- if .Values.config.jwtPrivateKey.existingSecret }}
+  - JWT private key     →  Secret "{{ .Values.config.jwtPrivateKey.existingSecret }}" (key: {{ default "value" .Values.config.jwtPrivateKey.key }}) — externally managed
+{{- else }}
+  - JWT private key     →  Secret "{{ include "accessflow.secrets.fullname" . }}" (key: JWT_PRIVATE_KEY) — auto-generated and preserved across upgrades
+{{- end }}
+{{- if .Values.postgresql.enabled }}
+{{- if eq (include "accessflow.db.chartManaged" .) "true" }}
+  - PostgreSQL password →  Secret "{{ include "accessflow.db.secrets.fullname" . }}" (key: password) — auto-generated, preserved across uninstall+reinstall via `helm.sh/resource-policy: keep`
+{{- else }}
+  - PostgreSQL password →  Secret "{{ tpl .Values.postgresql.auth.existingSecret . }}" (key: password) — externally managed
+{{- end }}
+{{- else if .Values.externalDatabase.existingSecret }}
+  - external DB password →  Secret "{{ .Values.externalDatabase.existingSecret }}" (key: {{ default "password" .Values.externalDatabase.existingSecretPasswordKey }})
+{{- end }}
+{{- if .Values.config.auditHmac.existingSecret }}
+  - audit HMAC key      →  Secret "{{ .Values.config.auditHmac.existingSecret }}" (key: {{ default "value" .Values.config.auditHmac.key }})
+{{- end }}
+
+> The chart-managed Secrets ("{{ include "accessflow.secrets.fullname" . }}"{{- if eq (include "accessflow.db.chartManaged" .) "true" }} and "{{ include "accessflow.db.secrets.fullname" . }}"{{- end }})
+> carry `helm.sh/resource-policy: keep` and survive `helm uninstall`. To rotate the
+> keys, delete the Secret first and re-run `helm upgrade`; existing encrypted datasource
+> credentials will become unreadable.
+
+{{- if .Values.postgresql.enabled }}
+{{- if (.Values.postgresql.pgvectorPortable | default dict).enabled }}
+
+pgvector: the bundled PostgreSQL pod overlays the portable vector.so from
+"{{ .Values.postgresql.pgvectorPortable.image.repository }}:{{ .Values.postgresql.pgvectorPortable.image.tag }}" (initContainer "pgvector-portable"), so
+vector indexes work on CPUs without AVX-512. If you override
+postgresql.primary.initContainers / extraVolumes / extraVolumeMounts, re-add its entries.
+{{- else }}
+
+WARNING: postgresql.pgvectorPortable.enabled=false — the bundled image's vector.so needs
+AVX-512. On CPUs without it (e.g. AMD EPYC Rome) every vector index build crashes
+PostgreSQL with "signal 4: Illegal instruction".
+{{- end }}
+{{- end }}
+
+See docs/09-deployment.md for the full configuration reference and post-install hardening checklist.

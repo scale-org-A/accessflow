@@ -1,0 +1,189 @@
+/* In-app documentation help chat (AF-906). Design tokens only — no literal colours. */
+
+.af-help-launcher {
+  position: fixed;
+  right: var(--sp-6);
+  bottom: var(--sp-6);
+  z-index: 900;
+  box-shadow: var(--shadow-lg);
+}
+
+.af-help-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.af-help-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.af-help-message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  max-width: 92%;
+}
+.af-help-message-user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.af-help-message-assistant {
+  align-self: flex-start;
+}
+
+.af-help-bubble {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3);
+  /* A question the user typed is plain text; preserve their own line breaks without turning any of
+     it into markup. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.55;
+}
+/* An answer carries its own block structure (AF-919), so the breaks are elements, not whitespace. */
+.af-help-bubble-rich {
+  white-space: normal;
+}
+.af-help-message-user .af-help-bubble {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+  color: var(--fg);
+}
+.af-help-message-assistant .af-help-bubble {
+  background: var(--bg-elev);
+  color: var(--fg);
+}
+.af-help-message-pending .af-help-bubble {
+  opacity: 0.65;
+}
+
+.af-help-citations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.af-help-citation {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  max-width: 100%;
+  padding: 2px var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-sunken);
+  color: var(--fg-muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+.af-help-citation:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--accent-strong);
+}
+.af-help-citation-index {
+  color: var(--fg-subtle);
+  font-variant-numeric: tabular-nums;
+}
+.af-help-citation-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.af-help-composer {
+  border-top: 1px solid var(--border);
+  padding: var(--sp-3) var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  background: var(--bg-elev);
+}
+.af-help-composer-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.af-help-composer-hint {
+  color: var(--fg-subtle);
+  font-size: 12px;
+}
+
+/* Assistant answers, rendered from the closed markdown subset in HelpChatMarkdown (AF-919).
+   Tokens only — and nothing here may introduce an anchor or an image. */
+.af-help-md > *:first-child {
+  margin-top: 0;
+}
+.af-help-md > *:last-child {
+  margin-bottom: 0;
+}
+.af-help-md p {
+  margin: 0 0 var(--sp-2);
+}
+.af-help-md h3,
+.af-help-md h4,
+.af-help-md h5,
+.af-help-md h6 {
+  margin: var(--sp-3) 0 var(--sp-2);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--fg);
+}
+.af-help-md ul,
+.af-help-md ol {
+  margin: 0 0 var(--sp-2);
+  padding-inline-start: var(--sp-5);
+}
+.af-help-md li {
+  margin-bottom: var(--sp-1);
+}
+.af-help-md li > p {
+  margin-bottom: 0;
+}
+.af-help-md li > ul,
+.af-help-md li > ol {
+  margin-top: var(--sp-1);
+  margin-bottom: 0;
+}
+.af-help-md blockquote {
+  margin: 0 0 var(--sp-2);
+  padding-inline-start: var(--sp-3);
+  border-inline-start: 2px solid var(--border);
+  color: var(--fg-muted);
+}
+.af-help-md code {
+  padding: 1px 4px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-sunken);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+/* A fenced block scrolls itself rather than widening the drawer — the bubble's `overflow-wrap`
+   cannot break a long command, so the block has to own the overflow. */
+.af-help-md-code {
+  margin: 0 0 var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-sunken);
+  overflow-x: auto;
+  max-width: 100%;
+}
+.af-help-md-code code {
+  display: block;
+  padding: 0;
+  background: none;
+  white-space: pre;
+  overflow-wrap: normal;
+}

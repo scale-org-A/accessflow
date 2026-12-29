@@ -1,0 +1,404 @@
+/* Shared page primitives — see .claude/patterns/frontend-page.md */
+
+.af-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.af-page-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--sp-5) var(--gutter) var(--sp-8);
+}
+.af-page-body--flush {
+  padding: 0 var(--sp-3);
+}
+.af-page-body-inner {
+  margin: 0 auto;
+  width: 100%;
+}
+.af-page-body--reading .af-page-body-inner {
+  max-width: var(--w-reading);
+}
+.af-page-body--form .af-page-body-inner {
+  max-width: var(--w-form);
+  margin-left: 0;
+}
+
+.af-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--gutter);
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.af-filter-bar-search {
+  width: 260px;
+  max-width: 100%;
+}
+.af-filter-bar-search .anticon {
+  color: var(--fg-faint);
+}
+.af-filter-bar-count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.af-data-table-loading {
+  padding: var(--sp-4);
+}
+.af-data-table .af-row-clickable {
+  cursor: pointer;
+}
+.af-data-table .af-row-clickable:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.af-surface {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+.af-surface-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 10px var(--sp-4);
+  border-bottom: 1px solid var(--border);
+}
+.af-surface-icon {
+  color: var(--fg-muted);
+}
+.af-surface-title {
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+.af-surface-body--padded {
+  padding: var(--sp-4);
+}
+.af-surface--collapsed > .af-surface-header {
+  border-bottom: 0;
+}
+.af-surface-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.af-surface-chevron {
+  font-size: var(--text-2xs);
+  color: var(--fg-faint);
+  transform: rotate(90deg);
+  transition: transform var(--dur-1) var(--ease-out);
+}
+.af-surface--collapsed .af-surface-chevron {
+  transform: none;
+}
+.af-surface-summary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+
+.af-section {
+  margin-bottom: var(--sp-8);
+}
+.af-section-title {
+  margin: 0 0 var(--sp-1);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.af-section-description {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+.af-section-title + .af-section-content {
+  margin-top: var(--sp-3);
+}
+
+.af-route-fallback {
+  padding: var(--sp-6) var(--gutter);
+}
+
+@media (max-width: 720px) {
+  .af-page-body {
+    padding: var(--sp-4);
+  }
+  .af-filter-bar {
+    padding: var(--sp-3) var(--sp-4);
+  }
+  .af-filter-bar-search {
+    width: 100%;
+  }
+  .af-route-fallback {
+    padding: var(--sp-4);
+  }
+}
+
+.af-form-actions {
+  position: sticky;
+  /* Reach past the scroller's bottom padding, so nothing scrolls into view beneath the bar. */
+  bottom: calc(-1 * var(--sp-8));
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+  padding: var(--sp-3) 0 calc(var(--sp-3) + var(--sp-8));
+  margin-bottom: calc(-1 * var(--sp-8));
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+.af-form-actions-hint {
+  margin-left: var(--sp-2);
+  font-size: var(--text-xs);
+  color: var(--warning);
+}
+
+/* Main column beside a fixed-width aside (a submit / preview / summary card). The main track
+   may shrink below its content, so a long unbroken line truncates or scrolls instead of pushing
+   the aside off the page; under 900px the aside drops below. */
+.af-main-aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--af-aside-w, 320px);
+  align-items: start;
+}
+.af-main-aside > * {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .af-main-aside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Draggable divider on the edge of a fixed-width side panel. The owner positions it. */
+.af-resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  z-index: 2;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.af-resize-handle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 3px;
+  background: transparent;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.af-resize-handle:hover::after,
+.af-resize-handle:active::after,
+.af-resize-handle:focus-visible::after {
+  background: var(--accent);
+}
+
+/* A settings page with a grouped tab list beside its content. */
+.af-split {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  border-top: 1px solid var(--border);
+}
+.af-split-panel {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+.af-grouped-tabs {
+  flex: none;
+  width: 220px;
+  overflow-y: auto;
+  padding: var(--sp-4) var(--sp-3);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.af-grouped-tabs-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.af-grouped-tabs-heading {
+  padding: 0 var(--sp-2) var(--sp-1);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+  white-space: nowrap;
+}
+.af-grouped-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  color: var(--fg-muted);
+  padding: 6px var(--sp-2);
+  border-radius: var(--radius);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+.af-grouped-tab:hover {
+  background: var(--bg-hover);
+  color: var(--fg);
+}
+.af-grouped-tab-active,
+.af-grouped-tab-active:hover {
+  background: var(--bg-active);
+  color: var(--fg);
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .af-split {
+    flex-direction: column;
+  }
+  .af-grouped-tabs {
+    width: auto;
+    flex-direction: row;
+    align-items: flex-end;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: var(--sp-2) var(--sp-4);
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+    /* Fade the trailing edge, so it reads as a strip that scrolls. */
+    mask-image: linear-gradient(to right, black calc(100% - 32px), transparent);
+  }
+  .af-grouped-tabs-group {
+    flex: none;
+    flex-flow: row wrap;
+    align-items: center;
+    width: max-content;
+  }
+  .af-grouped-tabs-heading {
+    flex-basis: 100%;
+  }
+}
+
+/* Wizards: step band, a scrolling body of limited width, and a footer that stays in view. */
+.af-wizard-band {
+  padding: var(--sp-4) var(--gutter);
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border);
+}
+.af-wizard-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--sp-6) var(--gutter) var(--sp-8);
+}
+.af-wizard-content--form {
+  max-width: var(--w-form);
+}
+.af-wizard-content--reading {
+  max-width: var(--w-reading);
+}
+.af-wizard-step-title {
+  margin: 0 0 var(--sp-1);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  outline: none;
+}
+.af-wizard-step-description {
+  margin: 0 0 var(--sp-5);
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+.af-wizard-step-title:last-child,
+.af-wizard-step-title + :not(.af-wizard-step-description) {
+  margin-top: var(--sp-4);
+}
+.af-wizard-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--gutter);
+  border-top: 1px solid var(--border);
+  background: var(--bg-elev);
+}
+.af-wizard-footer-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.af-wizard-steps-compact {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  font-size: var(--text-sm);
+}
+.af-wizard-steps-count {
+  color: var(--fg-muted);
+}
+.af-wizard-steps-current {
+  font-weight: 600;
+}
+.af-wizard-footer-status {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+.af-wizard-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 var(--sp-4);
+}
+.af-wizard-fields-wide {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 720px) {
+  .af-wizard-band,
+  .af-wizard-body,
+  .af-wizard-footer {
+    padding-left: var(--sp-4);
+    padding-right: var(--sp-4);
+  }
+  .af-wizard-band {
+    padding-top: var(--sp-3);
+    padding-bottom: var(--sp-3);
+  }
+}

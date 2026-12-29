@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Terraform / OpenTofu provider &amp; CI Actions — AccessFlow docs</title>
+  <meta name="description" content="Manage AccessFlow declaratively with the Terraform / OpenTofu provider, service-account API keys, and the reusable GitHub Actions and GitLab CI templates." />
+
+  <link rel="canonical" href="https://accessflow.io/docs/iac/" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="bablsoft" />
+  <meta name="theme-color" content="#080A11" />
+  <meta name="color-scheme" content="dark light" />
+
+  <script>
+    // Prevent FOUC: apply persisted theme before first paint.
+    (function () {
+      try {
+        var t = localStorage.getItem('accessflow.theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) { /* private mode — ignore */ }
+    })();
+  </script>
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="AccessFlow" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="Terraform / OpenTofu provider &amp; CI Actions — AccessFlow docs" />
+  <meta property="og:description" content="Manage AccessFlow declaratively with the Terraform / OpenTofu provider, service-account API keys, and the reusable GitHub Actions and GitLab CI templates." />
+  <meta property="og:url" content="https://accessflow.io/docs/iac/" />
+  <meta property="og:image" content="https://accessflow.io/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AccessFlow — governed database, API &amp; deployment access, built for engineers." />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Terraform / OpenTofu provider &amp; CI Actions — AccessFlow docs" />
+  <meta name="twitter:description" content="Manage AccessFlow declaratively with the Terraform / OpenTofu provider, service-account API keys, and the reusable GitHub Actions and GitLab CI templates." />
+  <meta name="twitter:image" content="https://accessflow.io/og-image.png" />
+  <meta name="twitter:image:alt" content="AccessFlow — governed database, API &amp; deployment access, built for engineers." />
+
+  <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/app.js" defer></script>
+  <script src="/vendor/motion-15.0.2.min.js" defer></script>
+  <script src="/motion.js" defer></script>
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://accessflow.io/docs/iac/#article",
+      "breadcrumb": { "@id": "https://accessflow.io/docs/iac/#breadcrumb" },
+      "headline": "Infrastructure as Code",
+      "name": "Terraform / OpenTofu provider & CI Actions \u2014 AccessFlow docs",
+      "description": "Manage AccessFlow declaratively with the Terraform / OpenTofu provider, service-account API keys, and the reusable GitHub Actions and GitLab CI templates.",
+      "inLanguage": "en",
+      "articleSection": "Infrastructure as Code",
+      "datePublished": "2026-08-03",
+      "dateModified": "2026-12-21",
+      "url": "https://accessflow.io/docs/iac/",
+      "mainEntityOfPage": "https://accessflow.io/docs/iac/",
+      "image": "https://accessflow.io/og-image.png",
+      "isPartOf": {
+        "@id": "https://accessflow.io/#website"
+      },
+      "about": {
+        "@id": "https://accessflow.io/#software"
+      },
+      "author": {
+        "@id": "https://accessflow.io/#org"
+      },
+      "publisher": {
+        "@id": "https://accessflow.io/#org"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://accessflow.io/docs/iac/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AccessFlow",
+          "item": "https://accessflow.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Documentation",
+          "item": "https://accessflow.io/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Infrastructure as Code",
+          "item": "https://accessflow.io/docs/iac/"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://accessflow.io/#org",
+      "name": "bablsoft",
+      "alternateName": "bablsoft (maker of AccessFlow)",
+      "url": "https://accessflow.io/",
+      "logo": "https://accessflow.io/logo.png",
+      "description": "bablsoft builds AccessFlow, an open-source access proxy that puts AI review, human approval workflows and a tamper-evident audit log in front of databases, cloud data warehouses and outbound APIs.",
+      "sameAs": [
+        "https://github.com/bablsoft",
+        "https://github.com/bablsoft/accessflow",
+        "https://x.com/AccessFlowIO"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://accessflow.io/#software",
+      "name": "AccessFlow",
+      "alternateName": ["AccessFlow by bablsoft", "bablsoft AccessFlow"],
+      "sameAs": ["https://github.com/bablsoft/accessflow"],
+      "url": "https://accessflow.io/",
+      "applicationCategory": "DeveloperApplication",
+      "publisher": { "@id": "https://accessflow.io/#org" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://accessflow.io/#website",
+      "url": "https://accessflow.io/",
+      "name": "AccessFlow",
+      "publisher": { "@id": "https://accessflow.io/#org" },
+      "inLanguage": "en"
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+
+<header class="nav">
+    <div class="wrap nav-inner">
+      <a href="/#top" class="logo">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="3" width="20" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+            <rect x="2" y="15" width="20" height="6" rx="1" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 9v2M12 9v2M16 9v2" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 13v2M12 13v2M16 13v2" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </span>
+        accessflow
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/features/">Features</a>
+        <a href="/connectors/">Connectors</a>
+        <a href="/use-cases/">Use cases</a>
+        <a href="/security/">Security</a>
+        <a href="/roadmap/">Roadmap</a>
+        <a href="/docs/" aria-current="page" class="nav-link-active">Docs</a>
+      </nav>
+      <details class="nav-mobile">
+        <summary aria-label="Open navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </summary>
+        <nav class="nav-mobile-panel" aria-label="Mobile primary">
+          <a href="/features/">Features</a>
+          <a href="/connectors/">Connectors</a>
+          <a href="/use-cases/">Use cases</a>
+          <a href="/security/">Security</a>
+          <a href="/roadmap/">Roadmap</a>
+          <a href="/docs/" aria-current="page" class="nav-link-active">Docs</a>
+          <div class="nav-mobile-divider" aria-hidden="true"></div>
+          <a href="/#install">Quick start</a>
+          <button class="theme-toggle nav-mobile-theme" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false">
+            <svg class="theme-toggle-icon theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <svg class="theme-toggle-icon theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span class="nav-mobile-theme-label">Switch theme</span>
+          </button>
+        </nav>
+      </details>
+      <div class="nav-right">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false" title="Toggle theme">
+          <svg class="theme-toggle-icon theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="theme-toggle-icon theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <a class="gh-stars" href="https://github.com/bablsoft/accessflow" aria-label="View on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true">
+            <path d="M12 2C6.5 2 2 6.6 2 12.3c0 4.5 2.9 8.4 7 9.7.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.7-1.4-2.3-.3-4.6-1.2-4.6-5.1 0-1.1.4-2 1-2.8-.1-.3-.5-1.3.1-2.7 0 0 .8-.3 2.8 1.1.8-.2 1.7-.3 2.5-.3.9 0 1.7.1 2.5.3 1.9-1.4 2.8-1.1 2.8-1.1.5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.8 0 3.9-2.3 4.8-4.6 5 .4.3.7 1 .7 1.9v2.8c0 .3.2.6.7.5 4.1-1.4 7-5.2 7-9.7C22 6.6 17.5 2 12 2z"/>
+          </svg>
+          bablsoft/accessflow
+        </a>
+        <a href="/#install" class="btn btn-ghost">Quick start</a>
+        <a href="/#install" class="btn btn-primary">
+          Get AccessFlow
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="docs-main">
+    <div class="wrap docs-layout">
+
+      <aside class="docs-sidebar" aria-label="Documentation table of contents">
+        <details class="docs-sidebar-mobile" open>
+          <summary>On this page</summary>
+          <nav class="docs-toc">
+            <p class="docs-toc-label">Infrastructure as Code</p>
+            <a href="#iac">Infrastructure as Code (Terraform / OpenTofu & CI Actions)</a>
+            <a href="#iac-deployment-gate">Deployment gate in CI</a>
+            <p class="docs-toc-label">Documentation</p>
+            <a href="/docs/">Overview</a>
+            <a href="/docs/install/">Install & first run</a>
+            <p class="docs-toc-label">Guides</p>
+            <a href="/docs/guides/">All guides</a>
+            <a href="/docs/guides/first-query/">Run your first query</a>
+            <a href="/docs/guides/datasource/">Add a datasource</a>
+            <a href="/docs/guides/notifications/">Send notifications</a>
+            <a href="/docs/guides/team/">Invite your team</a>
+            <a href="/docs/guides/sso/">Connect SSO</a>
+            <a href="/docs/guides/ai-analysis/">Turn on AI analysis</a>
+            <a href="/docs/guides/api-governance/">Govern an API call</a>
+            <a href="/docs/guides/deployment-approval/">Gate a CI/CD pipeline</a>
+            <a href="/docs/guides/terraform/">Automate with Terraform</a>
+            <a href="/docs/guides/help-assistant/">Ask the help assistant</a>
+            <p class="docs-toc-label">Reference</p>
+            <a href="/docs/configuration/users-roles/">Users & roles</a>
+            <a href="/docs/configuration/datasources/">Datasources</a>
+            <a href="/docs/configuration/connectors/">Connectors</a>
+            <a href="/docs/configuration/review-workflows/">Review workflows</a>
+            <a href="/docs/configuration/ai/">AI</a>
+            <a href="/docs/configuration/auth/">Auth & SSO</a>
+            <a href="/docs/configuration/notifications/">Notifications</a>
+            <a href="/docs/configuration/audit-compliance/">Audit & compliance</a>
+            <a href="/docs/workflows/">End-user workflows</a>
+            <a href="/docs/iac/" class="docs-toc-current" aria-current="page">Infrastructure as Code</a>
+            <a href="/docs/integrations/">Integrations &amp; boundaries</a>
+          </nav>
+        </details>
+      </aside>
+
+      <article class="docs-content">
+
+        <header class="docs-hero">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="/">AccessFlow</a></li>
+              <li><a href="/docs/">Documentation</a></li>
+              <li><span aria-current="page">Infrastructure as Code</span></li>
+            </ol>
+          </nav>
+          <span class="eyebrow">Documentation</span>
+          <h1>Infrastructure as Code.</h1>
+          <p class="docs-updated">Last updated <time datetime="2026-12-21">21 December 2026</time></p>
+        </header>
+
+<section id="iac" class="docs-section">
+          <h2>Infrastructure as Code (Terraform / OpenTofu &amp; CI Actions)</h2>
+          <div class="docs-callout info">
+            <strong>There is a guide for this.</strong> <a href="/docs/guides/terraform/">Manage AccessFlow with Terraform</a>
+            is the step-by-step version: get a service-account key, configure the provider, apply a first resource. This chapter is the reference behind it.
+          </div>
+          <p>
+            Beyond the env-driven GitOps bootstrap, AccessFlow ships an official
+            <strong>Terraform / OpenTofu provider</strong> (<code>bablsoft/accessflow</code>) and
+            reusable <strong>GitHub Actions</strong> + a <strong>GitLab CI template</strong> for
+            managing governance resources declaratively over the REST API. Both authenticate with an
+            API key — the provider manages datasources, review plans, routing / row-security /
+            masking policies, SQL review rulesets and custom rules, AI configs, and notification channels with the same authoritative-upsert
+            semantics as the bootstrap reconciler.
+          </p>
+
+          <h3>Can AccessFlow be managed with Terraform?</h3>
+          <p>
+            Yes. The official <code>bablsoft/accessflow</code> provider works with both Terraform and OpenTofu, and manages datasources, review plans, routing, row-security and masking policies, SQL review rulesets and custom SQL review rules, AI configs, and notification channels. It authenticates with a service-account API key and upserts declaratively, the same way the GitOps bootstrap reconciler does.
+          </p>
+
+          <h3 id="iac-service-account">Service-account API keys</h3>
+          <p>
+            A pipeline needs credentials without an interactive login, so it runs as a
+            <strong>service account</strong> — an account that can never sign in interactively, by
+            password or single sign-on, and authenticates only with an API key. Give each pipeline
+            its own, with a role that covers only what it manages.
+          </p>
+          <p>
+            <strong>From the admin screens</strong> (the usual way): Sidebar → <em>Security &amp;
+            Access</em> → <em>Identity</em> → <strong>Service accounts</strong> →
+            <strong>Create service account</strong>, then <strong>Issue key</strong> on its
+            <strong>API keys</strong> tab. The key is shown once. Keys issued there can be rotated
+            with a grace period — the old key keeps working for 24 hours by default
+            (<code>ACCESSFLOW_SERVICEACCOUNTS_ROTATION_GRACE</code>) while you swap the CI secret —
+            and revoked instantly. The same page sets request limits, an AI-agent tool allow-list,
+            and the people the account may act for. See
+            <a href="/docs/configuration/users-roles/#cfg-service-accounts">service accounts</a>.
+          </p>
+          <p>
+            <strong>Declared in configuration</strong> — for an account that must exist before
+            anyone signs in, such as the Terraform identity that provisions everything else. You
+            supply the raw key from a Secret (only its hash is stored; it is replaced in place when
+            it changes). Set these operator env vars (or the equivalent Helm
+            <code>bootstrap.serviceAccounts[]</code> with an <code>apiKeySecretRef</code>):
+          </p>
+          <ul>
+            <li><code>ACCESSFLOW_BOOTSTRAP_SERVICE_ACCOUNTS_0_EMAIL</code></li>
+            <li><code>ACCESSFLOW_BOOTSTRAP_SERVICE_ACCOUNTS_0_DISPLAY_NAME</code></li>
+            <li><code>ACCESSFLOW_BOOTSTRAP_SERVICE_ACCOUNTS_0_ROLE</code> — defaults to <code>ADMIN</code>, so always set the narrowest role that works; a later change is applied on the next restart</li>
+            <li><code>ACCESSFLOW_BOOTSTRAP_SERVICE_ACCOUNTS_0_API_KEY_NAME</code></li>
+            <li><code>ACCESSFLOW_BOOTSTRAP_SERVICE_ACCOUNTS_0_API_KEY</code> — the raw <code>af_</code>-prefixed token</li>
+            <li><code>ACCESSFLOW_BOOTSTRAP_SERVICE_ACCOUNTS_0_API_KEY_EXPIRES_AT</code> — optional ISO-8601</li>
+          </ul>
+          <p>
+            A declared account's name and role come from the configuration: they are set when the
+            account is created and applied again whenever the configuration changes, so narrowing
+            the role there and restarting narrows the account. The service-account screens will not
+            change them, and neither will the general user-management screens or API. A custom role the
+            account already has — one given to it before this release, or held by an account the
+            configuration later takes over — is kept — the configuration can only name a built-in role, so it
+            never overwrites one. Its limits, tool
+            allow-list and description stay editable. Its
+            declared key cannot be revoked or rotated from the screens either — the next change to
+            the configuration would bring it back. Rotate it by changing the Secret and restarting,
+            or deactivate the account in an emergency.
+          </p>
+          <p>
+            Every request an API key makes is counted against that identity — 120 per minute by
+            default (<code>ACCESSFLOW_SERVICEACCOUNTS_RATE_LIMIT_REQUESTS_PER_MINUTE</code>), with an
+            optional daily cap (<code>…_REQUESTS_PER_DAY</code>, unlimited by default). A service
+            account can carry its own limits, set by an admin on its <strong>Limits</strong> tab
+            (or <code>PUT /api/v1/admin/service-accounts/{id}</code>). Over the cap the API answers
+            HTTP 429 with a <code>Retry-After</code> header. Every wrapper on this page waits it
+            out rather than failing the job — the GitHub Actions and GitLab jobs for provisioning
+            and queries within their own timeout, the deployment-gate wrappers below within the
+            wait timeout, and the Terraform provider for up to five attempts — so a busy pipeline
+            slows down instead of breaking. A signed-in person in the browser is never limited.
+          </p>
+
+          <h3 id="iac-provider">Terraform / OpenTofu provider</h3>
+          <div class="code-block">
+            <div class="code-block-head">
+              <span class="mono">main.tf</span>
+              <button class="copy-btn" type="button" aria-label="Copy to clipboard">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1"/><path d="M3 11V3a1 1 0 0 1 1-1h8"/></svg>
+                <span data-copy-label>copy</span>
+              </button>
+            </div>
+<pre>terraform {
+  required_providers {
+    accessflow = { source = <span class="c-str">"bablsoft/accessflow"</span> }
+  }
+}
+
+provider <span class="c-str">"accessflow"</span> {
+  endpoint = <span class="c-str">"https://accessflow.example.com"</span> <span class="c-com"># or ACCESSFLOW_ENDPOINT</span>
+  api_key  = var.accessflow_api_key            <span class="c-com"># or ACCESSFLOW_API_KEY</span>
+}
+
+resource <span class="c-str">"accessflow_datasource"</span> <span class="c-str">"prod"</span> {
+  name     = <span class="c-str">"prod-postgres"</span>
+  db_type  = <span class="c-str">"POSTGRESQL"</span>
+  host     = <span class="c-str">"postgres.prod.internal"</span>
+  port     = 5432
+  ssl_mode = <span class="c-str">"REQUIRE"</span>
+}
+</pre>
+          </div>
+          <p>
+            Works with both <code>tofu</code> and <code>terraform</code>, and is published at
+            <a href="https://registry.terraform.io/providers/bablsoft/accessflow/latest" target="_blank" rel="noopener noreferrer">registry.terraform.io/providers/bablsoft/accessflow</a>
+            (and the OpenTofu registry as <code>bablsoft/accessflow</code>). Write-only secrets
+            (<code>password</code>, <code>api_key</code>, notification <code>config</code> values) are
+            never returned by the API, so the provider applies changes to them but can't detect
+            drift — treat the HCL as the source of truth.
+          </p>
+
+          <h4 id="iac-resources">Resources &amp; data sources</h4>
+          <p>
+            The provider drives the <strong>existing</strong> REST endpoints —
+            <code>/datasources</code>, <code>/review-plans</code>, <code>/admin/routing-policies</code>,
+            <code>/admin/ai-configs</code>, <code>/admin/notification-channels</code>, <code>/admin/sql-review-rulesets</code>, <code>/admin/sql-review-rules</code>, and the nested
+            <code>/datasources/{id}/{row-security,masking}-policies</code>. No AccessFlow-specific
+            endpoints were added for it. Idempotency comes from Terraform state (create → store UUID →
+            read / update / delete by id), matching the bootstrap reconciler's authoritative-upsert
+            intent.
+          </p>
+          <div class="docs-table-wrap">
+            <table class="docs-table">
+              <thead>
+                <tr><th>Resource</th><th>Notes</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>accessflow_datasource</code></td><td>Create / read / update / delete, plus import by UUID</td></tr>
+                <tr><td><code>accessflow_review_plan</code></td><td>Nested <code>approvers</code> and <code>notify_channels</code></td></tr>
+                <tr><td><code>accessflow_routing_policy</code></td><td><code>condition</code> is the typed tree as a JSON string</td></tr>
+                <tr><td><code>accessflow_row_security_policy</code></td><td>Nested under a datasource; import as <code>datasource_id/policy_id</code></td></tr>
+                <tr><td><code>accessflow_masking_policy</code></td><td>Nested under a datasource; import as <code>datasource_id/policy_id</code></td></tr>
+                <tr><td><code>accessflow_ai_config</code></td><td><code>api_key</code> is write-only</td></tr>
+                <tr><td><code>accessflow_notification_channel</code></td><td><code>config</code> map; <code>channel_type</code> is immutable and forces replacement</td></tr>
+                <tr><td><code>accessflow_sql_review_ruleset</code></td><td>Deterministic SQL review rules; <code>rules</code> is a set of <code>rule_id</code> / <code>severity</code> / <code>params</code>, and leaving <code>environment</code> out makes it the organization-wide default. Pair it with the datasource's <code>environment</code> attribute</td></tr>
+                <tr><td><code>accessflow_sql_review_rule</code></td><td>A custom SQL review rule your organization defines: a <code>condition</code> (the typed criteria tree as a JSON string), a message, a category and a default severity. Its <code>rule_id</code> starts with <code>custom_</code> and cannot change — editing it replaces the rule. List it in a ruleset by <code>rule_id</code> like a built-in rule</td></tr>
+                <tr><td><code>accessflow_decision_hook</code></td><td>The <a href="/docs/configuration/review-workflows/#cfg-decision-hooks">external decision hook</a> asked about queries no routing policy matched. <code>secret</code> is write-only and sent only when it changes; leaving <code>datasource_id</code> out makes it the organization-wide hook</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Two data sources — <code>accessflow_datasource</code> and
+            <code>accessflow_review_plan</code> — look an existing resource up by <code>id</code>.
+          </p>
+
+          <h4 id="iac-local-dev">Local development</h4>
+          <p>
+            From <code>terraform-provider/</code>: <code>make build</code> compiles it,
+            <code>make test</code> runs the unit tests with no live stack, <code>make testacc</code>
+            runs acceptance tests against a real backend (needs <code>ACCESSFLOW_ENDPOINT</code> and
+            <code>ACCESSFLOW_API_KEY</code>), and <code>make docs</code> regenerates the provider docs
+            via <code>tfplugindocs</code>. To try an unreleased build, point a CLI dev override for
+            <code>bablsoft/accessflow</code> at the <code>go install</code>-ed binary.
+          </p>
+
+          <h3 id="iac-ci">CI Actions</h3>
+          <p>
+            The <code>provision-datasource</code> and <code>run-query</code> GitHub composite actions
+            (referenced as <code>bablsoft/accessflow/.github/actions/&lt;name&gt;@v1</code>) and the
+            <code>include</code>-able GitLab template wrap provisioning a datasource and submitting a
+            governed query from a pipeline. <code>run-query</code> waits for a terminal status and
+            sends an <code>X-AccessFlow-CI</code> header so context-aware routing policies recognise
+            the CI origin.
+          </p>
+          <div class="code-block">
+            <div class="code-block-head">
+              <span class="mono">.github/workflows/migrate.yml</span>
+              <button class="copy-btn" type="button" aria-label="Copy to clipboard">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1"/><path d="M3 11V3a1 1 0 0 1 1-1h8"/></svg>
+                <span data-copy-label>copy</span>
+              </button>
+            </div>
+<pre><span class="c-com">- id: ds</span>
+  uses: bablsoft/accessflow/.github/actions/provision-datasource@v1
+  with:
+    endpoint: <span class="c-str">https://accessflow.example.com</span>
+    api-key: ${{ secrets.ACCESSFLOW_API_KEY }}
+    name: prod-postgres
+    db-type: POSTGRESQL
+    host: postgres.prod.internal
+    port: <span class="c-str">"5432"</span>
+    database-name: app
+    username: af_reader
+    password: ${{ secrets.PROD_DB_PASSWORD }}
+    ssl-mode: REQUIRE
+
+- uses: bablsoft/accessflow/.github/actions/run-query@v1
+  with:
+    endpoint: <span class="c-str">https://accessflow.example.com</span>
+    api-key: ${{ secrets.ACCESSFLOW_API_KEY }}
+    datasource-id: ${{ steps.ds.outputs.id }}
+    sql: <span class="c-str">"SELECT count(*) FROM orders"</span>
+</pre>
+          </div>
+          <p>
+            <code>provision-datasource</code> is idempotent — it looks the datasource up by name, then
+            creates or updates it — so re-running a pipeline is safe. <code>run-query</code> fails the
+            step on any terminal status other than <code>EXECUTED</code>, so a rejected or timed-out
+            query breaks the build rather than passing silently. For unattended execution, pair it
+            with an <code>AUTO_APPROVE</code>
+            <a href="/docs/configuration/review-workflows/#cfg-routing-policies">routing policy</a>
+            scoped to the CI origin. With <code>execute: "false"</code> (GitLab:
+            <code>AF_EXECUTE: "false"</code>) it instead waits for <code>APPROVED</code> and stops
+            there without running the query, so a deployment can ship it — see
+            <a href="#iac-deployment-migrations">shipping migrations with a release</a> below.
+          </p>
+          <p>
+            On GitLab, <code>include:</code> the
+            <code>ci-templates/gitlab/accessflow.gitlab-ci.yml</code> template and then
+            <code>extends:</code> <code>.accessflow_provision_datasource</code> or
+            <code>.accessflow_run_query</code>, passing the same values as <code>AF_*</code> variables.
+          </p>
+          <h3 id="iac-deployment-gate">Deployment gate in CI</h3>
+          <p>
+            The deployment-governance wrappers let a pipeline ask AccessFlow for permission to
+            release. Every provider follows the same four beats — <strong>submit</strong> a
+            deployment request (idempotent on the CI run id, so a retried step never opens a second
+            review), <strong>poll</strong> the fail-closed gate until it answers releasable,
+            <strong>confirm</strong> execution, then <strong>report</strong> the outcome. All of them
+            fail the job on a rejection, a timeout, or a gate that returns 404 — an unknown or
+            invisible release is treated as not releasable, never as approved. A passing blip is
+            not a failure: a temporary server error, a dropped connection, or a rate-limited call
+            (HTTP 429 — every API key has a per-identity request cap) is retried until the wait
+            timeout, waiting as long as the server's <code>Retry-After</code> header asks.
+          </p>
+          <div class="code-block">
+            <div class="code-block-head">
+              <span class="mono">.github/workflows/deploy.yml</span>
+              <button class="copy-btn" type="button" aria-label="Copy to clipboard">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1"/><path d="M3 11V3a1 1 0 0 1 1-1h8"/></svg>
+                <span data-copy-label>copy</span>
+              </button>
+            </div>
+<pre><span class="c-com">- id: gate</span>
+  uses: bablsoft/accessflow/.github/actions/deployment-gate@v1
+  with:
+    accessflow-url: <span class="c-str">https://accessflow.example.com</span>
+    api-key: ${{ secrets.ACCESSFLOW_API_KEY }}
+    pipeline-id: <span class="c-str">1f0c9d02-1c2a-4a19-9f0e-6b2f8f1a4c77</span>
+    environment: production
+    version: ${{ github.ref_name }}
+    commit-sha: ${{ github.sha }}
+    wait-timeout: <span class="c-str">30m</span>
+
+- run: ./deploy.sh
+
+- uses: bablsoft/accessflow/.github/actions/deployment-outcome@v1
+  <span class="c-com">if: always()</span>
+  with:
+    accessflow-url: <span class="c-str">https://accessflow.example.com</span>
+    api-key: ${{ secrets.ACCESSFLOW_API_KEY }}
+    request-id: ${{ steps.gate.outputs.request-id }}
+    job-status: ${{ job.status }}
+</pre>
+          </div>
+          <p>
+            A composite action has no post-run hook, so the outcome step is separate and runs under
+            <code>if: always()</code> — <code>job.status</code> maps success to
+            <code>SUCCEEDED</code> and failure to <code>FAILED</code>. Pass an explicit
+            <code>outcome: ROLLED_BACK</code> when you roll back; on a review-required environment
+            that opens a follow-up review the submitter can never close. The pipeline is identified
+            by <strong>UUID</strong>, not by name: a trigger-only API key cannot list pipelines to
+            resolve one.
+          </p>
+          <p>
+            <strong>Waiting for post-deployment checks.</strong> When the environment checks a release
+            after it ships, add <code>wait-for-verification: true</code> to the outcome step (with
+            optional <code>verification-timeout</code>, default <code>30m</code>, and
+            <code>poll-interval</code>, default <code>15s</code>). After a success report the step
+            waits for the verdict and exposes it as the <code>verification-status</code> output: a
+            pass, or an environment with no checks, succeeds; a failed check, a not-found answer,
+            any other error or the timeout fails the step. It is off by default, and a failure or
+            rollback report never waits. Make the timeout longer than the environment's checking
+            period, or a healthy release fails while its checks are still running. GitLab uses <code>AF_WAIT_FOR_VERIFICATION</code> /
+            <code>AF_VERIFICATION_TIMEOUT</code>, Azure <code>waitForVerification</code> /
+            <code>verificationTimeout</code>.
+          </p>
+          <p>
+            <strong id="iac-deployment-migrations">Shipping migrations with a release.</strong> A release can carry the governed
+            queries it depends on. Submit each migration with <code>run-query</code> and
+            <code>execute: "false"</code>, then pass the query ids to the gate step in the order they
+            must run: <code>query-request-ids</code> (comma-separated) and
+            <code>execute-linked-queries: "true"</code> on the GitHub action,
+            <code>AF_QUERY_REQUEST_IDS</code> / <code>AF_EXECUTE_LINKED_QUERIES</code> on GitLab,
+            <code>queryRequestIds</code> / <code>executeLinkedQueries</code> on Azure, and
+            <code>query_request_ids</code> plus a confirmation body of
+            <code>{"execute_linked_queries": true}</code> in the curl walkthrough. The gate waits until
+            every linked query is approved (the GitHub action exposes this as the
+            <code>linked-queries-ready</code> output), and with the flag AccessFlow runs them, in
+            order, when the release is confirmed; the first one that fails marks the release failed
+            and fails the job, and nothing is rolled back. Each query must be visible to the
+            triggering key, write or change structure, and target the datasource bound to the
+            environment, at most 50 per release. A full workflow is
+            <a href="https://github.com/bablsoft/accessflow/blob/main/ci-templates/examples/github-migrations-workflow.yml">ci-templates/examples/github-migrations-workflow.yml</a>.
+            <a href="/docs/guides/deployment-approval/#guide-deployment-migrations">Step-by-step in the deployment guide →</a>
+          </p>
+          <p>
+            <strong>Reporting canary steps and smoke tests.</strong> While the environment is
+            checking a release, the pipeline can add results of its own with the
+            <code>deployment-verification-sample</code> action. It takes the gate's
+            <code>request-id</code>, a <code>step-key</code> that names the result (one per canary
+            step or test run) and <code>passed</code> (<code>true</code> or <code>false</code>);
+            <code>check-name</code>, <code>observed-value</code> and <code>detail</code> are optional
+            labels shown beside the result, and <code>retry-timeout</code> (default
+            <code>2m</code>) bounds the retries of a rate-limited call. Run it after the outcome
+            step has reported success — earlier results are refused — and leave
+            <code>wait-for-verification</code> off on that outcome step, because the wait only ends
+            when the checking period is over and later results are refused as well. To wait for the
+            verdict too, run the outcome step once more at the end with the wait turned on;
+            reporting the same outcome twice changes nothing. Sending the same <code>step-key</code> again is harmless,
+            so a re-run job never counts twice. Failed results are added up against the
+            environment's <em>Pipeline failures to breach</em> setting and mark the release failed
+            as soon as they reach it; the step still succeeds and reports the verdict in its
+            <code>verification-status</code> output. An environment with no checks skips the step
+            with a warning. GitLab has the same step as the
+            <code>.accessflow_deployment_verification_sample</code> job (<code>AF_STEP_KEY</code>,
+            <code>AF_PASSED</code>), Azure as the
+            <code>ci-templates/azure/accessflow-deployment-verification-sample.yml</code> step
+            template (<code>stepKey</code>, <code>passed</code>).
+            <a href="/docs/guides/deployment-approval/#guide-deployment-pipeline-samples">Step-by-step in the deployment guide →</a>
+          </p>
+          <p>
+            On GitLab, <code>include:</code> the
+            <code>ci-templates/gitlab/accessflow-deployment.gitlab-ci.yml</code> template and
+            <code>extends:</code> <code>.accessflow_deployment_gate</code> /
+            <code>.accessflow_deployment_outcome</code>. On Azure Pipelines, use the step template
+            <code>ci-templates/azure/accessflow-deployment.yml</code>, which takes your own
+            <code>deploySteps</code> list and wraps it. Any other CI system can follow the plain-curl
+            sequence in
+            <a href="https://github.com/bablsoft/accessflow/blob/main/ci-templates/examples/generic-curl-deployment.md">ci-templates/examples/generic-curl-deployment.md</a>.
+          </p>
+          <p>
+            <strong>The API key a pipeline uses is an ordinary AccessFlow key</strong> belonging to a
+            dedicated service account — issue it as described under
+            <a href="#iac-service-account">service-account API keys</a> above, grant that account
+            <code>can_trigger</code> on the pipeline (see
+            <a href="/docs/configuration/review-workflows/#cfg-deployment-pipelines">deployment
+            pipelines</a>), and store the raw key as a CI secret. Because the key's owning user is the
+            submitter, that account can never approve its own deployments. Triggering is governed by
+            the grant, not by the <code>DEPLOYMENT_PIPELINE_MANAGE</code> permission, so a CI key
+            needs no administrative rights.
+          </p>
+          <p>
+            Full provider reference, all resources, and the registry-publishing runbook (the provider
+            is released to a dedicated <code>terraform-provider-accessflow</code> repo that
+            opentofu.org and registry.terraform.io ingest) are in
+            <a href="https://github.com/bablsoft/accessflow/blob/main/docs/16-iac.md">docs/16-iac.md</a>.
+          </p>
+        </section>
+
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="/#top" class="logo">
+            <span class="logo-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="2" y="3" width="20" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+                <rect x="2" y="15" width="20" height="6" rx="1" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+                <path d="M8 9v2M12 9v2M16 9v2" stroke="currentColor" stroke-width="1.6" />
+                <path d="M8 13v2M12 13v2M16 13v2" class="logo-accent" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </span>
+            accessflow
+          </a>
+          <p class="footer-tag">Open-source database &amp; API access governance. Self-hosted, AI-assisted, audit-ready.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="/features/">Features</a></li>
+            <li><a href="/features/database-access-governance/">Database governance</a></li>
+            <li><a href="/features/api-access-governance/">API governance</a></li>
+            <li><a href="/features/deployment-governance/">Deployment governance</a></li>
+            <li><a href="/connectors/">Connectors</a></li>
+            <li><a href="/use-cases/">Use cases</a></li>
+            <li><a href="/security/">Security</a></li>
+            <li><a href="/#how">How it works</a></li>
+            <li><a href="/roadmap/">Roadmap</a></li>
+            <li><a href="/changelog/">Changelog</a></li>
+            <li><a href="/ai-agents/">AI agents</a></li>
+            <li><a href="/#install">Quick start</a></li>
+            <li><a href="/#questions">Questions</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Compare</h3>
+          <ul>
+            <li><a href="/compare/">All comparisons</a></li>
+            <li><a href="/compare/accessflow-vs-bytebase/">vs Bytebase</a></li>
+            <li><a href="/compare/accessflow-vs-hoop-dev/">vs hoop.dev</a></li>
+            <li><a href="/compare/open-source-strongdm-alternative/">StrongDM alternative</a></li>
+            <li><a href="/compare/open-source-teleport-database-access-alternative/">Teleport alternative</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Docs</h3>
+          <ul>
+            <li><a href="/docs/">User documentation</a></li>
+            <li><a href="/docs/install/">Install &amp; first run</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/docs/configuration/auth/">Auth &amp; SSO</a></li>
+            <li><a href="/docs/workflows/">End-user workflows</a></li>
+            <li><a href="/docs/iac/">Infrastructure as Code</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/docs/04-api-spec.md">REST API (GitHub)</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Community</h3>
+          <ul>
+            <li><a href="https://github.com/bablsoft/accessflow">GitHub</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/discussions">Discussions</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/issues">Issues</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/CLAUDE.md">Agent rulebook</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="https://github.com/bablsoft/accessflow/blob/main/LICENSE.md">Apache 2.0 license</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/security">Security policy</a></li>
+            <li><a href="https://github.com/bablsoft/accessflow/issues/new">Report an issue</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bar">
+        <span>© 2026 AccessFlow contributors · Apache 2.0</span>
+        <span class="footer-social">
+          <a href="https://x.com/AccessFlowIO" aria-label="AccessFlow on X" title="AccessFlow on X">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+          </a>
+        </span>
+        <span class="status"><span class="status-dot" aria-hidden="true"></span> v2.10 generally available</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

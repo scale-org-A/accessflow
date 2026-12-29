@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "neo4j",
+  "name": "Neo4j",
+  "dbType": "NEO4J",
+  "category": "GRAPH",
+  "vendor": "Neo4j, Inc.",
+  "description": "Property graph database queried with Cypher over the Bolt protocol. The AccessFlow Neo4j engine installs on demand; row security ANDs property predicates onto each MATCH whose label matches the policy, procedure calls outside a read-only allow-list and LOAD CSV are rejected.",
+  "documentationUrl": "https://neo4j.com/docs/cypher-manual/current/",
+  "logo": "logo.svg",
+  "defaultPort": 7687,
+  "defaultSslMode": "REQUIRE",
+  "bundled": false,
+  "driver": {
+    "type": "url",
+    "url": "https://bablsoft.github.io/accessflow/engines/accessflow-engine-neo4j-1.0.12-all.jar",
+    "fileName": "accessflow-engine-neo4j-1.0.12-all.jar",
+    "sha256": "690efbd7e7d2dd0b880e5c91b5460f70c29df53dc9e18ed648b8289edabf3093"
+  }
+}

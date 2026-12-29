@@ -1,0 +1,310 @@
+import { useMemo, useState } from 'react';
+import { App, Button, DatePicker, Input, Select, Tooltip } from 'antd';
+import type { TableColumnsType } from 'antd';
+import type { Dayjs } from 'dayjs';
+import {
+  ClockCircleOutlined,
+  DownloadOutlined,
+  SyncOutlined,
+} from '@ant-design/icons';
+import { useNavigate } from 'react-router-dom';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { PageHeader } from '@/components/common/PageHeader';
+import { DataTable, FilterBar, Page, PageBody } from '@/components/layout';
+import { StatusPill } from '@/components/common/StatusPill';
+import { RiskPill } from '@/components/common/RiskPill';
+import { QueryTypePill } from '@/components/common/QueryTypePill';
+import { Avatar } from '@/components/common/Avatar';
+import { exportQueriesCsv, listQueries, queryKeys } from '@/api/queries';
+import { fmtDate, timeAgo } from '@/utils/dateFormat';
+import {
+  enumOptions,
+  queryStatusLabel,
+  queryTypeLabel,
+  riskLevelLabel,
+} from '@/utils/enumLabels';
+import { userDisplay } from '@/utils/userDisplay';
+import { apiErrorMessage } from '@/utils/apiErrors';
+import { showApiError } from '@/utils/showApiError';
+import type {
+  QueryListItem,
+  QueryStatus,
+  QueryType,
+  RiskLevel,
+} from '@/types/api';
+
+const STATUSES: QueryStatus[] = [
+  'PENDING_AI', 'PENDING_REVIEW', 'APPROVED', 'EXECUTED', 'REJECTED', 'TIMED_OUT', 'FAILED', 'CANCELLED',
+];
+const TYPES: QueryType[] = ['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'DDL'];
+const RISKS: RiskLevel[] = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+
+const PAGE_SIZE = 20;
+
+export function QueryListPage() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { message } = App.useApp();
+
+  const [q, setQ] = useState('');
+  const [status, setStatus] = useState<QueryStatus | 'all'>('all');
+  const [type, setType] = useState<QueryType | 'all'>('all');
+  const [risk, setRisk] = useState<RiskLevel | 'all'>('all');
+  const [datasource, setDatasource] = useState<string | 'all'>('all');
+  const [application, setApplication] = useState('');
+  const [range, setRange] = useState<[Dayjs | null, Dayjs | null] | null>(null);
+  const [page, setPage] = useState(0);
+
+  const filters = useMemo(
+    () => ({
+      status: status === 'all' ? undefined : status,
+      query_type: type === 'all' ? undefined : type,
+      datasource_id: datasource === 'all' ? undefined : datasource,
+      application_name: application.trim() || undefined,
+      from: range?.[0] ? range[0].toISOString() : undefined,
+      to: range?.[1] ? range[1].endOf('day').toISOString() : undefined,
+      page,
+      size: PAGE_SIZE,
+    }),
+    [status, type, datasource, application, range, page],
+  );
+
+  const { data, isLoading } = useQuery({
+    queryKey: queryKeys.list(filters),
+    queryFn: () => listQueries(filters),
+  });
+
+  const exportMutation = useMutation({
+    mutationFn: () => exportQueriesCsv(filters),
+    onSuccess: ({ blob, filename, truncated }) => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      if (truncated) {
+        message.warning(t('queries.list.export_truncated'));
+      }
+    },
+    onError: (err) => {
+      showApiError(message, err, (e) => apiErrorMessage(e, () => t('queries.list.export_failed')));
+    },
+  });
+
+  const rows = useMemo(() => data?.content ?? [], [data]);
+
+  const dsOpts = useMemo(() => {
+    const m = new Map<string, string>();
+    rows.forEach((qr) => m.set(qr.datasource.id, qr.datasource.name));
+    return [...m.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+  }, [rows]);
+
+  // Free-text + risk filter happen client-side over the current page (server has no full-text
+  // filter; risk lives on the embedded ai_analysis snapshot, which is also not server-filterable
+  // yet).
+  const filtered = useMemo(
+    () =>
+      rows.filter((qr) => {
+        if (risk !== 'all' && qr.risk_level !== risk) return false;
+        if (q) {
+          const n = q.toLowerCase();
+          if (
+            !qr.id.toLowerCase().includes(n) &&
+            !qr.submitted_by.display_name.toLowerCase().includes(n) &&
+            !qr.submitted_by.email.toLowerCase().includes(n) &&
+            !qr.datasource.name.toLowerCase().includes(n)
+          ) {
+            return false;
+          }
+        }
+        return true;
+      }),
+    [rows, q, risk],
+  );
+
+  const cols: TableColumnsType<QueryListItem> = [
+    {
+      title: t('queries.list.col_id'),
+      dataIndex: 'id',
+      width: 130,
+      render: (v: string, r) => (
+        <span className="u-inline-flex u-items-center u-gap-2">
+          <span className="mono muted u-text-xs">{v.slice(0, 8)}</span>
+          {r.scheduled_for && (
+            <Tooltip
+              title={t('queries.list.scheduled_for_tooltip', { when: fmtDate(r.scheduled_for) })}
+            >
+              <ClockCircleOutlined
+                aria-label={t('queries.list.scheduled_for_aria')}
+                className="u-fg-accent u-text-xs"
+              />
+            </Tooltip>
+          )}
+          {r.recurring && (
+            <Tooltip title={t('queries.list.recurring_tooltip')}>
+              <SyncOutlined
+                aria-label={t('queries.list.recurring_aria')}
+                className="u-fg-accent u-text-xs"
+              />
+            </Tooltip>
+          )}
+        </span>
+      ),
+    },
+    {
+      title: t('queries.list.col_type'),
+      dataIndex: 'query_type',
+      width: 80,
+      render: (v: QueryType) => <QueryTypePill type={v} />,
+    },
+    {
+      title: t('queries.list.col_status'),
+      dataIndex: 'status',
+      width: 130,
+      render: (v: QueryStatus) => <StatusPill status={v} />,
+    },
+    {
+      title: t('queries.list.col_risk'),
+      width: 130,
+      render: (_v, r) => {
+        if (r.ai_failed) {
+          return <RiskPill level="LOW" failed />;
+        }
+        if (r.risk_level != null && r.risk_score != null) {
+          return <RiskPill level={r.risk_level} score={r.risk_score} />;
+        }
+        return <span className="muted u-text-2xs">—</span>;
+      },
+    },
+    {
+      title: t('queries.list.col_datasource'),
+      width: 200,
+      render: (_v, r) => (
+        <span className="mono u-text-xs">{r.datasource.name}</span>
+      ),
+    },
+    {
+      title: t('queries.list.col_submitter'),
+      width: 180,
+      render: (_v, r) => {
+        const label = userDisplay(r.submitted_by.display_name, r.submitted_by.email);
+        return (
+          <div className="u-flex u-items-center u-gap-2">
+            <Avatar name={label} size={20} />
+            <span className="u-text-xs">{label}</span>
+          </div>
+        );
+      },
+    },
+    {
+      title: t('queries.list.col_created'),
+      dataIndex: 'created_at',
+      width: 110,
+      render: (v: string) => <span className="muted u-text-xs">{timeAgo(v)}</span>,
+    },
+  ];
+
+  return (
+    <Page>
+      <PageHeader
+        title={t('queries.list.title')}
+        subtitle={t('queries.list.subtitle')}
+        actions={
+          <Button
+            icon={<DownloadOutlined />}
+            loading={exportMutation.isPending}
+            onClick={() => exportMutation.mutate()}
+          >
+            {t('common.export_csv')}
+          </Button>
+        }
+      />
+      <FilterBar>
+        <FilterBar.Search
+          placeholder={t('queries.list.search_placeholder')}
+          aria-label={t('queries.list.search_placeholder')}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+        <Select
+          value={status}
+          onChange={(v) => { setStatus(v); setPage(0); }}
+          options={[
+            { value: 'all', label: t('queries.list.filter_all_statuses') },
+            ...enumOptions(STATUSES, queryStatusLabel, t),
+          ]}
+          className="u-w-sm"
+        />
+        <Select
+          value={type}
+          onChange={(v) => { setType(v); setPage(0); }}
+          options={[
+            { value: 'all', label: t('queries.list.filter_all_types') },
+            ...enumOptions(TYPES, queryTypeLabel, t),
+          ]}
+          className="u-w-xs"
+        />
+        <Select
+          value={risk}
+          onChange={(v) => setRisk(v)}
+          options={[
+            { value: 'all', label: t('queries.list.filter_all_risk') },
+            ...enumOptions(RISKS, riskLevelLabel, t),
+          ]}
+          className="u-w-xs"
+        />
+        <Select
+          value={datasource}
+          onChange={(v) => { setDatasource(v); setPage(0); }}
+          options={[
+            { value: 'all', label: t('queries.list.filter_all_datasources') },
+            ...dsOpts.map(([id, name]) => ({ value: id, label: name })),
+          ]}
+          className="u-w-md"
+        />
+        <Input
+          placeholder={t('client_application.filter_placeholder')}
+          aria-label={t('client_application.filter_aria')}
+          value={application}
+          onChange={(e) => {
+            setApplication(e.target.value);
+            setPage(0);
+          }}
+          allowClear
+          className="u-w-md"
+        />
+        <DatePicker.RangePicker
+          value={range as [Dayjs | null, Dayjs | null]}
+          onChange={(v) => {
+            setRange(v as [Dayjs | null, Dayjs | null] | null);
+            setPage(0);
+          }}
+        />
+        <FilterBar.Count>
+          {t('queries.list.count_label', {
+            filtered: filtered.length,
+            total: data?.total_elements ?? 0,
+          })}
+        </FilterBar.Count>
+      </FilterBar>
+      <PageBody flush>
+        <DataTable
+          rowKey="id"
+          skeleton={isLoading}
+          scroll={{ x: 'max-content' }}
+          dataSource={filtered}
+          columns={cols}
+          page={page}
+          pageSize={PAGE_SIZE}
+          total={data?.total_elements ?? 0}
+          onPageChange={setPage}
+          onRowActivate={(record) => navigate(`/queries/${record.id}`)}
+        />
+      </PageBody>
+    </Page>
+  );
+}
